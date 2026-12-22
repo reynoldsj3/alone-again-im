@@ -103,7 +103,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 20</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 21</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -209,9 +209,9 @@ function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
-function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"],["bot","Bots"]].filter(([k])=>k==="web"||Object.values(B).some(b=>b.src===k)).forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
+function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"],["bot","Imaginary Friends"],["off","Offline"]].filter(([k])=>k!=="bot"||Object.values(B).some(b=>b.src===k)).forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
   if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away?"aw":"",b.name+(b.away&&b.on?" (away)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
-let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":b.on?(b.src==="web"?"On the website":"On Discord"):"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away|| "I am available."):"Not signed on.");$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
+let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":b.on?(b.src==="web"?"On the website":"On Discord"):"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
 $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
 let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
 /* ---- everything the server will send arrives here ---- */
@@ -220,8 +220,8 @@ let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filt
 function onEvent(e){
  if(e.t==="room")setRoom(e.name,e.days);
  if(e.t==="list"){B={};e.buddies.forEach(b=>B[b.name]=b);buddies()}
- if(e.t==="join"){B[e.buddy.name]=Object.assign({on:true},e.buddy);buddies();sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
- if(e.t==="leave"&&B[e.name]){B[e.name].on=false;buddies();sys(e.name+" has left the room.");play("close");checkAlone()}
+ if(e.t==="join"){Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===e.buddy.name.toLowerCase())delete B[n]});B[e.buddy.name]=Object.assign({on:true},e.buddy);buddies();sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
+ if(e.t==="leave"&&B[e.name]){B[e.name].on=false;B[e.name].away="";B[e.name].last=e.last;buddies();sys(e.name+" has left the room.");play("close");checkAlone()}
  if(e.t==="away"&&B[e.name]){B[e.name].away=e.text;buddies();sys(e.name+(e.text?" is away: "+e.text:" is back."))}
  if(e.t==="msg")line(e)
 }

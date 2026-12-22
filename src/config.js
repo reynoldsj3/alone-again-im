@@ -16,4 +16,7 @@ export const HISTORY_MAX = 500;
 // Any other name they sign on with becomes protected too.
 export const RESERVED = ["jim", "adam", "jimreynolds", "adamfarley", "admin", "smarterchip"];
 
+// How long someone stays in the Offline list after they were last on.
+export const OFFLINE_DAYS = 30;
+
 export const MAX_PEOPLE = 40;
