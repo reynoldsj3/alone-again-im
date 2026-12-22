@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alone Again IM</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#2d5fa6;font:12px/1.35 Tahoma,"MS Sans Serif",Geneva,Verdana,sans-serif;color:#000}
+:root{color-scheme:only light}
+button,input,select,textarea{font:inherit;color:#000;border-radius:0}
+button{-webkit-appearance:none;appearance:none}
+[hidden]{display:none!important}
+.win{position:absolute;background:#c6c3bd;border:2px solid;border-color:#fff #333 #333 #fff;box-shadow:1px 1px 0 #000;padding:2px;display:flex;flex-direction:column;max-width:100%}
+.bar{background:linear-gradient(90deg,#00146e,#2f7de0);color:#fff;font-weight:bold;padding:3px 4px;display:flex;align-items:center;gap:5px;cursor:move;touch-action:none;user-select:none}
+.win.blur .bar{background:linear-gradient(90deg,#777,#aaa)}
+.bar span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar svg{width:15px;height:15px;flex:none}
+.bar button{width:18px;height:16px;padding:0;line-height:10px;font-weight:bold}
+button{background:#c6c3bd;border:2px solid;border-color:#fff #444 #444 #fff;padding:3px 9px;cursor:pointer}
+button:active,button.on{border-color:#444 #fff #fff #444;background:#d9d6d0}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.in{border:2px solid;border-color:#555 #fff #fff #555;background:#fff}
+input.in,select.in{padding:3px;width:100%}
+.body{padding:8px;flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
+.menu{display:flex;gap:2px;flex-wrap:wrap}.menu button{border-color:transparent;padding:2px 6px}.menu button:hover{border-color:#fff #555 #555 #fff}
+/* sign on */
+#logo{background:linear-gradient(#0a2a9c,#1d5fd0);color:#fff;border:2px solid;border-color:#555 #fff #fff #555;text-align:center;padding:10px 6px 8px}
+#logo svg{width:104px;height:92px;display:block;margin:auto}
+#logo b{display:block;font:bold 23px/1.15 "Arial Black","Arial",sans-serif;color:#ffd800;letter-spacing:-1px;white-space:nowrap;text-shadow:2px 2px 0 #00104f}
+#icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:2px}
+#icons button{padding:0;height:32px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#icons .ic{width:24px;height:24px;flex:none}
+#signform{overflow:auto}#signform>*{flex:none}
+.ic{image-rendering:pixelated;width:100%;height:100%;display:block}
+#steps{list-style:none;margin:0;padding:10px 14px;line-height:2}#steps li{color:#777}#steps li.go{color:#000;font-weight:bold}
+/* buddies */
+#blist{flex:1;overflow:auto;padding:4px;min-height:60px}
+#blist h3{font-size:12px;margin:4px 0 1px;cursor:pointer}
+#blist div{padding:1px 2px 1px 16px;cursor:default;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#blist div:hover,#blist div:focus{background:#0a2a9c;color:#fff}
+#blist .aw{font-style:italic;color:#666}#blist .aw:hover{color:#fff}#blist .off{color:#777}
+#split{flex:1;min-height:0;display:flex;padding:4px}
+#pbud{width:33.333%;flex:none;display:flex;flex-direction:column;gap:4px;min-height:0}
+#pchat{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+#grip{width:8px;flex:none;cursor:col-resize;touch-action:none}#grip:before{content:"";display:block;width:2px;height:100%;margin:auto;border-left:1px solid #777;border-right:1px solid #fff}
+.cap{font-weight:bold;padding:0 2px}
+#wchat.nobud #pbud,#wchat.nobud #grip{display:none}
+/* chat */
+#log{flex:1;overflow:auto;padding:6px;font:14px/1.35 "Times New Roman",Times,serif;min-height:80px;overflow-wrap:anywhere}
+#log p{margin:0 0 2px}#log .sys{color:#666;font-style:italic;font-size:13px}
+#log .me b{color:#c40000}#log .them b{color:#0000c8}#log b small{font-weight:normal;font-size:11px}
+#fmt{display:flex;gap:2px;align-items:center;flex-wrap:wrap;position:relative}
+#fmt button{padding:2px 7px;min-width:25px}
+.sw{width:17px;height:17px;border:1px solid #000;padding:0!important;min-width:0!important}
+.pop{position:absolute;bottom:28px;left:0;background:#c6c3bd;border:2px solid;border-color:#fff #333 #333 #fff;padding:4px;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;z-index:5}
+#typebox{height:58px;resize:none;width:100%;padding:4px;font:14px "Times New Roman",serif}
+.row{display:flex;gap:6px;align-items:flex-end}.row>.g{flex:1}
+.sm{width:17px;height:17px;vertical-align:-3px}
+.big{width:52px;height:52px;flex:none}
+#foot{display:flex;gap:4px;padding:4px;border-top:1px solid #fff;align-items:center}
+#clock{margin-left:auto;border:1px solid;border-color:#777 #fff #fff #777;padding:3px 8px;white-space:nowrap}
+#dlog{display:none;flex:1;overflow:auto;font:14px/1.45 Verdana,"Segoe UI",sans-serif;min-height:80px;padding:4px 6px}
+#dlog div{display:flex;gap:10px;margin-bottom:12px}#dlog .ic{width:36px;height:36px;border-radius:50%;flex:none}
+#dlog p{margin:0;overflow-wrap:anywhere;min-width:0}#dlog b{color:#fff;display:block}#dlog small{color:#a3a7b3;font-weight:normal;margin-left:6px;font-size:11px}#dlog a{color:#8ab8ff}
+#dlog i{font-size:10px;background:#4f5690;color:#fff;padding:1px 5px;border-radius:3px;font-style:normal;margin-left:6px}#dlog .sys{color:#a3a7b3;font-size:12px}
+#serr{background:#fff;border:1px solid #c40000;color:#a00000;padding:5px}
+/* blue and yellow */
+#send{background:#ffd800;border-color:#fff3a0 #8a7000 #8a7000 #fff3a0;font-weight:bold}#send:active{background:#ffe75c}
+#signrow{display:flex;justify-content:space-between;align-items:flex-end}#signrow small{display:block;color:#444;font-size:10px;margin-top:6px}
+#go{width:98px;padding:4px;font-weight:bold;font-size:11px;text-align:center}
+#gochip{display:block;height:55px}#gochip svg{width:86px;height:55px;display:block;margin:auto}
+#go:hover .reel,#go:focus-visible .reel{animation-duration:1.2s}#go:active #gochip svg{transform:scale(.92)}
+#logo2 .reel{animation-duration:.6s!important}.reel{animation:reel 4s linear infinite}@keyframes reel{to{transform:rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.reel{animation:none!important}}
+#icons button.on{background:#ffd800}
+#wchat:not(.disc) .cap{background:#0a2a9c;color:#ffd800;padding:2px 6px}
+#wchat:not(.disc) #foot button.on{background:#ffd800}
+/* same window, modern clothes */
+.disc#wchat{background:#2a2c33;border:1px solid #111;color:#dfe1e5;font-family:Verdana,"Segoe UI",sans-serif}
+.disc#wchat .bar{background:#17181c}
+.disc button,.disc #send{background:#3a3d46;color:#e6e8ec;border:1px solid #3a3d46;border-radius:4px}.disc button:hover,.disc .menu button:hover{border-color:#6d73b8}
+.disc button.on,.disc button:active{background:#4f5690;border-color:#4f5690}
+.disc .cap{color:#fff}.disc #log{display:none}.disc #dlog{display:block}
+.disc #blist{background:#22242a;border:0;border-radius:4px}.disc #blist h3{color:#a3a7b3;margin-top:8px}
+.disc #blist div:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf73;margin:0 7px 0 -8px}
+.disc #blist .aw{color:#c4c8d2;font-style:normal}.disc #blist .aw:before{background:#e8b23a}.disc #blist .off{color:#9297a3}.disc #blist .off:before{background:#6b707c}
+.disc #blist div:hover,.disc #blist div:focus{background:#3a3d46;color:#fff;border-radius:3px}
+.disc #grip:before{border-color:#17181c}.disc #typebox{background:#3a3d46!important;color:#fff!important;border:0;border-radius:4px;font:14px Verdana,sans-serif!important;text-decoration:none!important}
+.disc #fmt>button:not(#fsm){display:none}.disc .pop{background:#3a3d46;border-color:#17181c}.disc #myic{border:0;border-radius:50%}
+.disc #foot{border-color:#17181c}.disc #clock{border-color:#17181c;color:#c4c8d2}
+
+@media(max-width:480px){#grip{display:none}#pbud{width:100%!important}#wchat.nobud #pchat{display:flex}#wchat:not(.nobud) #pchat{display:none}}
+@media(max-width:760px){}
+/* iPhones zoom the whole page in when a text box is smaller than 16px */
+@media(pointer:coarse){input.in,select.in,#atxt,#typebox,.disc #typebox{font-size:16px!important}}
+</style></head><body>
+<div id="desk"></div>
+
+<form class="win" id="wsign" style="width:232px">
+ <div class="bar"><span>Sign On</span></div>
+ <div class="body" id="signform">
+  <div id="logo"></div>
+  <label>Screen Name<input class="in" id="sn" maxlength="24" autocomplete="off" required></label>
+  <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
+  <div>Buddy Icon<div id="icons"></div></div>
+  <div id="serr" role="alert" hidden></div>
+  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 16</small></div>
+   <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
+ </div>
+ <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
+</form>
+
+<section class="win" id="wchat" hidden>
+ <div class="bar"><span id="budt"></span></div>
+ <div class="menu"><button id="bbud" title="Show or hide the buddy list">Buddies</button><button id="baway">Away</button><button id="bsnd">Sounds: On</button><button id="bout">Sign Off</button></div>
+ <div id="split">
+  <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div></div>
+  <div id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+  <div id="pchat"><div class="cap" id="room">Chat Room</div>
+   <div class="in" id="log" role="log" aria-live="polite"></div><div id="dlog"></div>
+   <div id="fmt"><button data-f="b" title="Bold"><b>B</b></button><button data-f="i" title="Italic"><i>I</i></button><button data-f="u" title="Underline"><u>U</u></button>
+    <button id="fsize" title="Text size">A</button><button id="fcol" title="Text color">Color</button><button id="fbg" title="Background color">Background</button><button id="fsm" title="Smileys">:-)</button><div class="pop" id="pop" hidden></div></div>
+   <div class="row"><canvas class="ic big in" id="myic" width="20" height="20"></canvas><textarea class="in g" id="typebox" maxlength="600" aria-label="Message"></textarea><button id="send" style="height:58px"><b>Send</b></button></div>
+  </div>
+ </div>
+ <div id="foot"><button id="vaj" type="button">Classic View</button><button id="vdi" type="button">Discord View</button><span id="clock"></span></div>
+</section>
+
+<section class="win" id="waway" style="width:300px" hidden>
+ <div class="bar"><span>Away Message</span><button type="button" data-min aria-label="Close">x</button></div>
+ <div class="body"><select class="in" id="apre" aria-label="Pick an away message"></select><textarea class="in" id="atxt" style="height:86px;width:100%;resize:none" maxlength="200" aria-label="Away message"></textarea>
+ <div class="row"><button id="aset" class="g">I'm Away</button><button id="aback" class="g">I'm Back</button></div></div>
+</section>
+
+<section class="win" id="winfo" style="width:270px" hidden>
+ <div class="bar"><span>Buddy Info</span><button type="button" data-min aria-label="Close">x</button></div>
+ <div class="body"><div class="row" style="align-items:flex-start"><canvas class="ic big in" id="iic" width="20" height="20"></canvas><div class="g"><b id="iname"></b><div id="ifrom"></div><div>Warning level: <span id="iwarn">0</span>%</div></div></div><div class="in" id="iaway" style="padding:6px;min-height:60px;background:#fff"></div><button id="iwarnb">Warn (does nothing, feels great)</button><button id="ikick" hidden>Kick out for 10 minutes</button></div>
+</section>
+
+<script>
+(()=>{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
+/* ---- our own mascot: Chip, the last stale corn chip ---- */
+const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
+const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
+const TAPE='<svg viewBox="0 0 190 122" aria-hidden="true"><rect x="3" y="3" width="184" height="116" rx="8" fill="#ffd800" stroke="#00104f" stroke-width="3"/><g fill="#00104f"><circle cx="12" cy="12" r="2.2"/><circle cx="178" cy="12" r="2.2"/><circle cx="12" cy="110" r="2.2"/><circle cx="178" cy="110" r="2.2"/></g><rect x="18" y="12" width="154" height="78" rx="4" fill="#fff" stroke="#00104f" stroke-width="2"/><rect x="19" y="46" width="152" height="8" fill="#2f7de0"/><rect x="19" y="54" width="152" height="35" fill="#0a2a9c"/><text x="95" y="40" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="27" fill="#0a2a9c" textLength="126" lengthAdjust="spacingAndGlyphs">Sign On</text><rect x="46" y="57" width="98" height="28" rx="14" fill="#ffd800" stroke="#00104f" stroke-width="2"/><rect x="76" y="62" width="38" height="18" fill="#5a3a1c" stroke="#00104f" stroke-width="1.5"/>'+reel(61)+reel(129)+'<path d="M42 119 49 97H141L148 119" fill="#f0c400" stroke="#00104f" stroke-width="2.5"/><circle cx="66" cy="109" r="3.5" fill="#00104f"/><circle cx="124" cy="109" r="3.5" fill="#00104f"/></svg>';
+$("logo").innerHTML=CHIP+"<b>Alone Again IM</b>Adam and Jim's<br>Instant Messenger";$("gochip").innerHTML=TAPE;$("logo2").innerHTML=TAPE;$("logo2").style.cssText="width:170px;margin:16px auto 0";
+/* ---- buddy icons: tiny drawings blown up into chunky pixels ---- */
+const ICONS=["🎸","🥁","📼","💾","💀","👽","🔥","💔","🐸","🎧","🍕","🌽"];
+function icon(cv,k){const x=cv.getContext("2d",{willReadFrequently:true});cv.width=cv.height=20;x.fillStyle=["#ffe9a8","#cfe6ff","#ffd2e4","#d6f5c9"][ICONS.indexOf(k)&3]||"#eee";x.fillRect(0,0,20,20);x.font="15px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(k,10,11)}
+const mkicon=(k,c)=>{const v=el("canvas","ic "+(c||""));icon(v,k);return v};
+let me={name:load("name",""),icon:load("icon","🎸"),away:""};if(!ICONS.includes(me.icon))me.icon="🎸";
+ICONS.forEach(k=>{const b=el("button");b.type="button";b.setAttribute("aria-label","Icon "+k);b.append(mkicon(k));b.onclick=()=>{me.icon=k;[...$("icons").children].forEach(z=>z.classList.toggle("on",z===b))};if(k===me.icon)b.className="on";$("icons").append(b)});
+$("sn").value=me.name;
+/* ---- sounds, made from scratch ---- */
+let AC,sound=load("sound",true);$("snd").checked=sound;
+function tone(f1,f2,t,d,type="square",v=.05){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0005,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}
+function thud(t,v){const b=AC.createBuffer(1,AC.sampleRate*.16,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/(a.length*.16));const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type="lowpass";f.frequency.value=480;g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
+const SND={open(){for(let i=0;i<7;i++)tone(150+i*24,190+i*28,i*.055,.05,"sawtooth",.03)},close(){for(let i=0;i<4;i++)tone(250-i*28,220-i*26,i*.05,.045,"sawtooth",.03);thud(.24,.7)},send(){tone(620,880,0,.07)},recv(){tone(880,880,0,.08,"triangle",.12);tone(1175,1175,.09,.14,"triangle",.12)}};
+/* To use your own recordings, put file names here, e.g. open:"media/door-open.mp3". Empty = built-in sound. */
+const SOUND_FILES={open:"",close:"",send:"",recv:""};
+function play(n){if(!sound)return;if(SOUND_FILES[n]){const a=new Audio(SOUND_FILES[n]);a.volume=.6;a.play().catch(()=>{});return}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();SND[n]()}catch(e){}}
+function setSound(v){sound=v;save("sound",v);$("bsnd").textContent="Sounds: "+(v?"On":"Off");$("snd").checked=v}setSound(sound);
+$("bsnd").onclick=()=>setSound(!sound);$("snd").onchange=e=>setSound(e.target.checked);
+/* ---- windows ---- */
+let z=10;const small=()=>innerWidth<=760,phone=()=>innerWidth<=480,NAMES={wchat:1};
+function front(w){w.style.zIndex=++z;document.querySelectorAll(".win").forEach(x=>x.classList.toggle("blur",x!==w));if(w.id==="wchat"){unread=0;tasks()}}
+function show(id){const w=$(id);w.hidden=false;fit(w);front(w);tasks()}
+function hide(id){$(id).hidden=true;tasks()}
+function fit(w){if(w.hidden)return;const H=innerHeight;if(small()&&NAMES[w.id]){w.style.cssText+=";left:0;top:0;width:100%;height:"+H+"px";return}
+ const r=w.getBoundingClientRect();w.style.left=Math.max(0,Math.min(r.left,innerWidth-r.width))+"px";w.style.top=Math.max(0,Math.min(r.top,H-Math.min(r.height,H)))+"px"}
+function put(id,x,y,w,h){Object.assign($(id).style,{left:x+"px",top:y+"px",width:w+"px",height:h?h+"px":""})}
+function layout(){const W=Math.min(innerWidth-24,960),H=Math.min(innerHeight-44,620);
+ put("wchat",(innerWidth-W)/2,10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);fit($("wchat"));
+ put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
+function view(v){tick();$("wchat").classList.toggle("disc",v==="discord");$("vaj").classList.toggle("on",v!=="discord");$("vdi").classList.toggle("on",v==="discord");["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
+$("vaj").onclick=()=>view("ajim");$("vdi").onclick=()=>view("discord");
+document.querySelectorAll(".win").forEach(w=>{w.addEventListener("pointerdown",()=>front(w));const b=w.querySelector(".bar");
+ b.addEventListener("pointerdown",e=>{if(e.target.closest("button")||(small()&&NAMES[w.id]))return;const ox=e.clientX-w.offsetLeft,oy=e.clientY-w.offsetTop;b.setPointerCapture(e.pointerId);
+  b.onpointermove=m=>{w.style.left=Math.max(40-w.offsetWidth,Math.min(innerWidth-40,m.clientX-ox))+"px";w.style.top=Math.max(0,Math.min(innerHeight-60,m.clientY-oy))+"px"};b.onpointerup=b.onpointercancel=()=>b.onpointermove=null});
+ const m=w.querySelector("[data-min]");if(m)m.onclick=()=>hide(w.id)});
+let unread=0,online=false;
+function tasks(){document.title=(unread?"("+unread+") ":"")+"Alone Again IM"}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){unread=0;tasks()}});
+function tick(){const c=$("clock");if(c)c.textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}setInterval(tick,5000);
+/* ---- smileys: drawn, not emoji ---- */
+const SM={":-)":"M5 11q4 4 8 0",":-(":"M5 13q4-4 8 0",";-)":"M5 11q4 4 8 0",":-D":"M5 10h8q-1 5-4 5t-4-5Z",":-P":"M5 11h8M9 11v3q2 2 3-1v-2","8-)":"M5 12q4 3 8 0",":-/":"M6 13l6-3",":-O":"M9 10a2 2 0 1 0 .1 0Z"};
+function smiley(k){const s=el("span");const eyes=k[0]===";"?'<path d="M5 6h3" stroke="#000" stroke-width="1.4"/><circle cx="12" cy="6.4" r="1.2"/>':k[0]==="8"?'<path d="M3 5h5v3H4ZM10 5h5l-1 3h-4ZM8 6h2" stroke="#000"/>':'<circle cx="6.4" cy="6.4" r="1.2"/><circle cx="11.6" cy="6.4" r="1.2"/>';
+ s.innerHTML='<svg class="sm" viewBox="0 0 18 18" role="img" aria-label="'+k+'"><circle cx="9" cy="9" r="8" fill="#ffd91a" stroke="#000"/>'+eyes+'<path d="'+SM[k]+'" fill="'+(k===":-D"?"#fff":k===":-P"?"#e33":"none")+'" stroke="#000" stroke-width="1.2"/></svg>';return s.firstChild}
+const SMRX=/(https?:\/\/[^\s<]+)|((?:[:;]-?[)(DPO\/])|8-\))(?!\S)/g;
+function rich(t,text){let i=0;text.replace(SMRX,(m,u,s,p)=>{t.append(text.slice(i,p));if(u){const a=el("a","",u);a.href=u;a.target="_blank";a.rel="noopener noreferrer";t.append(a)}else{const k=s.length===2?s[0]+"-"+s[1]:s;t.append(SM[k]?smiley(k):s)}i=p+m.length});t.append(text.slice(i))}
+/* ---- chat ---- */
+const COL=["#000000","#c40000","#e8590c","#7a5c00","#0a7a1e","#0000c8","#6a0dad","#d6007f","#555555","#007c89","#ffffff","#ffef5c","#9dff70","#7de3ff","#ffb3e0","#1b1b1b"];
+let F=Object.assign({b:0,i:0,u:0,s:0,c:"#000000",g:"#ffffff"},load("fmt",{}));
+const css=f=>{const ok=v=>/^#[0-9a-f]{6}$/i.test(v);return "font-weight:"+(f.b?"bold":"normal")+";font-style:"+(f.i?"italic":"normal")+";text-decoration:"+(f.u?"underline":"none")+";font-size:"+[14,18,24][f.s%3||0]+"px;color:"+(ok(f.c)?f.c:"#000")+(ok(f.g)&&f.g!=="#ffffff"?";background:"+f.g:"")};
+function fmtUI(){$("typebox").style.cssText=css(F);document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",!!F[b.dataset.f]));$("fsize").textContent=["A","A+","A++"][F.s];save("fmt",F)}
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{F[b.dataset.f]^=1;fmtUI();$("typebox").focus()});
+$("fsize").onclick=()=>{F.s=(F.s+1)%3;fmtUI()};
+let popFor="";function pop(kind,fill){const p=$("pop");if(!p.hidden&&popFor===kind){p.hidden=true;return}popFor=kind;p.textContent="";fill(p);p.hidden=false}
+const pal=k=>()=>pop(k,p=>COL.forEach(c=>{const b=el("button","sw");b.style.background=c;b.setAttribute("aria-label",c);b.onclick=()=>{F[k]=c;fmtUI();p.hidden=true;$("typebox").focus()};p.append(b)}));
+$("fcol").onclick=pal("c");$("fbg").onclick=pal("g");
+$("fsm").onclick=()=>pop("sm",p=>Object.keys(SM).forEach(k=>{const b=el("button");b.style.padding="2px 4px";b.append(smiley(k));b.onclick=()=>{const t=$("typebox");t.value+=(t.value&&!/\s$/.test(t.value)?" ":"")+k+" ";p.hidden=true;t.focus()};p.append(b)}));
+function stick(box,node){const near=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.append(node);while(box.children.length>300)box.firstChild.remove();if(near)box.scrollTop=box.scrollHeight}
+function sys(t){stick($("log"),el("p","sys",t));stick($("dlog"),el("div","sys",t))}
+function line(m,old){const mine=m.from===me.name,p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});rich(s,m.text);p.append(b,s);if(old)p.style.opacity=.6;stick($("log"),p);dmsg(m);
+ if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
+/* ---- buddies ---- */
+let B={},warn={};const closed={};
+function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"]].forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
+  if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away?"aw":"",b.name+(b.away&&b.on?" (away)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
+let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.on?(b.src==="web"?"On the website":"On Discord"):"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away|| "I am available."):"Not signed on.");$("ikick").hidden=!(owner&&b.on&&!b.owner);show("winfo")}
+$("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
+let room="";function setRoom(n){room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+".")}
+/* ---- everything the server will send arrives here ---- */
+/* the title track: when nobody else is around, say so */
+let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on).length===1;if(a&&!solo)sys("You are alone. Again.");solo=a}
+function onEvent(e){
+ if(e.t==="room")setRoom(e.name);
+ if(e.t==="list"){B={};e.buddies.forEach(b=>B[b.name]=b);buddies()}
+ if(e.t==="join"){B[e.buddy.name]=Object.assign({on:true},e.buddy);buddies();sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
+ if(e.t==="leave"&&B[e.name]){B[e.name].on=false;buddies();sys(e.name+" has left the room.");play("close");checkAlone()}
+ if(e.t==="away"&&B[e.name]){B[e.name].away=e.text;buddies();sys(e.name+(e.text?" is away: "+e.text:" is back."))}
+ if(e.t==="msg")line(e)
+}
+/* ---- the live connection ---- */
+let owner=false;
+const net=(()=>{let ws,want=false,pw="",tries=0,timer,beat,alive=0,pend=null;
+ const sid=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2);
+ const put=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
+ function dial(){clearTimeout(timer);const w=ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");let ok=false,dead=false;
+  const giveup=setTimeout(()=>{if(!ok)w.close()},15000);
+  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw,sid,away:me.away}))};
+  w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
+   if(e.t==="err"){dead=true;want=false;if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
+   if(e.t==="ok"){ok=true;owner=e.owner;if(pend){pend.done();pend=null}else if(tries)sys("You're back online.");tries=0;return}
+   if(e.t==="note")return sys(e.text);
+   if(e.t==="log"){e.log.forEach(x=>line(x,true));return sys("You signed on at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".")}
+   if(online)onEvent(e)};
+  w.onclose=()=>{clearTimeout(giveup);if(w!==ws||dead||!want)return;if(pend){want=false;pend.fail("Couldn't connect. Check your internet and try again.");pend=null;return}
+   if(!tries)sys("Connection lost. Redialing...");tries++;timer=setTimeout(dial,Math.min(20000,800*2**Math.min(tries,5)))}}
+ /* phones cut the line when you switch apps: redial as soon as you come back */
+ function wake(){if(!want||pend)return;if(!ws||ws.readyState>1){clearTimeout(timer);dial()}else if(ws.readyState===1){const t=Date.now();ws.send("ping");setTimeout(()=>{if(want&&ws.readyState===1&&alive<t){const o=ws;o.onclose=null;o.close();if(!tries)sys("Connection lost. Redialing...");tries++;dial()}},4000)}}
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});addEventListener("online",wake);
+ return{open(p,cb){pw=p;pend=cb;want=true;tries=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
+  send(text,f){return put({t:"msg",text,fmt:f})},away(t){put({t:"away",text:t})},kick(n){put({t:"kick",name:n})},
+  close(){want=false;pw="";clearTimeout(timer);clearInterval(beat);put({t:"bye"});if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
+function kicked(why){signoff();fail(why)}
+function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
+$("ikick").onclick=()=>{net.kick(cur.name);hide("winfo")};
+/* the same message, drawn for Discord View */
+function dmsg(m){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web")b.append(el("i","","AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);stick($("dlog"),d);if(m.from===me.name)$("dlog").scrollTop=1e9}
+/* ---- sending ---- */
+let lastSent=0;function send(){const t=$("typebox"),v=t.value.trim();if(!v)return;if(Date.now()-lastSent<400)return;if(!net.send(v,Object.assign({},F))){sys("Not sent. Still redialing...");return}lastSent=Date.now();t.value="";$("pop").hidden=true;play("send");if(me.away)back()}
+const touch=matchMedia("(pointer:coarse)").matches;
+/* phones and tablets: put the keyboard away after sending. computers: stay ready to type. */
+const after=()=>touch?$("typebox").blur():$("typebox").focus();
+$("send").onclick=()=>{send();after()};$("typebox").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();after()}};
+/* ---- away ---- */
+const AW=["brb, mom needs the phone","~*~ out living life.. or at band practice ~*~","shower. leave me 1 <3","i am not here right now. or am i. no i am not.","in the basement making a record. knock loud","if u have to ask whats wrong.. u already know"];
+AW.forEach(a=>$("apre").append(el("option","",a)));$("atxt").value=AW[0];$("apre").onchange=()=>$("atxt").value=$("apre").value;
+function back(){if(!me.away)return;me.away="";net.away("");$("baway").classList.remove("on")}
+$("baway").onclick=()=>show("waway");$("aset").onclick=()=>{me.away=$("atxt").value.trim()||AW[0];net.away(me.away);$("baway").classList.add("on");hide("waway")};$("aback").onclick=()=>{back();hide("waway")};
+function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v);$("bbud").textContent=phone()&&v?"Back to Chat":"Buddies ("+Object.values(B).filter(b=>b.on).length+")"}
+$("bbud").onclick=()=>budpane($("wchat").classList.contains("nobud"));
+$("grip").onpointerdown=e=>{const g=$("grip"),x=e.clientX,w=$("pbud").offsetWidth;g.setPointerCapture(e.pointerId);g.onpointermove=m=>$("pbud").style.width=Math.max(100,Math.min($("split").offsetWidth-240,w+m.clientX-x))+"px";g.onpointerup=g.onpointercancel=()=>g.onpointermove=null};
+/* ---- sign on and off ---- */
+$("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g," ").trim(),p=$("pw").value;if(!n||!p||!$("signing").hidden)return;
+ me.name=n;me.away="";save("name",n);save("icon",me.icon);play("send");$("serr").hidden=true;$("signform").hidden=true;$("signing").hidden=false;if(document.activeElement)document.activeElement.blur();
+ const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
+ $("log").textContent="";$("dlog").textContent="";B={};solo=false;online=true;
+ net.open(p,{step:i=>li[i].className="go",fail:w=>{online=false;net.close();fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view("ajim");play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})};
+function signoff(){net.close();online=false;owner=false;me.away="";$("baway").classList.remove("on");unread=0;["wchat","waway","winfo"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
+$("bout").onclick=()=>{play("close");signoff()};
+let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
+fmtUI();layout();front($("wsign"));tasks();
+})();
+</script></body></html>

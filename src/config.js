@@ -1,0 +1,19 @@
+// Things that are safe to change any time.
+
+// The first person into an empty room gets one of these at random.
+export const ROOMS = [
+  "The Basement", "The Lunchroom", "Cameron Avenue", "Stale Chips", "Side B",
+  "Mom's On The Phone", "Band Practice", "The Back Alley of Napster", "Y2K Bunker",
+  "56k Lounge", "Be Kind, Rewind", "Away Message Support Group",
+  "The Fritos Memorial", "Hold Music", "Scranton After Dark",
+];
+
+// Earlier messages shown at sign on. 0 = clean slate, and nothing is stored.
+export const HISTORY_COUNT = 0;
+export const HISTORY_HOURS = 24;
+
+// Names only Jim and Adam can use (with their own passwords).
+// Any other name they sign on with becomes protected too.
+export const RESERVED = ["jim", "adam", "jimreynolds", "adamfarley", "admin", "smarterchip"];
+
+export const MAX_PEOPLE = 40;

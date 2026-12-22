@@ -1,0 +1,158 @@
+import { DurableObject } from "cloudflare:workers";
+import { ROOMS, HISTORY_COUNT, HISTORY_HOURS, RESERVED, MAX_PEOPLE } from "./config.js";
+
+const ICONS = ["🎸","🥁","📼","💾","💀","👽","🔥","💔","🐸","🎧","🍕","🌽"];
+const MIN = 60_000, STALE = 80_000, MAX_BAD = 8;
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname !== "/ws") return new Response("Not found", { status: 404 });
+    if (req.headers.get("Upgrade") !== "websocket") return new Response("Expected a chat connection", { status: 426 });
+    // Only our own page may open a chat connection.
+    let origin = ""; try { origin = new URL(req.headers.get("Origin")).host; } catch {}
+    if (origin !== url.host) return new Response("Forbidden", { status: 403 });
+    return env.ROOM.get(env.ROOM.idFromName("main")).fetch(req);
+  },
+};
+
+const clean = (s, n) => String(s ?? "").normalize("NFKC").replace(/[\p{C}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, n);
+// "J1m", "JIM" and "j.i.m" all count as the same name.
+const key = s => s.toLowerCase().normalize("NFKD").replace(/1|!|\|/g, "i").replace(/0/g, "o").replace(/3/g, "e").replace(/4|@/g, "a").replace(/[^\p{L}\p{N}]/gu, "") || s;
+async function same(a, b) {
+  const h = x => crypto.subtle.digest("SHA-256", new TextEncoder().encode(x));
+  const [x, y] = await Promise.all([h(a), h(b)]);
+  return crypto.subtle.timingSafeEqual(x, y);
+}
+function fmt(f) {
+  const hex = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined;
+  return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, c: hex(f.c), g: hex(f.g) } : {};
+}
+
+export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+  }
+  async fetch(req) {
+    const all = this.ctx.getWebSockets();
+    const ip = req.headers.get("CF-Connecting-IP") || "local";
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ ip, since: Date.now() });
+    if (all.length > MAX_PEOPLE * 2 || all.filter(w => this.at(w).ip === ip).length > 12) this.drop(server, "The room is full. Try again in a bit.");
+    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + MIN);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  at(ws) { return ws.deserializeAttachment() || {}; }
+  people() { return this.ctx.getWebSockets().filter(w => w.readyState === 1 && this.at(w).name && !this.at(w).gone); }
+  send(ws, e) { try { ws.send(JSON.stringify(e)); } catch {} }
+  all(e) { const s = JSON.stringify(e); for (const w of this.people()) try { w.send(s); } catch {} }
+  drop(ws, why, code = 4000) { this.send(ws, { t: "err", why }); try { ws.close(code, "bye"); } catch {} }
+  lastSeen(ws) { return Math.max(this.at(ws).since || 0, +(this.ctx.getWebSocketAutoResponseTimestamp(ws) || 0)); }
+  buddy(a) { return { name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner }; }
+  leave(ws, quiet) {
+    const a = this.at(ws); if (!a.name || a.gone) return;
+    ws.serializeAttachment({ ...a, gone: true });
+    if (!quiet) this.all({ t: "leave", name: a.name });
+  }
+
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== "string" || raw.length > 4000) return this.drop(ws, "That message was too big.");
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== "object") return;
+    const a = this.at(ws);
+    if (a.gone) return;
+    if (!a.name) return m.t === "hello" ? this.hello(ws, a, m) : undefined;
+
+    // Everyone gets about 6 actions every 6 seconds.
+    const now = Date.now(), left = Math.min(6, (a.left ?? 6) + (now - (a.last || now)) / 1000);
+    if (left < 1) return this.send(ws, { t: "note", text: "Slow down, speed racer. That one didn't send." });
+    a.left = left - 1; a.last = now; ws.serializeAttachment(a);
+
+    if (m.t === "msg") {
+      const text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 600);
+      if (!text) return;
+      const e = { t: "msg", from: a.name, icon: a.icon, src: "web", text, fmt: fmt(m.fmt), ts: now };
+      this.all(e);
+      if (HISTORY_COUNT) {
+        const log = (await this.ctx.storage.get("log") || []).filter(x => x.ts > now - HISTORY_HOURS * 60 * MIN);
+        log.push(e); await this.ctx.storage.put("log", log.slice(-HISTORY_COUNT));
+      }
+    } else if (m.t === "away") {
+      a.away = clean(m.text, 200); ws.serializeAttachment(a);
+      this.all({ t: "away", name: a.name, text: a.away });
+    } else if (m.t === "kick" && a.owner) {
+      const w = this.people().find(p => this.at(p).name === m.name); if (!w) return;
+      const b = this.at(w); if (b.owner) return this.send(ws, { t: "note", text: "Nice try. You can't kick each other." });
+      // Keep them out for 10 minutes, unless they share an owner's internet connection.
+      if (!this.people().some(p => this.at(p).owner && this.at(p).ip === b.ip)) await this.ctx.storage.put("ban:" + b.ip, now + 10 * MIN);
+      this.leave(w); this.drop(w, "You were kicked out of the room.", 4001);
+    } else if (m.t === "bye") { this.leave(ws); ws.close(1000, "bye"); }
+  }
+
+  async hello(ws, a, m) {
+    const st = this.ctx.storage, now = Date.now(), env = this.env;
+    if (!env.ROOM_PASSWORD || !env.JIM_PASSWORD || !env.ADAM_PASSWORD) return this.drop(ws, "Almost there! The passwords haven't been set up in Cloudflare yet.");
+    const name = clean(m.name, 24), pw = String(m.pw ?? "").slice(0, 200), sid = clean(m.sid, 64);
+    if (!name || !/[\p{L}\p{N}]/u.test(name)) return this.drop(ws, "Pick a screen name with at least one letter or number.");
+    if ((await st.get("ban:" + a.ip) || 0) > now) return this.drop(ws, "You were kicked out. Try again later.", 4001);
+    const bad = await st.get("bad:" + a.ip);
+    if (bad && bad.until > now && bad.n >= MAX_BAD) return this.drop(ws, "Too many wrong passwords. Try again in 10 minutes.");
+
+    const [room, jim, adam] = await Promise.all([same(pw, env.ROOM_PASSWORD), same(pw, env.JIM_PASSWORD), same(pw, env.ADAM_PASSWORD)]);
+    const owner = jim ? "jim" : adam ? "adam" : "";
+    if (!room && !owner) {
+      const b = await st.get("bad:" + a.ip), n = (b && b.until > now ? b.n : 0) + 1;
+      await st.put("bad:" + a.ip, { n, until: now + 10 * MIN });
+      return this.drop(ws, "Wrong password. Check it and try again.");
+    }
+    const k = key(name), names = await st.get("names") || {}, who = names[k];
+    if (!owner && (RESERVED.includes(k) || who)) return this.drop(ws, "That name is taken. Pick another one.");
+    if (owner && ((who && who !== owner) || (["jim", "jimreynolds"].includes(k) && !jim) || (["adam", "adamfarley"].includes(k) && !adam))) return this.drop(ws, "That name belongs to the other guy.");
+    if (owner && !who) { names[k] = owner; await st.put("names", names); }
+
+    // Same name already here? Let the same browser, the same owner, or a dead connection be replaced.
+    // (No awaits from here down, so two people can't grab one name at once.)
+    if (this.at(ws).name || ws.readyState !== 1) return;
+    let back = false;
+    for (const w of this.people()) {
+      const b = this.at(w); if (key(b.name) !== k) continue;
+      if ((sid && b.sid === sid) || (owner && b.owner === owner) || now - this.lastSeen(w) > STALE) {
+        back = b.name === name; this.leave(w, back); this.drop(w, "You signed on somewhere else.", 4002);
+      } else return this.drop(ws, "Somebody is already using that name. Pick another one.");
+    }
+    const here = this.people();
+    if (here.length >= MAX_PEOPLE) return this.drop(ws, "The room is full. Try again in a bit.");
+    if (!here.length && !back || !this.room) this.room = here.length ? st.kv.get("room") : null;
+    if (!this.room) { const last = st.kv.get("room"), o = ROOMS.filter(r => r !== last); this.room = back && last || o[Math.floor(Math.random() * o.length)] || last || "The Basement"; st.kv.put("room", this.room); }
+
+    a = { ip: a.ip, since: a.since, sid, name, owner, icon: ICONS.includes(m.icon) ? m.icon : ICONS[0], away: clean(m.away, 200) };
+    ws.serializeAttachment(a);
+    this.send(ws, { t: "ok", owner: !!owner, back });
+    this.send(ws, { t: "room", name: this.room });
+    this.send(ws, { t: "list", buddies: this.people().map(w => this.buddy(this.at(w))) });
+    if (HISTORY_COUNT) { const log = (st.kv.get("log") || []).filter(x => x.ts > now - HISTORY_HOURS * 60 * MIN); if (log.length) this.send(ws, { t: "log", log }); }
+    if (!back) this.all({ t: "join", buddy: this.buddy(a) });
+    st.delete("bad:" + a.ip);
+  }
+
+  async webSocketClose(ws) { this.leave(ws); }
+  async webSocketError(ws) { this.leave(ws); }
+
+  // Once a minute while anyone is connected: clear out dead connections and old records.
+  async alarm() {
+    const now = Date.now(), st = this.ctx.storage; let open = 0;
+    for (const w of this.ctx.getWebSockets()) {
+      const a = this.at(w);
+      if (a.gone || (!a.name && now - a.since > 20_000) || now - this.lastSeen(w) > STALE) { this.leave(w); try { w.close(4003, "timeout"); } catch {} }
+      else open++;
+    }
+    let left = 0;
+    for (const [k, v] of await st.list({ prefix: "ba" })) { if ((v.until || v) < now) await st.delete(k); else left++; }
+    if (HISTORY_COUNT) { const log = await st.get("log") || [], keep = log.filter(x => x.ts > now - HISTORY_HOURS * 60 * MIN); if (keep.length !== log.length) await st.put("log", keep); left += keep.length; }
+    else await st.delete("log");
+    if (open) await st.setAlarm(now + MIN); else if (left) await st.setAlarm(now + 15 * MIN);
+  }
+}
