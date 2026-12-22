@@ -103,7 +103,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 16</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 17</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -200,9 +200,12 @@ let popFor="";function pop(kind,fill){const p=$("pop");if(!p.hidden&&popFor===ki
 const pal=k=>()=>pop(k,p=>COL.forEach(c=>{const b=el("button","sw");b.style.background=c;b.setAttribute("aria-label",c);b.onclick=()=>{F[k]=c;fmtUI();p.hidden=true;$("typebox").focus()};p.append(b)}));
 $("fcol").onclick=pal("c");$("fbg").onclick=pal("g");
 $("fsm").onclick=()=>pop("sm",p=>Object.keys(SM).forEach(k=>{const b=el("button");b.style.padding="2px 4px";b.append(smiley(k));b.onclick=()=>{const t=$("typebox");t.value+=(t.value&&!/\s$/.test(t.value)?" ":"")+k+" ";p.hidden=true;t.focus()};p.append(b)}));
-function stick(box,node){const near=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.append(node);while(box.children.length>300)box.firstChild.remove();if(near)box.scrollTop=box.scrollHeight}
+function stick(box,node){const near=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.append(node);while(box.children.length>900)box.firstChild.remove();if(near)box.scrollTop=box.scrollHeight}
 function sys(t){stick($("log"),el("p","sys",t));stick($("dlog"),el("div","sys",t))}
-function line(m,old){const mine=m.from===me.name,p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});rich(s,m.text);p.append(b,s);if(old)p.style.opacity=.6;stick($("log"),p);dmsg(m);
+let day="",seen=0;
+function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
+ const d=new Date(m.ts).toDateString();if(d!==day){if(day||old&&d!==new Date().toDateString())sys("--- "+new Date(m.ts).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+" ---");day=d}
+ const mine=m.from===me.name,p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
  if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
@@ -210,12 +213,12 @@ function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("b
   if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away?"aw":"",b.name+(b.away&&b.on?" (away)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
 let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.on?(b.src==="web"?"On the website":"On Discord"):"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away|| "I am available."):"Not signed on.");$("ikick").hidden=!(owner&&b.on&&!b.owner);show("winfo")}
 $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
-let room="";function setRoom(n){room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+".")}
+let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
 /* ---- everything the server will send arrives here ---- */
 /* the title track: when nobody else is around, say so */
 let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on).length===1;if(a&&!solo)sys("You are alone. Again.");solo=a}
 function onEvent(e){
- if(e.t==="room")setRoom(e.name);
+ if(e.t==="room")setRoom(e.name,e.days);
  if(e.t==="list"){B={};e.buddies.forEach(b=>B[b.name]=b);buddies()}
  if(e.t==="join"){B[e.buddy.name]=Object.assign({on:true},e.buddy);buddies();sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
  if(e.t==="leave"&&B[e.name]){B[e.name].on=false;buddies();sys(e.name+" has left the room.");play("close");checkAlone()}
@@ -224,17 +227,17 @@ function onEvent(e){
 }
 /* ---- the live connection ---- */
 let owner=false;
-const net=(()=>{let ws,want=false,pw="",tries=0,timer,beat,alive=0,pend=null;
+const net=(()=>{let ws,want=false,pw="",tries=0,timer,beat,alive=0,pend=null,fresh=true;
  const sid=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2);
  const put=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
  function dial(){clearTimeout(timer);const w=ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");let ok=false,dead=false;
   const giveup=setTimeout(()=>{if(!ok)w.close()},15000);
-  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw,sid,away:me.away}))};
+  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw,sid,seen,away:me.away}))};
   w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
    if(e.t==="err"){dead=true;want=false;if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
-   if(e.t==="ok"){ok=true;owner=e.owner;if(pend){pend.done();pend=null}else if(tries)sys("You're back online.");tries=0;return}
+   if(e.t==="ok"){ok=true;owner=e.owner;if(pend){pend.done();pend=null}else if(tries)sys("You're back online.");fresh=!seen;tries=0;return}
    if(e.t==="note")return sys(e.text);
-   if(e.t==="log"){e.log.forEach(x=>line(x,true));return sys("You signed on at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".")}
+   if(e.t==="log"){const f=fresh;e.log.forEach(x=>line(x,f?1:2));if(!f)return;return sys("You signed on at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".")}
    if(online)onEvent(e)};
   w.onclose=()=>{clearTimeout(giveup);if(w!==ws||dead||!want)return;if(pend){want=false;pend.fail("Couldn't connect. Check your internet and try again.");pend=null;return}
    if(!tries)sys("Connection lost. Redialing...");tries++;timer=setTimeout(dial,Math.min(20000,800*2**Math.min(tries,5)))}}
@@ -248,7 +251,7 @@ function kicked(why){signoff();fail(why)}
 function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
 $("ikick").onclick=()=>{net.kick(cur.name);hide("winfo")};
 /* the same message, drawn for Discord View */
-function dmsg(m){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web")b.append(el("i","","AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);stick($("dlog"),d);if(m.from===me.name)$("dlog").scrollTop=1e9}
+function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web")b.append(el("i","","AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(m.from===me.name)$("dlog").scrollTop=1e9}
 /* ---- sending ---- */
 let lastSent=0;function send(){const t=$("typebox"),v=t.value.trim();if(!v)return;if(Date.now()-lastSent<400)return;if(!net.send(v,Object.assign({},F))){sys("Not sent. Still redialing...");return}lastSent=Date.now();t.value="";$("pop").hidden=true;play("send");if(me.away)back()}
 const touch=matchMedia("(pointer:coarse)").matches;
@@ -267,7 +270,7 @@ $("grip").onpointerdown=e=>{const g=$("grip"),x=e.clientX,w=$("pbud").offsetWidt
 $("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g," ").trim(),p=$("pw").value;if(!n||!p||!$("signing").hidden)return;
  me.name=n;me.away="";save("name",n);save("icon",me.icon);play("send");$("serr").hidden=true;$("signform").hidden=true;$("signing").hidden=false;if(document.activeElement)document.activeElement.blur();
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
- $("log").textContent="";$("dlog").textContent="";B={};solo=false;online=true;
+ $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;online=true;
  net.open(p,{step:i=>li[i].className="go",fail:w=>{online=false;net.close();fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view("ajim");play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})};
 function signoff(){net.close();online=false;owner=false;me.away="";$("baway").classList.remove("on");unread=0;["wchat","waway","winfo"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};

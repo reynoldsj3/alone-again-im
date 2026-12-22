@@ -1,8 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
-import { ROOMS, HISTORY_COUNT, HISTORY_HOURS, RESERVED, MAX_PEOPLE } from "./config.js";
+import { ROOMS, HISTORY_DAYS, HISTORY_MAX, RESERVED, MAX_PEOPLE } from "./config.js";
 
 const ICONS = ["🎸","🥁","📼","💾","💀","👽","🔥","💔","🐸","🎧","🍕","🌽"];
-const MIN = 60_000, STALE = 80_000, MAX_BAD = 8;
+const DAY = 86_400_000, MIN = 60_000, STALE = 80_000, MAX_BAD = 8;
 
 export default {
   async fetch(req, env) {
@@ -33,6 +33,8 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, msg TEXT NOT NULL)");
   }
   async fetch(req) {
     const all = this.ctx.getWebSockets();
@@ -51,6 +53,9 @@ export class Room extends DurableObject {
   all(e) { const s = JSON.stringify(e); for (const w of this.people()) try { w.send(s); } catch {} }
   drop(ws, why, code = 4000) { this.send(ws, { t: "err", why }); try { ws.close(code, "bye"); } catch {} }
   lastSeen(ws) { return Math.max(this.at(ws).since || 0, +(this.ctx.getWebSocketAutoResponseTimestamp(ws) || 0)); }
+  // Messages older than the limit, or past the maximum count, are deleted for good.
+  prune(now) { this.sql.exec("DELETE FROM log WHERE ts < ? OR id <= (SELECT COALESCE(MAX(id), 0) FROM log) - ?", now - HISTORY_DAYS * DAY, HISTORY_DAYS ? HISTORY_MAX : 0); }
+  history(now, after) { this.prune(now); return this.sql.exec("SELECT id, msg FROM log WHERE id > ? ORDER BY id", after).toArray().map(r => ({ ...JSON.parse(r.msg), id: r.id })); }
   buddy(a) { return { name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner }; }
   leave(ws, quiet) {
     const a = this.at(ws); if (!a.name || a.gone) return;
@@ -75,11 +80,8 @@ export class Room extends DurableObject {
       const text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 600);
       if (!text) return;
       const e = { t: "msg", from: a.name, icon: a.icon, src: "web", text, fmt: fmt(m.fmt), ts: now };
+      if (HISTORY_DAYS) e.id = this.sql.exec("INSERT INTO log (ts, msg) VALUES (?, ?) RETURNING id", now, JSON.stringify(e)).one().id;
       this.all(e);
-      if (HISTORY_COUNT) {
-        const log = (await this.ctx.storage.get("log") || []).filter(x => x.ts > now - HISTORY_HOURS * 60 * MIN);
-        log.push(e); await this.ctx.storage.put("log", log.slice(-HISTORY_COUNT));
-      }
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a);
       this.all({ t: "away", name: a.name, text: a.away });
@@ -131,9 +133,11 @@ export class Room extends DurableObject {
     a = { ip: a.ip, since: a.since, sid, name, owner, icon: ICONS.includes(m.icon) ? m.icon : ICONS[0], away: clean(m.away, 200) };
     ws.serializeAttachment(a);
     this.send(ws, { t: "ok", owner: !!owner, back });
-    this.send(ws, { t: "room", name: this.room });
     this.send(ws, { t: "list", buddies: this.people().map(w => this.buddy(this.at(w))) });
-    if (HISTORY_COUNT) { const log = (st.kv.get("log") || []).filter(x => x.ts > now - HISTORY_HOURS * 60 * MIN); if (log.length) this.send(ws, { t: "log", log }); }
+    // First sign on: everything kept. Redialing: only what they missed.
+    const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
+    if (HISTORY_DAYS) { const log = this.history(now, seen); if (log.length) this.send(ws, { t: "log", log }); }
+    this.send(ws, { t: "room", name: this.room, days: HISTORY_DAYS });
     if (!back) this.all({ t: "join", buddy: this.buddy(a) });
     st.delete("bad:" + a.ip);
   }
@@ -151,8 +155,8 @@ export class Room extends DurableObject {
     }
     let left = 0;
     for (const [k, v] of await st.list({ prefix: "ba" })) { if ((v.until || v) < now) await st.delete(k); else left++; }
-    if (HISTORY_COUNT) { const log = await st.get("log") || [], keep = log.filter(x => x.ts > now - HISTORY_HOURS * 60 * MIN); if (keep.length !== log.length) await st.put("log", keep); left += keep.length; }
-    else await st.delete("log");
-    if (open) await st.setAlarm(now + MIN); else if (left) await st.setAlarm(now + 15 * MIN);
+    this.prune(now);
+    const kept = this.sql.exec("SELECT COUNT(*) AS n FROM log").one().n;
+    if (open) await st.setAlarm(now + MIN); else if (left) await st.setAlarm(now + 15 * MIN); else if (kept) await st.setAlarm(now + 360 * MIN);
   }
 }

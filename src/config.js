@@ -8,9 +8,9 @@ export const ROOMS = [
   "The Fritos Memorial", "Hold Music", "Scranton After Dark",
 ];
 
-// Earlier messages shown at sign on. 0 = clean slate, and nothing is stored.
-export const HISTORY_COUNT = 0;
-export const HISTORY_HOURS = 24;
+// How long messages are kept and shown at sign on. 0 days = clean slate, and nothing is stored.
+export const HISTORY_DAYS = 7;
+export const HISTORY_MAX = 500;
 
 // Names only Jim and Adam can use (with their own passwords).
 // Any other name they sign on with becomes protected too.
