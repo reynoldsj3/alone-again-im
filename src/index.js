@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { ROOMS, HISTORY_DAYS, HISTORY_MAX, RESERVED, MAX_PEOPLE } from "./config.js";
+import { BOTS, HELLO } from "./bots.js";
 
 const ICONS = ["🎸","🥁","📼","💾","💀","👽","🔥","💔","🐸","🎧","🍕","🌽"];
 const DAY = 86_400_000, MIN = 60_000, STALE = 80_000, MAX_BAD = 8;
@@ -29,6 +30,8 @@ function fmt(f) {
   return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, c: hex(f.c), g: hex(f.g) } : {};
 }
 
+const pick = l => l[Math.floor(Math.random() * l.length)];
+
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -56,6 +59,24 @@ export class Room extends DurableObject {
   // Messages older than the limit, or past the maximum count, are deleted for good.
   prune(now) { this.sql.exec("DELETE FROM log WHERE ts < ? OR id <= (SELECT COALESCE(MAX(id), 0) FROM log) - ?", now - HISTORY_DAYS * DAY, HISTORY_DAYS ? HISTORY_MAX : 0); }
   history(now, after) { this.prune(now); return this.sql.exec("SELECT id, msg FROM log WHERE id > ? ORDER BY id", after).toArray().map(r => ({ ...JSON.parse(r.msg), id: r.id })); }
+  // ---- bot friends ----
+  botsOn() { return this.ctx.storage.kv.get("bots") !== false; }
+  list() { return [...this.people().map(w => this.buddy(this.at(w))), ...(this.botsOn() ? BOTS.map(b => ({ name: b.name, icon: b.icon, away: b.away, src: "bot", on: true })) : [])]; }
+  // Bot lines are never saved, and bots only ever answer people, never each other.
+  botSay(bot, text, name, wait) {
+    this.botNext = Date.now() + wait + 1200;
+    setTimeout(() => { if (this.botsOn() && this.people().length) this.all({ t: "msg", from: bot.name, icon: bot.icon, src: "bot", text: text.replaceAll("{n}", name), fmt: bot.fmt, ts: Date.now() }); }, wait);
+  }
+  botHear(text, name) {
+    if (!this.botsOn() || Date.now() < (this.botNext || 0)) return;
+    // With friends around, a bot has to be called by name. Alone, they keep you company.
+    let bot = BOTS.find(b => b.call.test(text));
+    if (!bot && this.people().length === 1) bot = Math.random() < 0.7 ? BOTS[0] : pick(BOTS.filter(b => !b.away));
+    if (!bot) return;
+    const rest = text.replace(bot.call, " "), hit = bot.on.find(([r]) => r.test(rest));
+    let o = hit ? hit[1] : bot.say; const fresh = o.filter(l => l !== this.botLast); if (fresh.length) o = fresh;
+    this.botSay(bot, this.botLast = pick(o), name, 900 + Math.random() * 1500);
+  }
   buddy(a) { return { name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner }; }
   leave(ws, quiet) {
     const a = this.at(ws); if (!a.name || a.gone) return;
@@ -79,9 +100,17 @@ export class Room extends DurableObject {
     if (m.t === "msg") {
       const text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 600);
       if (!text) return;
+      const cmd = /^\/bots\s+(on|off)$/i.exec(text);
+      if (cmd && a.owner) {
+        const on = cmd[1].toLowerCase() === "on"; if (on === this.botsOn()) return this.send(ws, { t: "note", text: "The bots are already " + (on ? "here." : "gone.") });
+        this.ctx.storage.kv.put("bots", on);
+        this.all({ t: "list", buddies: this.list() });
+        return this.all({ t: "note", text: a.name + (on ? " let the bots back in." : " sent the bots home.") });
+      }
       const e = { t: "msg", from: a.name, icon: a.icon, src: "web", text, fmt: fmt(m.fmt), ts: now };
       if (HISTORY_DAYS) e.id = this.sql.exec("INSERT INTO log (ts, msg) VALUES (?, ?) RETURNING id", now, JSON.stringify(e)).one().id;
       this.all(e);
+      this.botHear(text, a.name);
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a);
       this.all({ t: "away", name: a.name, text: a.away });
@@ -111,7 +140,7 @@ export class Room extends DurableObject {
       return this.drop(ws, "Wrong password. Check it and try again.");
     }
     const k = key(name), names = await st.get("names") || {}, who = names[k];
-    if (!owner && (RESERVED.includes(k) || who)) return this.drop(ws, "That name is taken. Pick another one.");
+    if (!owner && (RESERVED.includes(k) || BOTS.some(b => key(b.name) === k) || who)) return this.drop(ws, "That name is taken. Pick another one.");
     if (owner && ((who && who !== owner) || (["jim", "jimreynolds"].includes(k) && !jim) || (["adam", "adamfarley"].includes(k) && !adam))) return this.drop(ws, "That name belongs to the other guy.");
     if (owner && !who) { names[k] = owner; await st.put("names", names); }
 
@@ -133,12 +162,17 @@ export class Room extends DurableObject {
     a = { ip: a.ip, since: a.since, sid, name, owner, icon: ICONS.includes(m.icon) ? m.icon : ICONS[0], away: clean(m.away, 200) };
     ws.serializeAttachment(a);
     this.send(ws, { t: "ok", owner: !!owner, back });
-    this.send(ws, { t: "list", buddies: this.people().map(w => this.buddy(this.at(w))) });
+    this.send(ws, { t: "list", buddies: this.list() });
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
     if (HISTORY_DAYS) { const log = this.history(now, seen); if (log.length) this.send(ws, { t: "log", log }); }
     this.send(ws, { t: "room", name: this.room, days: HISTORY_DAYS });
-    if (!back) this.all({ t: "join", buddy: this.buddy(a) });
+    if (!back) {
+      this.all({ t: "join", buddy: this.buddy(a) });
+      // SmarterChip says hi, but not to the same person more than once every 10 minutes.
+      this.met = this.met || {};
+      if (this.botsOn() && !(this.met[k] > now - 10 * MIN)) { this.met[k] = now; this.botSay(BOTS[0], pick(HELLO[owner] || HELLO.any), name, 2200); }
+    }
     st.delete("bad:" + a.ip);
   }
 

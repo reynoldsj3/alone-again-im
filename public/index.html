@@ -103,7 +103,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 19</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 20</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -209,14 +209,14 @@ function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
-function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"]].forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
+function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"],["bot","Bots"]].filter(([k])=>k==="web"||Object.values(B).some(b=>b.src===k)).forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
   if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away?"aw":"",b.name+(b.away&&b.on?" (away)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
-let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.on?(b.src==="web"?"On the website":"On Discord"):"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away|| "I am available."):"Not signed on.");$("ikick").hidden=!(owner&&b.on&&!b.owner);show("winfo")}
+let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":b.on?(b.src==="web"?"On the website":"On Discord"):"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away|| "I am available."):"Not signed on.");$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
 $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
 let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
 /* ---- everything the server will send arrives here ---- */
 /* the title track: when nobody else is around, say so */
-let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on).length===1;if(a&&!solo)sys("You are alone... Again, baby.");solo=a}
+let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on&&b.src!=="bot").length===1;if(a&&!solo)sys("You are alone... Again, baby.");solo=a}
 function onEvent(e){
  if(e.t==="room")setRoom(e.name,e.days);
  if(e.t==="list"){B={};e.buddies.forEach(b=>B[b.name]=b);buddies()}
@@ -251,7 +251,7 @@ function kicked(why){signoff();fail(why)}
 function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
 $("ikick").onclick=()=>{net.kick(cur.name);hide("winfo")};
 /* the same message, drawn for Discord View */
-function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web")b.append(el("i","","AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(m.from===me.name)$("dlog").scrollTop=1e9}
+function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web"||m.src==="bot")b.append(el("i","",m.src==="bot"?"BOT":"AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(m.from===me.name)$("dlog").scrollTop=1e9}
 /* ---- sending ---- */
 let lastSent=0;function send(){const t=$("typebox"),v=t.value.trim();if(!v)return;if(Date.now()-lastSent<400)return;if(!net.send(v,Object.assign({},F))){sys("Not sent. Still redialing...");return}lastSent=Date.now();t.value="";$("pop").hidden=true;play("send");if(me.away)back()}
 const touch=matchMedia("(pointer:coarse)").matches;
@@ -263,7 +263,7 @@ const AW=["brb, mom needs the phone","~*~ out living life.. or at band practice 
 AW.forEach(a=>$("apre").append(el("option","",a)));$("atxt").value=AW[0];$("apre").onchange=()=>$("atxt").value=$("apre").value;
 function back(){if(!me.away)return;me.away="";net.away("");$("baway").classList.remove("on")}
 $("baway").onclick=()=>show("waway");$("aset").onclick=()=>{me.away=$("atxt").value.trim()||AW[0];net.away(me.away);$("baway").classList.add("on");hide("waway")};$("aback").onclick=()=>{back();hide("waway")};
-function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v);$("bbud").textContent=phone()&&v?"Back to Chat":"Buddies ("+Object.values(B).filter(b=>b.on).length+")"}
+function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v);$("bbud").textContent=phone()&&v?"Back to Chat":"Buddies ("+Object.values(B).filter(b=>b.on&&b.src!=="bot").length+")"}
 $("bbud").onclick=()=>budpane($("wchat").classList.contains("nobud"));
 $("grip").onpointerdown=e=>{const g=$("grip"),x=e.clientX,w=$("pbud").offsetWidth;g.setPointerCapture(e.pointerId);g.onpointermove=m=>$("pbud").style.width=Math.max(100,Math.min($("split").offsetWidth-240,w+m.clientX-x))+"px";g.onpointerup=g.onpointercancel=()=>g.onpointermove=null};
 /* ---- sign on and off ---- */
