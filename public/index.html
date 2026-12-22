@@ -103,7 +103,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 17</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 18</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -216,7 +216,7 @@ $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("
 let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
 /* ---- everything the server will send arrives here ---- */
 /* the title track: when nobody else is around, say so */
-let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on).length===1;if(a&&!solo)sys("You are alone. Again.");solo=a}
+let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on).length===1;if(a&&!solo)sys("You are alone... Again, baby.");solo=a}
 function onEvent(e){
  if(e.t==="room")setRoom(e.name,e.days);
  if(e.t==="list"){B={};e.buddies.forEach(b=>B[b.name]=b);buddies()}
