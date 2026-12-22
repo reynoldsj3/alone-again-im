@@ -121,6 +121,7 @@ export class Room extends DurableObject {
         this.all({ t: "list", buddies: this.list() });
         return this.all({ t: "note", text: a.name + (on ? " let the bots back in." : " sent the bots home.") });
       }
+      if (a.owner && /^\/[a-z]/i.test(text)) return this.send(ws, { t: "note", text: "That's not a command I know, so it wasn't sent. Click Help for the list." });
       const e = { t: "msg", from: a.name, icon: a.icon, src: "web", text, fmt: fmt(m.fmt), ts: now };
       if (HISTORY_DAYS) e.id = this.sql.exec("INSERT INTO log (ts, msg) VALUES (?, ?) RETURNING id", now, JSON.stringify(e)).one().id;
       this.all(e);
