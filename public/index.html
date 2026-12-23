@@ -27,9 +27,8 @@ input.in,select.in{padding:3px;width:100%}
 #logo{background:linear-gradient(#0a2a9c,#1d5fd0);color:#fff;border:2px solid;border-color:#555 #fff #fff #555;text-align:center;padding:10px 6px 8px}
 #logo svg{width:104px;height:92px;display:block;margin:auto}
 #logo b{display:block;font:bold 23px/1.15 "Arial Black","Arial",sans-serif;color:#ffd800;letter-spacing:-1px;white-space:nowrap;text-shadow:2px 2px 0 #00104f}
-#icons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:2px}
-#icons button{padding:0;height:32px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#icons .ic{width:24px;height:24px;flex:none}
+
+
 #signform{overflow:auto}#signform>*{flex:none}
 @keyframes icmove{from{background-position:0 0}to{background-position:100% 0}}
 @media(prefers-reduced-motion:reduce){.ic{animation:none!important}}
@@ -66,7 +65,7 @@ input.in,select.in{padding:3px;width:100%}
 #dlog p{margin:0;overflow-wrap:anywhere;min-width:0}#dlog b{color:#fff;display:block}#dlog small{color:#a3a7b3;font-weight:normal;margin-left:6px;font-size:11px}#dlog a{color:#8ab8ff}
 #dlog i{font-size:10px;background:#4f5690;color:#fff;padding:1px 5px;border-radius:3px;font-style:normal;margin-left:6px}#dlog .sys{color:#a3a7b3;font-size:calc(12px*var(--z,1))}
 #serr{background:#fff;border:1px solid #c40000;color:#a00000;padding:5px}
-#help{padding:8px;overflow:auto;max-height:min(440px,72vh)}#help h4{margin:0 0 5px;color:#0a2a9c}#help dl{margin:0 0 8px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}#help dt{font-weight:bold;white-space:nowrap}#help dd{margin:0}#help p{margin:0 0 8px;color:#444}
+#help{padding:8px;overflow:auto;max-height:min(440px,72vh)}#help h4{margin:0 0 5px;color:#0a2a9c}#help dl{margin:0 0 8px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}#help dt{font-weight:bold;white-space:nowrap}#help dd{margin:0}#help p{margin:0 0 8px;color:#444}#help #hver{text-align:center;color:#0a2a9c}
 #hown{background:#fff6bf;border:1px solid #d9b900;padding:7px 7px 0;margin-bottom:9px}
 #pfmt{display:flex;gap:2px;flex-wrap:wrap;position:relative}#pfmt button{padding:3px 7px;min-width:25px}#ppop{bottom:auto;top:28px}
 #ped,#iprof{background:#fff;color:#000;font:14px/1.4 "Times New Roman",Times,serif;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;padding:7px}
@@ -88,7 +87,7 @@ input.in,select.in{padding:3px;width:100%}
 #go:hover .reel,#go:focus-visible .reel{animation-duration:1.2s}#go:active #gochip svg{transform:scale(.92)}
 #logo2 .reel{animation-duration:.6s!important}.reel{animation:reel 4s linear infinite}@keyframes reel{to{transform:rotate(-360deg)}}
 @media(prefers-reduced-motion:reduce){.reel{animation:none!important}}
-#icons button.on{background:#ffd800}
+
 #wchat:not(.disc) .cap{background:#0a2a9c;color:#ffd800;padding:2px 6px}
 #wchat:not(.disc) #foot button.on{background:#ffd800}
 /* same window, modern clothes */
@@ -117,12 +116,12 @@ input.in,select.in{padding:3px;width:100%}
  #wsign .bar{padding:7px 8px;font-size:16px}
  #signform{padding:12px;gap:10px;justify-content:space-between}
  #signform #logo{flex:1 1 0;min-height:118px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.25;padding:8px}
- #logo svg{width:100%;height:auto;flex:1 1 0;min-height:0;max-height:210px}#logo b{font-size:clamp(28px,9vw,40px)}
+ #logo svg{width:100%;height:auto;flex:1 1 0;min-height:0;max-height:270px}#logo b{font-size:clamp(28px,9vw,40px)}
  #wsign input.in{padding:7px 8px;margin-top:2px}
- #icons{gap:5px;margin-top:5px}#icons button{height:clamp(40px,6.4dvh,52px)}#icons .ic{width:34px;height:34px}
+
  #signrow input{width:20px;height:20px;vertical-align:-4px}#signrow small{font-size:12px}
  #go{width:128px;padding:5px}#gochip{height:72px}#gochip svg{width:112px;height:72px}
- @media(max-height:600px){#signform{padding:8px;gap:6px}#signform #logo{font-size:13px;padding:5px}#logo b{font-size:25px}#wsign .bar{padding:4px 8px}#wsign input.in{padding:4px 8px}#icons button{height:34px}#icons .ic{width:26px;height:26px}#go{width:104px;padding:4px}#gochip{height:58px}#gochip svg{width:90px;height:58px}}
+ @media(max-height:600px){#signform{padding:8px;gap:6px}#signform #logo{font-size:13px;padding:5px}#logo b{font-size:25px}#wsign .bar{padding:4px 8px}#wsign input.in{padding:4px 8px}#go{width:104px;padding:4px}#gochip{height:58px}#gochip svg{width:90px;height:58px}}
  #signing{justify-content:center;font-size:18px}#logo2{width:250px!important;margin:0 auto 10px!important}#steps{padding:10px 20px}
 }
 </style></head><body>
@@ -134,9 +133,8 @@ input.in,select.in{padding:3px;width:100%}
   <div id="logo"></div>
   <label>Screen Name<input class="in" id="sn" maxlength="24" autocomplete="off" required></label>
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
-  <div>Buddy Icon<div id="icons"></div></div>
-  <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="keep" checked> Stay signed on</label><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 29</small></div>
+    <div id="serr" role="alert" hidden></div>
+  <div id="signrow"><div><label><input type="checkbox" id="keep" checked> Stay signed on</label><label><input type="checkbox" id="snd" checked> Play sounds</label><small class="ver"></small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -166,7 +164,7 @@ input.in,select.in{padding:3px;width:100%}
 
 <section class="win" id="whelp" style="width:330px" hidden>
  <div class="bar"><span>Alone Again IM Help</span><button type="button" data-min aria-label="Close">x</button></div>
- <div class="body"><div class="in" id="help">
+ <div class="body"><div class="in" id="help"><p id="hver"><b>Alone Again IM</b><br><span class="ver"></span></p>
   <div id="hown"><h4>Webmaster commands (just Jim and Adam)</h4>
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
@@ -215,13 +213,14 @@ input.in,select.in{padding:3px;width:100%}
 (()=>{
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
+/* shown on the sign on window and in Help. change it here only. */
+const VERSION="AAIM Beta 30";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
 const TAPE='<svg viewBox="0 0 190 122" aria-hidden="true"><rect x="3" y="3" width="184" height="116" rx="8" fill="#ffd800" stroke="#00104f" stroke-width="3"/><g fill="#00104f"><circle cx="12" cy="12" r="2.2"/><circle cx="178" cy="12" r="2.2"/><circle cx="12" cy="110" r="2.2"/><circle cx="178" cy="110" r="2.2"/></g><rect x="18" y="12" width="154" height="78" rx="4" fill="#fff" stroke="#00104f" stroke-width="2"/><rect x="19" y="46" width="152" height="8" fill="#2f7de0"/><rect x="19" y="54" width="152" height="35" fill="#0a2a9c"/><text x="95" y="40" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="27" fill="#0a2a9c" textLength="126" lengthAdjust="spacingAndGlyphs">Sign On</text><rect x="46" y="57" width="98" height="28" rx="14" fill="#ffd800" stroke="#00104f" stroke-width="2"/><rect x="76" y="62" width="38" height="18" fill="#5a3a1c" stroke="#00104f" stroke-width="1.5"/>'+reel(61)+reel(129)+'<path d="M42 119 49 97H141L148 119" fill="#f0c400" stroke="#00104f" stroke-width="2.5"/><circle cx="66" cy="109" r="3.5" fill="#00104f"/><circle cx="124" cy="109" r="3.5" fill="#00104f"/></svg>';
 $("logo").innerHTML=CHIP+"<b>Alone Again IM</b>Adam and Jim's<br>Instant Messenger";$("gochip").innerHTML=TAPE;$("logo2").innerHTML=TAPE;$("logo2").style.cssText="width:170px;margin:16px auto 0";
 /* ---- buddy icons: tiny drawings blown up into chunky pixels ---- */
-const ICONS=["🎸","🥁","📼","💾","💀","👽","🔥","💔","🐸","🎧","🍕","🌽"];
 const STILL=[..."🎸🥁📼💾💀👽🔥💔🐸🎧🍕🌽🎹🎤🎷🎺📻💿📟📞🎮🕹️👾🤖😎😈🤡🤠🥸🤓😴🙃👻🎃🐱🐶🐺🦄🐢🦖🦈🐝🍔🌮🍩🍪🥤☕🍌🏀⚾🏈🛹🚗🚀🛸⭐🌈⚡❄️🌙🌵🌹🖤💖💋👑💎🎄☠️☯️🎱🎲✌️🤘".matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)].map(m=>m[0]);
 const PAPER=["#ffe9a8","#cfe6ff","#ffd2e4","#d6f5c9"],Q=28;
 const emo=(x,e,cx,cy,sz,rot=0,flip=1)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.scale(flip,1);x.font=sz+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";x.fillText(e,0,1);x.restore()};
@@ -256,7 +255,6 @@ function icon(e,k){k=String(k||"🎸");const st=e.style;e.dataset.k=k;st.animati
  const p=pixels(k.startsWith("a:")&&!MOVING[k.slice(2)]?"🎸":k);st.background="url("+p.url+") 0 0/"+p.n*100+"% 100% no-repeat";st.imageRendering="pixelated";if(p.n>1)st.animation="icmove "+p.s+"s steps("+p.n+",jump-none) infinite"}
 const mkicon=(k,c)=>{const v=el("span","ic "+(c||""));icon(v,k);return v};
 let me={name:load("name",""),icon:load("icon","🎸"),away:""};let picked=false;
-ICONS.forEach(k=>{const b=el("button");b.type="button";b.setAttribute("aria-label","Icon "+k);b.append(mkicon(k));b.onclick=()=>{me.icon=k;picked=true;[...$("icons").children].forEach(z=>z.classList.toggle("on",z===b))};if(k===me.icon)b.className="on";$("icons").append(b)});
 $("sn").value=me.name;
 /* ---- sounds, made from scratch ---- */
 let AC,sound=load("sound",true);$("snd").checked=sound;
