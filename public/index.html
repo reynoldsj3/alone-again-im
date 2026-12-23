@@ -98,6 +98,20 @@ input.in,select.in{padding:3px;width:100%}
 @media(max-width:760px){}
 /* iPhones zoom the whole page in when a text box is smaller than 16px */
 @media(pointer:coarse){input.in,select.in,#atxt,#typebox,.disc #typebox{font-size:16px!important}}
+/* phones: the sign on window fills the screen */
+@media(max-width:480px){
+ #wsign{left:8px!important;top:8px!important;width:calc(100% - 16px)!important;height:calc(100vh - 16px);height:calc(100dvh - 16px);max-height:none!important;font-size:16px}
+ #wsign .bar{padding:7px 8px;font-size:16px}
+ #signform{padding:12px;gap:10px;justify-content:space-between}
+ #signform #logo{flex:1 1 0;min-height:118px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.25;padding:8px}
+ #logo svg{width:100%;height:auto;flex:1 1 0;min-height:0;max-height:210px}#logo b{font-size:clamp(28px,9vw,40px)}
+ #wsign input.in{padding:7px 8px;margin-top:2px}
+ #icons{gap:5px;margin-top:5px}#icons button{height:clamp(40px,6.4dvh,52px)}#icons .ic{width:34px;height:34px}
+ #signrow input{width:20px;height:20px;vertical-align:-4px}#signrow small{font-size:12px}
+ #go{width:128px;padding:5px}#gochip{height:72px}#gochip svg{width:112px;height:72px}
+ @media(max-height:600px){#signform{padding:8px;gap:6px}#signform #logo{font-size:13px;padding:5px}#logo b{font-size:25px}#wsign .bar{padding:4px 8px}#wsign input.in{padding:4px 8px}#icons button{height:34px}#icons .ic{width:26px;height:26px}#go{width:104px;padding:4px}#gochip{height:58px}#gochip svg{width:90px;height:58px}}
+ #signing{justify-content:center;font-size:18px}#logo2{width:250px!important;margin:0 auto 10px!important}#steps{padding:10px 20px}
+}
 </style></head><body>
 <div id="desk"></div>
 
@@ -109,7 +123,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 23</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 24</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
