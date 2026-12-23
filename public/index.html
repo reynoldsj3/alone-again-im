@@ -25,6 +25,7 @@ input.in,select.in{padding:3px;width:100%}
 .mn{position:relative}.dd{position:absolute;left:0;top:100%;z-index:30;min-width:128px;background:#c6c3bd;border:2px solid;border-color:#fff #333 #333 #fff;box-shadow:2px 2px 0 rgba(0,0,0,.45);padding:2px;display:flex;flex-direction:column}
 .menu .dd button,.menu .dd button.on,.menu .dd button:active{background:none;border:0;border-radius:0;text-align:left;padding:4px 16px 4px 24px;position:relative;white-space:nowrap}
 .menu .dd button:hover,.menu .dd button:focus{background:#0a2a9c;color:#fff;outline:0}.dd button.on:before{content:"\2713\fe0e";position:absolute;left:8px;font-weight:bold}
+.dd hr{margin:3px 2px;border:0;border-top:1px solid #777;border-bottom:1px solid #fff}.disc .dd hr{border-color:#17181c #3a3d46}.menu .dd button:disabled{color:#888!important;background:none!important;cursor:default}
 .menu .mn>button[aria-expanded=true]{background:#0a2a9c;color:#fff;border-color:transparent}.menu button{-webkit-tap-highlight-color:transparent}
 @media(pointer:coarse){.menu .dd{min-width:156px}.menu .dd button,.menu .dd button.on,.menu .dd button:active{padding:10px 18px 10px 30px;font-size:15px}.dd button.on:before{left:11px}}
 .menu{display:flex;gap:2px;flex-wrap:wrap}.menu button{border-color:transparent;padding:2px 6px}.menu button:hover{border-color:#fff #555 #555 #fff}
@@ -77,8 +78,6 @@ input.in,select.in{padding:3px;width:100%}
 #ped{height:170px;user-select:text;-webkit-user-select:text}#iprof{min-height:70px;max-height:210px}#iprof a{color:inherit}
 #ped:focus{outline:1px solid #0a2a9c}
 #rcap{display:flex;align-items:center;gap:4px}#room{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#rcap button{padding:1px 6px;line-height:0;flex:none}#rcap svg{width:17px;height:17px}#rcap button:disabled{opacity:.45}
-@media(pointer:coarse){#rcap button{padding:4px 11px}#rcap svg{width:20px;height:20px}}
 #split{--z:1}
 #skytop{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2d5fa6;pointer-events:none}
 #typing{height:1.35em;margin:-3px 0;font-size:calc(12px*var(--z,1));font-style:italic;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}.disc #typing{color:#c4c8d2}
@@ -100,7 +99,7 @@ input.in,select.in{padding:3px;width:100%}
 .disc#wchat .bar{background:#17181c}
 .disc button,.disc #send{background:#3a3d46;color:#e6e8ec;border:1px solid #3a3d46;border-radius:4px}.disc button:hover,.disc .menu button:hover{border-color:#6d73b8}.disc .dd{background:#2a2c33;border:1px solid #111}.disc .menu .dd button:hover,.disc .menu .dd button:focus{background:#4f5690}
 .disc button.on,.disc button:active{background:#4f5690;border-color:#4f5690}
-.disc .cap{color:#fff}.disc #rcap button{background:#c4c8d2}.disc #log{display:none}.disc #dlog{display:block}
+.disc .cap{color:#fff}.disc #log{display:none}.disc #dlog{display:block}
 .disc #blist{background:#22242a;border:0;border-radius:4px}.disc #blist h3{color:#a3a7b3;margin-top:8px}
 .disc #blist div:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf73;margin:0 7px 0 -8px}
 .disc #blist .aw{color:#c4c8d2;font-style:normal}.disc #blist .aw:before{background:#e8b23a}.disc #blist .off{color:#9297a3}.disc #blist .off:before{background:#6b707c}
@@ -147,11 +146,11 @@ input.in,select.in{padding:3px;width:100%}
 
 <section class="win" id="wchat" hidden>
  <div class="bar"><span id="budt"></span></div>
- <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">Visibility</button><div class="dd" role="menu" aria-label="Visibility" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="baway">Away...</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button></div></div><button type="button" id="bhelp">Help</button><button type="button" id="bout">Sign Off</button></div>
+ <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><button type="button" role="menuitem" id="zin">Bigger Text</button><button type="button" role="menuitem" id="zout">Smaller Text</button></div></div><button type="button" id="bhelp">Help</button><button type="button" id="bout">Sign Off</button></div>
  <div id="split">
   <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div></div>
   <div id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
-  <div id="pchat"><div class="cap" id="rcap"><span id="room">Chat Room</span><button id="zout" title="Smaller text" aria-label="Smaller text"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#000" stroke-width="1.8"/><path d="M12.5 12.5 18 18" stroke="#000" stroke-width="3" stroke-linecap="round"/><path d="M5 8h6" stroke="#0a2a9c" stroke-width="1.8"/></svg></button><button id="zin" title="Bigger text" aria-label="Bigger text"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#000" stroke-width="1.8"/><path d="M12.5 12.5 18 18" stroke="#000" stroke-width="3" stroke-linecap="round"/><path d="M5 8h6M8 5v6" stroke="#0a2a9c" stroke-width="1.8"/></svg></button></div>
+  <div id="pchat"><div class="cap" id="rcap"><span id="room">Chat Room</span></div>
    <div class="in" id="log" role="log" aria-live="polite"></div><div id="dlog"></div><div id="typing" aria-live="off"></div>
    <div id="fmt"><button data-f="b" title="Bold"><b>B</b></button><button data-f="i" title="Italic"><i>I</i></button><button data-f="u" title="Underline"><u>U</u></button>
     <button id="fsize" title="Text size">A</button><button id="fcol" title="Text color">Color</button><button id="fbg" title="Background color">Background</button><button id="fsm" title="Smileys">:-)</button><div class="pop" id="pop" hidden></div></div>
@@ -171,10 +170,10 @@ input.in,select.in{padding:3px;width:100%}
  <div class="bar"><span>Alone Again IM Help</span><button type="button" data-min aria-label="Close">x</button></div>
  <div class="body"><div class="in" id="help"><p id="hver"><b>Alone Again IM</b><br><span class="ver"></span></p>
   <div id="hown"><h4>Webmaster commands (just Jim and Adam)</h4>
-   <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click Visibility, Profile, then Change Password. You can change yours or the room's</dd></dl>
+   <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click My AAIM, Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>The magnifying glasses above the chat</dd><dt>Alerts</dt><dd>Under Visibility. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under Visibility. Leave a message for when you step out</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click Visibility, then Profile</dd><dt>Your profile</dt><dd>Click Visibility, then Profile. People see it when they click your name</dd><dt>Classic or Dark</dt><dd>Pick one under Display</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>Under Display. Tap it a few times to get it right</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Leave a message for when you step out</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>Classic or Dark</dt><dd>Pick one under Display. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -219,7 +218,7 @@ input.in,select.in{padding:3px;width:100%}
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 34";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 35";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -283,7 +282,7 @@ function layout(){const W=Math.min(innerWidth-24,960),H=Math.min(innerHeight-44,
  put("wchat",(innerWidth-W)/2,10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);put("wicon",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-175),Math.max(4,Math.min(60,innerHeight/2-200)),Math.min(350,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
 function view(v){tick();$("wchat").classList.toggle("disc",v==="discord");$("vaj").classList.toggle("on",v!=="discord");$("vdi").classList.toggle("on",v==="discord");["vaj","vdi"].forEach(k=>$(k).setAttribute("aria-checked",$(k).classList.contains("on")));["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
-$("vaj").onclick=()=>view("ajim");$("vdi").onclick=()=>view("discord");
+$("vaj").onclick=()=>{view("ajim");save("view","ajim")};$("vdi").onclick=()=>{view("discord");save("view","discord")};
 document.querySelectorAll(".win").forEach(w=>{w.addEventListener("pointerdown",()=>front(w));const b=w.querySelector(".bar");
  b.addEventListener("pointerdown",e=>{if(e.target.closest("button")||(small()&&NAMES[w.id]))return;const ox=e.clientX-w.offsetLeft,oy=e.clientY-w.offsetTop;b.setPointerCapture(e.pointerId);
   b.onpointermove=m=>{w.style.left=Math.max(40-w.offsetWidth,Math.min(innerWidth-40,m.clientX-ox))+"px";w.style.top=Math.max(0,Math.min(innerHeight-60,m.clientY-oy))+"px"};b.onpointerup=b.onpointercancel=()=>b.onpointermove=null});
@@ -377,7 +376,7 @@ const icq=(k,t)=>{const b=el("button");b.type="button";b.title=t||"";b.dataset.k
 function pickUI(){document.querySelectorAll("#iclist button").forEach(b=>b.classList.toggle("on",b.dataset.k===me.icon));if(icwait){icwait=false;icmsg("Looking good. That's your new icon.")}}
 let icwait=false;function icmsg(t){$("icmsg").textContent=t}
 function openIcons(){if(!$("ics").firstChild){Object.keys(MOVING).forEach(n=>$("icm").append(icq("a:"+n,MOVING[n][0])));STILL.forEach(k=>$("ics").append(icq(k)))}pickUI();hide("winfo");show("wicon")}
-$("myic").onclick=openIcons;$("myic").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openIcons()}};$("ichange").onclick=openIcons;$("ireset").onclick=()=>net.iconreset(cur.name);
+$("bicon").onclick=$("myic").onclick=openIcons;$("myic").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openIcons()}};$("ichange").onclick=openIcons;$("ireset").onclick=()=>net.iconreset(cur.name);
 $("icup").onclick=()=>$("icfile").click();
 $("icfile").onchange=async()=>{const f=$("icfile").files[0];$("icfile").value="";if(!f)return;try{let b;
   if(f.type==="image/gif"||/\.gif$/i.test(f.name)){if(f.size>512*1024)return icmsg("That GIF is "+Math.round(f.size/1024)+" KB. It needs to be under 500 KB.");b=await f.arrayBuffer()}
@@ -485,8 +484,8 @@ $("bchat").onclick=()=>{const was=chatShown();budpane(false);if(!was)["log","dlo
 const MN=[...document.querySelectorAll(".mn")].map(m=>({b:m.firstElementChild,d:m.lastElementChild}));
 function menu(x,key){MN.forEach(m=>{const o=m===x;m.d.hidden=!o;m.b.setAttribute("aria-expanded",o)});if(x&&key)x.d.firstElementChild.focus()}
 const mopen=()=>MN.find(m=>!m.d.hidden);
-MN.forEach((m,i)=>{m.b.onclick=e=>menu(m.d.hidden?m:null,!e.detail);m.b.onpointerenter=e=>{if(e.pointerType==="mouse"&&mopen()&&mopen()!==m)menu(m)};m.d.addEventListener("click",()=>menu(null));
- m.b.parentElement.onkeydown=e=>{const L=[...m.d.children],at=L.indexOf(document.activeElement),k=e.key;if(k==="Escape"&&!m.d.hidden){menu(null);m.b.focus()}else if(k==="ArrowDown"||k==="ArrowUp"){if(m.d.hidden)menu(m,true);else L[(at+(k==="ArrowDown"?1:L.length+(at<0?0:-1)))%L.length].focus()}else if((k==="ArrowRight"||k==="ArrowLeft")&&!m.d.hidden)menu(MN[(i+1)%MN.length],true);else return;e.preventDefault()}});
+MN.forEach((m,i)=>{m.b.onclick=e=>menu(m.d.hidden?m:null,!e.detail);m.b.onpointerenter=e=>{if(e.pointerType==="mouse"&&mopen()&&mopen()!==m)menu(m)};m.d.addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!/^z/.test(b.id))menu(null)}); /* text size keeps the menu open, so you can tap it a few times */
+ m.b.parentElement.onkeydown=e=>{const L=[...m.d.querySelectorAll("button:not(:disabled)")],at=L.indexOf(document.activeElement),k=e.key;if(k==="Escape"&&!m.d.hidden){menu(null);m.b.focus()}else if(k==="ArrowDown"||k==="ArrowUp"){if(m.d.hidden)menu(m,true);else L[(at+(k==="ArrowDown"?1:L.length+(at<0?0:-1)))%L.length].focus()}else if((k==="ArrowRight"||k==="ArrowLeft")&&!m.d.hidden)menu(MN[(i+1)%MN.length],true);else return;e.preventDefault()}});
 document.addEventListener("pointerdown",e=>{if(mopen()&&!e.target.closest(".mn"))menu(null)},true);
 $("grip").onpointerdown=e=>{const g=$("grip"),x=e.clientX,w=$("pbud").offsetWidth;g.setPointerCapture(e.pointerId);g.onpointermove=m=>$("pbud").style.width=Math.max(100,Math.min($("split").offsetWidth-240,w+m.clientX-x))+"px";g.onpointerup=g.onpointercancel=()=>g.onpointermove=null};
 /* ---- sign on and off ---- */
@@ -501,7 +500,7 @@ $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
 /* already signed on? straight to the chat, no sign on screen */
-function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view("ajim")}
+function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view(load("view","ajim"))}
 function resume(){const n=load("name",""),tok=load("tok","");if(!n||!tok)return;me.name=n;me.away="";myNames.add(n);online=true;enter();after();
  (function go(){net.open({tok},{step(){},done(){},fail(w){if(/Couldn't connect/.test(w)&&load("tok","")){netline("No connection. Trying again...");setTimeout(()=>{if(online)go()},3000);return}online=false;net.close(true);$("wchat").hidden=true;$("wsign").hidden=false;fail(w);front($("wsign"))}})})()}
 resume();
