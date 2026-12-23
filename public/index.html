@@ -104,8 +104,8 @@ input.in,select.in{padding:3px;width:100%}
 .disc #blist div:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf73;margin:0 7px 0 -8px}
 .disc #blist .aw{color:var(--m2);font-style:normal}.disc #blist .aw:before{background:#e8b23a}.disc #blist .off{color:var(--m)}.disc #blist .off:before{background:#6b707c}
 .disc #blist div:hover,.disc #blist div:focus{background:var(--hv);color:var(--hi);border-radius:3px}
-.disc #grip:before{border-color:var(--bd)}.disc #typebox{background:var(--k)!important;color:var(--hi)!important;border:0;border-radius:4px;font:14px Verdana,sans-serif!important;text-decoration:none!important}
-.disc #fmt>button:not(#fsm){display:none}.disc .pop{background:var(--k);border-color:var(--bd)}.disc #myic{border:0;border-radius:50%}
+.disc #grip:before{border-color:var(--bd)}.disc #typebox{background-color:var(--k);border:0;border-radius:4px;font-family:inherit}
+.disc .pop{background:var(--k);border-color:var(--bd)}.disc #myic{border:0;border-radius:50%}
 .disc #foot{border-color:var(--bd)}.disc #clock{border-color:var(--bd);color:var(--m2)}
 
 @media(max-width:480px){.menu{gap:2px}.menu>button,.mn>button{padding:5px 8px;font-size:14px}#foot button{padding:5px 12px;font-size:14px}#grip{display:none}#pbud{width:100%!important}#wchat.nobud #pchat{display:flex}#wchat:not(.nobud) #pchat{display:none}}
@@ -154,7 +154,7 @@ input.in,select.in{padding:3px;width:100%}
 .mac .win:not(#wsign) button:active,.mac .win:not(#wsign) button.on{color:#fff}.mac .win:not(#wsign) button:active,.mac .win:not(#wsign) button.on,.mac .win:not(#wsign) #send,.mac .win:not(#wsign) #psave,.mac .win:not(#wsign) #pform button,.mac .win:not(#wsign) #aset{background:var(--gel);color:#fff}
 .mac .win:not(#wsign) button:disabled{opacity:.5}
 .mac .win:not(#wsign) .icg button{border-radius:6px;background:none;overflow:hidden}.mac .win:not(#wsign) .icg button.on{background:#ffd800}.mac .win:not(#wsign) .sw{border-radius:3px;background-image:none}
-.mac .win:not(#wsign) .in:not(#ped):not(#iprof):not(.ic){background:var(--f)!important;color:var(--t)!important;border:1px solid var(--bd);border-radius:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}.mac #ped,.mac #iprof{border:1px solid var(--bd);border-radius:4px}
+.mac .win:not(#wsign) .in:not(#ped):not(#iprof):not(.ic):not(#typebox){background:var(--f)!important;color:var(--t)!important;border:1px solid var(--bd);border-radius:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}.mac #ped,.mac #iprof{border:1px solid var(--bd);border-radius:4px}
 .mac .win .ic.in{border:0}.mac #iic{border-radius:6px}.mac #help h4,.mac #help #hver,.mac #iclist h4{color:var(--h)}.mac #help p{color:var(--m)}.mac #hown{background:var(--hb);border-color:var(--hbd)}.mac #icmsg a,.mac #help a{color:var(--a)}
 .mac.dark #pmsg{background:#40201f;color:#ffc4be}.mac.dark #pmsg.good{background:#1f3a24;color:#bff0c6}.mac .pop{background:var(--w)!important;border:1px solid var(--bd);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 /* menu bar */
@@ -185,6 +185,10 @@ input.in,select.in{padding:3px;width:100%}
 .mac .win:not(#wsign) .bar{color:var(--t)}.mac .win:not(#wsign) #send,.mac .win:not(#wsign) #psave,.mac #wchat .menu .mn>button[aria-expanded=true]{text-shadow:none}.mac:not(.dark) #foot button.on:after{background:#fff;box-shadow:0 0 6px 3px #2f86ee}.mac:not(.dark) .win.blur:not(#wsign) .bar{color:#747782}
 @media(max-width:760px){.mac:has(#wchat.shade){background:var(--sky)}.mac #wchat.shade{background:none!important}.mac #wchat.shade #split{visibility:hidden}.mac #wchat.shade .bar{border-radius:0 0 8px 8px!important;box-shadow:0 6px 18px rgba(0,0,0,.45)}.mac #wchat.shade #foot{box-shadow:0 60px 0 60px #c9cbd3;clip-path:inset(0 0 -60px 0)}.mac.dark #wchat.shade #foot{background:linear-gradient(#5b5f6e,#25272f);box-shadow:0 60px 0 60px #25272f}}
 .mac:not(.dark) .win:not(#wsign){box-shadow:0 10px 32px rgba(0,20,60,.45)}.mac:not(.dark) #wchat #foot{border-color:#fff}.mac:not(.dark) .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof){box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+/* message colors, nudged only when they'd be unreadable on this background */
+body.dark #typebox[style*="--n"],.dark #log span[style*="--n"],.dark #dlog span[style*="--n"]{color:var(--n)!important}
+body:not(.dark) #typebox[style*="--d"],body:not(.dark) #log span[style*="--d"],body:not(.dark) #dlog span[style*="--d"]{color:var(--d)!important}
+.mac #wchat #typebox{border:1px solid var(--bd);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.mac #wchat #fmt button{padding:2px 8px}#dlog p>span{border-radius:3px}
 /* ---- PC in the dark: what a 1999 dark mode might have been. same bevels, lights off. ---- */
 .pcd{background:#0a0c22;--g:#34343f}.pcd #skytop{background:#0a0c22}
 .pcd .win:not(#wsign){background:var(--g);color:#e4e4ea;border-color:#7a7a8a #0c0c10 #0c0c10 #7a7a8a}
@@ -197,7 +201,7 @@ input.in,select.in{padding:3px;width:100%}
 .pcd .win:not(#wsign) .dd button{background:none;border:0}.pcd .win:not(#wsign) .dd button:hover:not(:disabled),.pcd .win:not(#wsign) .dd button:focus:not(:disabled){background:#2a4fd0;color:#fff}.pcd .dd hr{border-color:#0c0c10 #7a7a8a}
 .pcd .win:not(#wsign) #send,.pcd #wchat #foot button.on{background:#ffd800;color:#000}.pcd .win:not(#wsign) #send{border-color:#fff3a0 #8a7000 #8a7000 #fff3a0}
 .pcd .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof):not(#typebox){background:#08080c!important;color:#e4e4ea!important}.pcd .win:not(#wsign) .in{border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}
-.pcd #typebox{background-color:#08080c}.pcd #typebox[style*="--n"]{color:var(--n)!important;caret-color:#ffd800}.pcd #log span[style*="--n"]{color:var(--n)!important}
+.pcd #typebox{background-color:#08080c}.pcd #typebox[style*="--n"]{caret-color:#ffd800}
 .pcd #log .me b{color:#ff6b6b}.pcd #log .them b{color:#8fb0ff}.pcd #log .sys,.pcd #typing{color:#a5a5b4}.pcd #log a{color:#7de3ff}
 .pcd #blist .aw{color:#a5a5b4}.pcd #blist .off{color:#8a8a99}.pcd #blist div:hover,.pcd #blist div:focus{background:#2a4fd0;color:#fff}
 .pcd #foot{border-color:#7a7a8a}.pcd #clock{border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}.pcd #grip:before{border-color:#0c0c10 #7a7a8a}
@@ -294,7 +298,7 @@ input.in,select.in{padding:3px;width:100%}
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 39";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 40";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -387,7 +391,9 @@ let F=Object.assign({b:0,i:0,u:0,s:0,c:"#000000",g:"#ffffff"},load("fmt",{}));
 const css=f=>{const ok=v=>/^#[0-9a-f]{6}$/i.test(v);return "font-weight:"+(f.b?"bold":"normal")+";font-style:"+(f.i?"italic":"normal")+";text-decoration:"+(f.u?"underline":"none")+";font-size:calc("+[14,18,24][f.s%3||0]+"px*var(--z,1));color:"+(ok(f.c)?f.c:"#000")+(ok(f.g)&&f.g!=="#ffffff"?";background:"+f.g:"")};
 /* PC Dark: the same color somebody picked, lifted enough to read on black. a highlight keeps its own colors. */
 function night(c){let [r,g,b]=[1,3,5].map(i=>parseInt((/^#[0-9a-f]{6}$/i.test(c)?c:"#000000").substr(i,2),16)/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<.08)return mx>.8?"#ffffff":mx>.25?"#a9a9b6":"#e4e4ea";const l=(mx+mn)/2,t=Math.max(l,.72);return "#"+[r,g,b].map(v=>{const q=l>=t?v:1-(1-(v-mn)/(mx-mn))*2*(1-t);return Math.round(255*Math.max(0,Math.min(1,q))).toString(16).padStart(2,"0")}).join("")}
-const nite=(e,f)=>{if(!/^#[0-9a-f]{6}$/i.test(f.g||"")||f.g==="#ffffff")e.style.setProperty("--n",night(f.c))};
+const nite=(e,f)=>{if(!/^#[0-9a-f]{6}$/i.test(f.g||"")||f.g==="#ffffff"){e.style.setProperty("--n",night(f.c));e.style.setProperty("--d",daylit(f.c))}};
+/* and the other way: white or pale yellow would vanish on a light background */
+function daylit(c){if(!/^#[0-9a-f]{6}$/i.test(c||""))return "#000000";const v=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255);if(v[0]*.3+v[1]*.59+v[2]*.11<.7)return c;const mx=Math.max(...v),mn=Math.min(...v);return mx-mn<.08?"#70707c":"#"+v.map(x=>Math.round(255*((x-mn)/(mx-mn)*.48)).toString(16).padStart(2,"0")).join("")}
 function fmtUI(){$("typebox").style.cssText=css(F);nite($("typebox"),F);document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",!!F[b.dataset.f]));$("fsize").textContent=["A","A+","A++"][F.s];save("fmt",F)}
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{F[b.dataset.f]^=1;fmtUI();$("typebox").focus()});
 $("fsize").onclick=()=>{F.s=(F.s+1)%3;fmtUI()};
@@ -546,7 +552,7 @@ let hup=false;$("bhelp").addEventListener("pointerdown",()=>hup=!$("whelp").hidd
 $("bhelp").onclick=e=>{if(!$("whelp").hidden&&(hup||!e.detail)){hide("whelp");return}$("hown").hidden=!owner;const y=$("menu").getBoundingClientRect().bottom+5;$("whelp").style.top=y+"px";$("help").style.maxHeight=Math.max(160,Math.min(440,innerHeight-y-80))+"px";show("whelp")}; /* sits below the menu so Help stays tappable */
 $("ikick").onclick=()=>{net.kick(cur.name);hide("winfo")};
 /* the same message, drawn for Discord View */
-function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web"||m.src==="bot")b.append(el("i","",m.src==="bot"?"BOT":"AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(myNames.has(m.from))$("dlog").scrollTop=1e9}
+function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web"||m.src==="bot")b.append(el("i","",m.src==="bot"?"BOT":"AAIM"));const tx=el("span");tx.style.cssText=css(m.fmt||{});nite(tx,m.fmt||{});rich(tx,m.text);p.append(b,tx);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(myNames.has(m.from))$("dlog").scrollTop=1e9}
 /* ---- sending ---- */
 let lastSent=0;function send(){const t=$("typebox"),v=t.value.trim();if(!v)return;if(Date.now()-lastSent<400)return;net.send(v,Object.assign({},F));lastSent=Date.now();t.value="";iStop();$("pop").hidden=true;play("send");if(me.away)back()}
 const touch=matchMedia("(pointer:coarse)").matches;
