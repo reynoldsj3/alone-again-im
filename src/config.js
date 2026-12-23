@@ -14,7 +14,7 @@ export const HISTORY_MAX = 500;
 
 // Names only Jim and Adam can use (with their own passwords).
 // Any other name they sign on with becomes protected too.
-export const RESERVED = ["jim", "adam", "jimreynolds", "adamfarley", "admin", "smarterchip"];
+export const RESERVED = ["jim", "adam", "jimreynolds", "adamfarley", "admin", "webmaster", "smarterchip"];
 
 // How long someone stays in the Offline list after they were last on.
 export const OFFLINE_DAYS = 30;

@@ -58,6 +58,8 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS profiles (k TEXT PRIMARY KEY, body TEXT NOT NULL)");
     // aways: each person's own saved away messages. Only ever sent to that person.
     this.sql.exec("CREATE TABLE IF NOT EXISTS aways (k TEXT PRIMARY KEY, body TEXT NOT NULL)");
+    // guests: screen names that guests have locked with their own password (scrambled).
+    this.sql.exec("CREATE TABLE IF NOT EXISTS guests (k TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, ts INTEGER NOT NULL)");
     // here: who is signed on, including people whose app is minimized. subs: where to send alerts. tokens: "stay signed on".
     this.sql.exec("CREATE TABLE IF NOT EXISTS here (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, owner TEXT NOT NULL, away TEXT NOT NULL, live INTEGER NOT NULL, ts INTEGER NOT NULL)");
     // since: when they signed on, for "Online for...". Added later, so older rooms need the column.
@@ -198,9 +200,28 @@ export class Room extends DurableObject {
     await st.put("bad:" + ip, { n, until: now + 10 * MIN });
   }
   async locked(ip) { const b = await this.ctx.storage.get("bad:" + ip); return !!b && b.until > Date.now() && b.n >= MAX_BAD; }
+  // A guest's own password locks their screen name. The room password doesn't open a locked name.
+  guest(k) { return this.sql.exec("SELECT * FROM guests WHERE k = ?", k).toArray()[0]; }
+  async guestPw(ws, a, m) {
+    const no = why => this.send(ws, { t: "passwd", ok: false, why }), next = String(m.next ?? ""), k = key(a.name);
+    if (m.which === "room") return no("Only Jim and Adam can do that.");
+    if (await this.locked(a.ip)) return no("Too many wrong passwords. Try again in 10 minutes.");
+    const g = this.guest(k);
+    if (g && !await same(await this.scramble(String(m.now ?? "").slice(0, 200), g.salt), g.hash)) { await this.wrong(a.ip); return no("That's not your current password."); }
+    if (next.length < 8 || next.length > 200) return no("Use at least 8 characters.");
+    if (next !== next.trim()) return no("No spaces at the beginning or end.");
+    if (await this.check("", next)) return no("That's the room password. Everybody has that one, so pick your own.");
+    const salt = crypto.randomUUID(), h = await this.scramble(next, salt), mine = m.tok ? await hash(String(m.tok)) : "";
+    // No awaits from here down. Make sure nothing changed while we were scrambling.
+    const b = this.at(ws), g2 = this.guest(k);
+    if (b.gone || key(b.name) !== k || g2?.hash !== g?.hash) return no("That didn't go through. Try again.");
+    this.sql.exec("INSERT OR REPLACE INTO guests (k, salt, hash, ts) VALUES (?, ?, ?, ?)", k, salt, h, Date.now());
+    this.sql.exec("DELETE FROM tokens WHERE k = ? AND h <> ?", k, mine);
+    this.send(ws, { t: "passwd", ok: true, which: "mine" });
+  }
   async passwd(ws, a, m) {
     const no = why => this.send(ws, { t: "passwd", ok: false, why }), role = m.which === "room" ? "" : a.owner, next = String(m.next ?? "");
-    if (!a.owner) return no("Only Jim and Adam can do that.");
+    if (!a.owner) return this.guestPw(ws, a, m);
     if (await this.locked(a.ip)) return no("Too many wrong passwords. Try again in 10 minutes.");
     if (!await this.check(a.owner, String(m.now ?? "").slice(0, 200))) { await this.wrong(a.ip); return no("That's not your current password."); }
     if (next.length < 8 || next.length > 200) return no("Use at least 8 characters.");
@@ -208,6 +229,12 @@ export class Room extends DurableObject {
     for (const r of ["", "jim", "adam"]) if (await this.check(r, next)) return no("Pick a different password. That one can't be used.");
     const salt = crypto.randomUUID(), done = { salt, hash: await this.scramble(next, salt), env: await hash("env:" + this.envPw(role)) };
     this.ctx.storage.kv.put("pw:" + (role || "room"), done);
+    if (!role && m.guests) {
+      // Every guest starts over: locks, passes and alerts go, and anyone here gets signed off.
+      this.sql.exec("DELETE FROM guests"); this.sql.exec("DELETE FROM tokens WHERE owner = ''");
+      for (const p of this.parked()) if (!p.owner) { this.sql.exec("DELETE FROM subs WHERE k = ?", p.k); this.gone(p, p.ts, true); }
+      for (const w of this.people()) { const b = this.at(w); if (b.owner) continue; this.sql.exec("DELETE FROM subs WHERE k = ?", key(b.name)); this.leave(w); this.drop(w, "The room password changed. Ask Jim or Adam for the new one."); }
+    }
     // Every other device has to sign on again. This one stays signed on.
     const mine = role && m.tok ? await hash(String(m.tok)) : "";
     this.sql.exec("DELETE FROM tokens WHERE owner = ? AND h <> ?", role, mine);
@@ -303,13 +330,14 @@ export class Room extends DurableObject {
     } else if (m.t === "rename") {
       const name = clean(m.name, 24), k = key(name), old = key(a.name), from = a.name;
       if (name === from) return;
-      const why = this.badName(name, a.owner) || (k !== old && (this.row(k) || this.people().some(w => w !== ws && key(this.at(w).name) === k)) ? "Somebody is already using that name. Pick another one." : "");
+      const why = this.badName(name, a.owner) || (k !== old && (this.row(k) || this.people().some(w => w !== ws && key(this.at(w).name) === k)) ? "Somebody is already using that name. Pick another one." : "") || (k !== old && this.guest(k) ? "That name is taken. Pick another one." : "");
       if (why) return this.send(ws, { t: "note", text: why });
       a.name = name; ws.serializeAttachment(a);
       if (k !== old) {
         this.sql.exec("DELETE FROM here WHERE k = ?", old); this.sql.exec("DELETE FROM seen WHERE k = ?", old);
         this.sql.exec("UPDATE subs SET k = ? WHERE k = ?", k, old); this.sql.exec("UPDATE tokens SET k = ? WHERE k = ?", k, old);
         if (this.profileOf(from).length) this.sql.exec("UPDATE OR REPLACE profiles SET k = ? WHERE k = ?", k, old);
+        this.sql.exec("UPDATE guests SET k = ? WHERE k = ?", k, old);
         if (this.awaysOf(from).length) this.sql.exec("UPDATE OR REPLACE aways SET k = ? WHERE k = ?", k, old);
       }
       this.mark(a, 1); this.saw(a);
@@ -324,6 +352,10 @@ export class Room extends DurableObject {
         for (const x of this.sql.exec("SELECT name FROM seen WHERE icon = ?", r.icon).toArray()) this.setIcon(x.name, STILL[0]);
         this.sql.exec("DELETE FROM icons WHERE id = ?", id);
       }
+    } else if (m.t === "guestreset" && a.owner) {
+      const k = key(String(m.name)), had = !!this.guest(k);
+      this.sql.exec("DELETE FROM guests WHERE k = ?", k); this.sql.exec("DELETE FROM tokens WHERE k = ? AND owner = ''", k);
+      this.send(ws, { t: "note", text: had ? m.name + "'s password is gone. They can sign on with the room password and pick a new one." : m.name + " doesn't have their own password." });
     } else if (m.t === "passwd") {
       await this.passwd(ws, a, m);
     } else if (m.t === "push") {
@@ -369,8 +401,13 @@ export class Room extends DurableObject {
       const seat = this.row(t.k); if (seat) name = seat.name;
     } else {
       const [room, jim, adam] = await Promise.all([this.check("", pw), this.check("jim", pw), this.check("adam", pw)]);
-      owner = jim ? "jim" : adam ? "adam" : "";
-      if (!room && !owner) {
+      const g = this.guest(key(name));
+      if (g) {
+        // A locked name: only its own password works, even for Jim and Adam.
+        if (!await same(await this.scramble(pw, g.salt), g.hash)) { await this.wrong(a.ip); return this.drop(ws, "That name has its own password. If it's yours, type the one you picked, not the room password. If not, pick another name."); }
+        mine = key(name);
+      } else owner = jim ? "jim" : adam ? "adam" : "";
+      if (!g && !room && !owner) {
         await this.wrong(a.ip);
         return this.drop(ws, "Wrong password. Check it and try again.");
       }
@@ -382,6 +419,7 @@ export class Room extends DurableObject {
     // Same name already here? Let the same browser, the same owner, or a dead connection be replaced.
     // (No awaits from here down, so two people can't grab one name at once.)
     if (this.at(ws).name || ws.readyState !== 1) return;
+    if (this.guest(k) && mine !== k) return this.drop(ws, "That name is taken. Pick another one.");
     for (const w of this.people()) {
       const b = this.at(w); if (key(b.name) !== k) continue;
       if ((sid && b.sid === sid) || (owner && b.owner === owner) || mine === k || b.hidden || now - this.lastSeen(w) > STALE) {
@@ -399,7 +437,8 @@ export class Room extends DurableObject {
     a = { ip: a.ip, since: a.since, on: (back && old.since) || now, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
-    this.send(ws, { t: "ok", owner: !!owner, back, name, away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); this.sql.exec("DELETE FROM guests WHERE ts < ?", now - 365 * DAY);
+    this.send(ws, { t: "ok", owner: !!owner, locked: !!owner || !!this.guest(k), fresh: !m.tok, back, name, away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     this.send(ws, { t: "list", buddies: this.list() });
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
