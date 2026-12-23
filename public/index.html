@@ -198,8 +198,8 @@ input.in,select.in{padding:3px;width:100%}
 
 <section class="win" id="wprof" style="width:350px" hidden>
  <div class="bar"><span>My Profile</span><button type="button" data-min aria-label="Close">x</button></div>
- <div class="body"><form id="nform" class="row"><label class="g">Display name<input class="in" id="nname" maxlength="24" autocomplete="off"></label><button>Change</button></form><button id="pwopen" hidden>Change Password...</button><div>Select some words, then pick a style. Or pick first, then type.</div>
-  <div id="pfmt"><button data-x="bold" title="Bold"><b>B</b></button><button data-x="italic" title="Italic"><i>I</i></button><button data-x="underline" title="Underline"><u>U</u></button><button data-size="2" title="Normal size">A</button><button data-size="4" title="Bigger">A+</button><button data-size="6" title="Biggest">A++</button><button id="ptc">Text Color</button><button id="phc">Highlight</button><div class="pop" id="ppop" hidden></div></div>
+ <div class="body"><form id="nform" class="row"><label class="g">Display name<input class="in" id="nname" maxlength="24" autocomplete="off"></label><button>Change</button></form><button id="pwopen" hidden>Change Password...</button><div>Select some words, then pick a style. For a whole line, tap it and hit <b>Whole Line</b>. Or pick a style first, then type.</div>
+  <div id="pfmt"><button data-x="bold" title="Bold"><b>B</b></button><button data-x="italic" title="Italic"><i>I</i></button><button data-x="underline" title="Underline"><u>U</u></button><button data-size="2" title="Normal size">A</button><button data-size="4" title="Bigger">A+</button><button data-size="6" title="Biggest">A++</button><button id="ptc">Text Color</button><button id="phc">Highlight</button><button id="pline">Whole Line</button><div class="pop" id="ppop" hidden></div></div>
   <div class="in" id="ped" contenteditable="true" role="textbox" aria-multiline="true" aria-label="My profile" spellcheck="false"></div>
   <div class="row"><small id="pcount" class="g"></small><button id="pclear">Clear</button><button id="psave"><b>Save</b></button></div></div>
 </section>
@@ -214,7 +214,7 @@ input.in,select.in{padding:3px;width:100%}
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 31";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 32";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -429,9 +429,19 @@ function readProf(){const out=[],root=$("ped");let any=false;const add=(x,st)=>{
 function editProf(p){const d=$("ped");d.textContent="";(p||[]).forEach(r=>{const s=el("span","",r.x);s.style.cssText=css(r);d.append(s)});count()}
 const plen=()=>readProf().reduce((n,r)=>n+r.x.length,0);
 function count(){const n=plen();$("pcount").textContent=n+" of 1000 letters";$("pcount").style.color=n>1000?"#c40000":""}
-let sel=null;document.addEventListener("selectionchange",()=>{const s=getSelection();if(s.rangeCount&&$("ped").contains(s.anchorNode))sel=s.getRangeAt(0).cloneRange()});
-function style(cmd,v){const d=$("ped"),s=getSelection(),inside=document.activeElement===d&&s.rangeCount&&d.contains(s.anchorNode);if(!inside)d.focus();if(!inside&&sel&&d.contains(sel.startContainer)){s.removeAllRanges();s.addRange(sel)}document.execCommand("styleWithCSS",false,true);if(!document.execCommand(cmd,false,v)&&cmd==="hiliteColor")document.execCommand("backColor",false,v);count()}
+/* Phones often drop the highlight as you reach for a button. Remember it until the person taps or types in the box again. */
+let sel=null,moved=true;const inPed=()=>{const s=getSelection();return s.rangeCount&&$("ped").contains(s.anchorNode)?s.getRangeAt(0):null};
+["pointerdown","touchstart","keydown","input"].forEach(t=>$("ped").addEventListener(t,()=>moved=true,{passive:true}));
+document.addEventListener("selectionchange",()=>{const g=inPed();if(!g)return;if(!g.collapsed){sel=g.cloneRange();moved=false}else if(moved||!sel||sel.collapsed)sel=g.cloneRange()});
+function resel(){const d=$("ped"),s=getSelection(),on=document.activeElement===d&&inPed();if(on&&(!on.collapsed||!sel||sel.collapsed))return;d.focus();if(sel&&d.contains(sel.startContainer)){s.removeAllRanges();s.addRange(sel)}}
+function style(cmd,v){resel();document.execCommand("styleWithCSS",false,true);if(!document.execCommand(cmd,false,v)&&cmd==="hiliteColor")document.execCommand("backColor",false,v);const g=inPed();if(g)sel=g.cloneRange();moved=false;count()}
 ["pointerdown","mousedown"].forEach(t=>$("pfmt").addEventListener(t,e=>{if(e.target.closest("button"))e.preventDefault()}));
+/* handle the tap ourselves so the phone never takes the highlight away */
+let tx=0,ty=0;$("pfmt").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+$("pfmt").addEventListener("touchend",e=>{const b=e.target.closest("button"),t=e.changedTouches[0];if(!b)return;e.preventDefault();if(Math.hypot(t.clientX-tx,t.clientY-ty)<12)b.click()});
+$("pline").onclick=()=>{resel();const s=getSelection(),g=inPed();if(!g)return;if(!g.collapsed)s.collapseToStart();
+ try{s.modify("move","backward","paragraphboundary");s.modify("extend","forward","paragraphboundary")}catch(e){s.modify("move","backward","lineboundary");s.modify("extend","forward","lineboundary")}
+ const n=inPed();if(n&&!n.collapsed){sel=n.cloneRange();moved=false}};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>style(b.dataset.x));document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>style("fontSize",b.dataset.size));
 let pfor="";const ppal=(id,cmd)=>$(id).onclick=()=>{const p=$("ppop");if(!p.hidden&&pfor===id){p.hidden=true;return}pfor=id;p.textContent="";COL.forEach(c=>{const b=el("button","sw");b.type="button";b.style.background=c;b.setAttribute("aria-label",c);b.onclick=()=>{p.hidden=true;style(cmd,c)};p.append(b)});p.hidden=false};
 ppal("ptc","foreColor");ppal("phc","hiliteColor");
