@@ -133,7 +133,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="keep"> Stay signed on</label><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 27</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="keep" checked> Stay signed on</label><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 28</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -168,7 +168,7 @@ input.in,select.in{padding:3px;width:100%}
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Passwords</dt><dd>Click Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>The magnifying glasses above the chat</dd><dt>Alerts</dt><dd>Get notified when the app is minimized. Sign Off stops them</dd><dt>Display name</dt><dd>Change it any time under Profile</dd><dt>Your profile</dt><dd>Click Profile. People see it when they click your name</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>The magnifying glasses above the chat</dd><dt>Alerts</dt><dd>Get notified when the app is minimized. Sign Off stops them</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Display name</dt><dd>Change it any time under Profile</dd><dt>Your profile</dt><dd>Click Profile. People see it when they click your name</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -274,27 +274,32 @@ function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
+/* idle: 5 minutes without touching the app, or since it was minimized */
+const isIdle=b=>!!(b&&b.on&&b.src!=="bot"&&b.idle&&Date.now()-b.idle>=299000);
+const ago=ms=>{const m=Math.round(ms/60000);return m<60?m+" minutes":m<1440?Math.floor(m/60)+(m<120?" hour":" hours"):Math.floor(m/1440)+(m<2880?" day":" days")};
+let isig="";setInterval(()=>{const g=Object.values(B).filter(isIdle).map(b=>b.name).join();if(g!==isig){isig=g;buddies()}},10000);
 function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"],["bot","Imaginary Friends"],["off","Offline"]].filter(([k])=>k!=="bot"||Object.values(B).some(b=>b.src===k)).forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
-  if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away||b.idle?"aw":"",b.name+(b.on&&b.idle?" (minimized)":b.away&&b.on?" (away)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
-let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":b.idle&&b.on?"Signed on, app is minimized":b.on?"Signed on":"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");showProf($("iprof"),b.prof);$("iplab").textContent=b.name+"'s Profile";$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
+  if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away||isIdle(b)?"aw":"",b.name+(b.away&&b.on?" (away)":isIdle(b)?" (idle)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
+let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":isIdle(b)?"Idle for "+ago(Date.now()-b.idle):b.on?"Signed on":"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");showProf($("iprof"),b.prof);$("iplab").textContent=b.name+"'s Profile";$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
 $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
-let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
+let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;if(!net.silent())sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
 /* ---- everything the server will send arrives here ---- */
 /* the title track: when nobody else is around, say so */
-let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on&&b.src!=="bot").length===1;if(a&&!solo)sys("You are alone... Again, baby.");solo=a}
+let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on&&b.src!=="bot"&&!isIdle(b)).length===1&&!isIdle(B[me.name]);if(a&&!solo)sys("You are alone... Again, baby.");solo=a}
 /* ---- who is typing ---- */
-const typers={};function typing(n,on){clearTimeout(typers[n]);if(on)typers[n]=setTimeout(()=>typing(n,false),7000);else delete typers[n];const l=Object.keys(typers);$("typing").textContent=!l.length?"":l.length===1?l[0]+" is typing...":l.length===2?l[0]+" and "+l[1]+" are typing...":"Everybody is typing..."}
+const typers={};let netmsg="";function typing(n,on){clearTimeout(typers[n]);if(on)typers[n]=setTimeout(()=>typing(n,false),7000);else delete typers[n];const l=Object.keys(typers);$("typing").textContent=!l.length?netmsg:l.length===1?l[0]+" is typing...":l.length===2?l[0]+" and "+l[1]+" are typing...":"Everybody is typing..."}
+function netline(t){netmsg=t;typing("",false)}
 let tsent=0,tstop;function iType(){const v=$("typebox").value;clearTimeout(tstop);if(!v.trim()||v[0]==="/")return iStop();const t=Date.now();if(t-tsent>3000){tsent=t;net.typing(true)}tstop=setTimeout(iStop,5000)}
 function iStop(){clearTimeout(tstop);if(tsent){tsent=0;net.typing(false)}}
 function onEvent(e){
  if(e.t==="typing"){if(B[e.name])typing(e.name,e.on);return}
  if(e.t==="msg")typing(e.from,false);if(e.t==="leave"||e.t==="idle"&&e.on)typing(e.name,false);if(e.t==="rename")typing(e.from,false);
  if(e.t==="room")setRoom(e.name,e.days);
- if(e.t==="list"){B={};e.buddies.forEach(b=>B[b.name]=b);buddies()}
- if(e.t==="join"){Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===e.buddy.name.toLowerCase())delete B[n]});B[e.buddy.name]=Object.assign({on:true},e.buddy);buddies();sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
- if(e.t==="idle"&&B[e.name]){B[e.name].idle=e.on;if(!e.on){B[e.name].away=e.away||"";B[e.name].icon=e.icon}buddies()}
- if(e.t==="rename"){const from=e.from,to=e.buddy.name;delete B[from];Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===to.toLowerCase())delete B[n]});B[to]=e.buddy;buddies();sys(from+" is now called "+to+".")}
- if(e.t==="leave"&&B[e.name]){B[e.name].idle=false;B[e.name].on=false;B[e.name].away="";B[e.name].last=e.last;buddies();sys(e.name+" has left the room.");play("close");checkAlone()}
+ if(e.t==="list"){B={};e.buddies.forEach(b=>{b.idle=b.idle>=0?Date.now()-b.idle:0;B[b.name]=b});buddies()}
+ if(e.t==="join"){Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===e.buddy.name.toLowerCase())delete B[n]});B[e.buddy.name]=Object.assign({on:true},e.buddy,{idle:0});buddies();if(e.buddy.name===me.name&&net.silent())return;sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
+ if(e.t==="idle"&&B[e.name]){const b=B[e.name];b.idle=e.on?Date.now()-e.for:0;if(e.icon){b.away=e.away||"";b.icon=e.icon}buddies()}
+ if(e.t==="rename"){const from=e.from,to=e.buddy.name;delete B[from];Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===to.toLowerCase())delete B[n]});e.buddy.idle=0;B[to]=e.buddy;buddies();sys(from+" is now called "+to+".")}
+ if(e.t==="leave"&&B[e.name]){B[e.name].idle=0;B[e.name].on=false;B[e.name].away="";B[e.name].last=e.last;buddies();if(e.quiet)return;sys(e.name+" has left the room.");play("close");checkAlone()}
  if(e.t==="away"&&B[e.name]){B[e.name].away=e.text;buddies();sys(e.name+(e.text?" is away: "+e.text:" is back."))}
  if(e.t==="profile"&&B[e.name]){B[e.name].prof=e.prof;if(!$("winfo").hidden&&cur&&cur.name===e.name)showProf($("iprof"),e.prof)}
  if(e.t==="msg")line(e)
@@ -306,7 +311,7 @@ const swReady="serviceWorker" in navigator&&self===top?navigator.serviceWorker.r
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent),home=matchMedia("(display-mode:standalone)").matches||navigator.standalone;
 function astat(t){$("astat").textContent=t}
 async function pushUI(){const r=canPush&&await swReady,sub=r&&await r.pushManager.getSubscription().catch(()=>null),on=!!(sub&&Notification.permission==="granted"&&load("push",false));$("apush").checked=on;$("apush").disabled=!canPush;
- astat(!canPush?(self!==top?"Alerts need the full page. Open alone-again-im.reynoldsj3.workers.dev on its own.":iOS?"On iPhone, alerts only work from the home screen icon. If you added it before today, delete it, open this page in Safari, tap Share, then Add to Home Screen, and turn this on from there.":"This browser can't show alerts."):Notification.permission==="denied"?"Alerts are blocked. Turn them on for Alone Again in your phone or browser settings, then try again.":on?"Alerts are on. Minimize the app and you'll stay signed on for a day. Use Sign Off when you want to be left alone.":"Get a notification when somebody writes or signs on while this is minimized.")}
+ astat(!canPush?(self!==top?"Alerts need the full page. Open alone-again-im.reynoldsj3.workers.dev on its own.":iOS?"On iPhone, alerts only work from the home screen icon. If you added it before today, delete it, open this page in Safari, tap Share, then Add to Home Screen, and turn this on from there.":"This browser can't show alerts."):Notification.permission==="denied"?"Alerts are blocked. Turn them on for Alone Again in your phone or browser settings, then try again.":on?"Alerts are on. Leave the app whenever you want, you'll stay signed on. Use Sign Off when you want to be left alone.":"Get a notification when somebody writes or signs on while this is minimized.")}
 const key64=k=>Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
 async function resub(){if(!canPush||!load("push",false)||Notification.permission!=="granted")return;const r=await swReady,s=r&&await r.pushManager.getSubscription().catch(()=>null);if(s)net.push(s.toJSON())}
 $("apush").onchange=async()=>{const want=$("apush").checked;try{
@@ -324,28 +329,41 @@ let pnext="";$("pform").onsubmit=e=>{e.preventDefault();if($("pnew").value!==$("
 function passDone(e){if(!e.ok){pnext="";return pmsg(e.why)}if(e.which==="mine")net.newPw(pnext);pnext="";$("pform").reset();pmsg(e.which==="room"?"Room password changed. Friends will need the new one next time they sign on.":"Password changed. Any other device will ask for the new one.",true)}
 $("nform").onsubmit=e=>{e.preventDefault();const n=$("nname").value.replace(/\s+/g," ").trim();if(!n||n===me.name)return;if(net.rename(n))hide("wprof");else sys("Not changed. Still redialing...")};
 /* ---- the live connection ---- */
-const net=(()=>{let ws,want=false,pw="",tries=0,timer,beat,alive=0,pend=null,fresh=true;
- const sid=load("dev","")||(self.crypto&&crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));save("dev",sid);let tok="",keep=false;
+const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,alive=0,pend=null,first=true,quietly=false,paused=false,suspect=false,downAt=0,isQuiet=false,qt;
+ const sid=load("dev","")||(self.crypto&&crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+"device");save("dev",sid);
+ const up=()=>ws&&ws.readyState===1&&!pend&&!downAt;
  const put=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
- function dial(){clearTimeout(timer);const w=ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");let ok=false,dead=false;
-  const giveup=setTimeout(()=>{if(!ok)w.close()},15000);
-  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw:tok?undefined:pw,tok:tok||undefined,keep:keep&&!tok,sid,seen,away:me.away}))};
-  w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
+ /* messages wait here until the room confirms them, so nothing gets lost when the line drops */
+ const out=[];let flushing;function flush(){clearTimeout(flushing);if(!up()||suspect)return;const m=out.find(x=>!x.sent);if(!m)return;m.sent=true;put({t:"msg",text:m.text,fmt:m.fmt,cid:m.cid});flushing=setTimeout(flush,250)}
+ const got=cid=>{const i=out.findIndex(x=>x.cid===cid);if(cid&&i>=0)out.splice(i,1)};
+ function down(){if(!downAt)downAt=Date.now()}
+ /* stay quiet about short drops. only speak up if it's been out for a while on screen */
+ setInterval(()=>{const long=want&&!pend&&!document.hidden&&(paused||downAt&&Date.now()-downAt>8000);netline(!online||!long?"":paused?"You're using this on another device. Tap to switch here.":"No connection. Your messages will send when it's back.")},1000);
+ function dial(){clearTimeout(timer);paused=false;const w=ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");let ok=false,dead=false;
+  const giveup=setTimeout(()=>{if(!ok)w.close()},10000);
+  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw:tok?undefined:pw,tok:tok||undefined,keep:keep&&!tok,sid,seen,away:first&&quietly?undefined:me.away}))};
+  w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(suspect){suspect=false;flush()}if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
+   if(e.t==="moved"){dead=true;paused=true;return}
    if(e.t==="err"){dead=true;want=false;if(e.tok||e.why.includes("kicked")){tok="";save("tok","")}if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
-   if(e.t==="ok"){ok=true;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}else if(tries)sys("You're back online.");fresh=!seen;tries=0;return}
-   if(e.t==="you"){me.name=e.name;myNames.add(e.name);save("name",e.name);$("sn").value=e.name;$("budt").textContent="Alone Again IM - "+e.name;$("nname").value=e.name;return}
+   if(e.t==="ok"){ok=true;tries=0;downAt=0;suspect=false;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(e.name!==me.name)mine(e.name);me.icon=e.icon;icon($("myic"),me.icon);me.away=e.away;$("baway").classList.toggle("on",!!e.away);isQuiet=false;if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}out.forEach(x=>x.sent=false);setTimeout(flush,50);return}
+   if(e.t==="you")return mine(e.name);
    if(e.t==="passwd"){passDone(e);return}
-   if(e.t==="note")return sys(e.text);
-   if(e.t==="log"){const f=fresh;e.log.forEach(x=>line(x,f?1:2));if(!f)return;return sys("You signed on at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".")}
-   if(online)onEvent(e)};
+   if(e.t==="note"){got(e.cid);return sys(e.text)}
+   if(e.t==="log"){const f=first&&!quietly;e.log.forEach(x=>{got(x.cid);line(x,f?1:2)});if(f)sys("You signed on at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".");if(first)["log","dlog"].forEach(k=>$(k).scrollTop=1e9);return}
+   if(e.t==="msg")got(e.cid);
+   if(online)onEvent(e);
+   if(e.t==="room")setTimeout(()=>{first=false;quietly=true},0)};
   w.onclose=()=>{clearTimeout(giveup);if(w!==ws||dead||!want)return;if(pend){want=false;pend.fail("Couldn't connect. Check your internet and try again.");pend=null;return}
-   if(!tries)sys("Connection lost. Redialing...");tries++;timer=setTimeout(dial,Math.min(20000,800*2**Math.min(tries,5)))}}
- /* phones cut the line when you switch apps: redial as soon as you come back */
- function wake(){if(!want||pend)return;if(!ws||ws.readyState>1){clearTimeout(timer);dial()}else if(ws.readyState===1){const t=Date.now();ws.send("ping");setTimeout(()=>{if(want&&ws.readyState===1&&alive<t){const o=ws;o.onclose=null;o.close();if(!tries)sys("Connection lost. Redialing...");tries++;dial()}},4000)}}
- document.addEventListener("visibilitychange",()=>{put({t:"hide",on:document.hidden});if(!document.hidden){wake();if(swReg&&swReg.getNotifications)swReg.getNotifications().then(l=>l.forEach(n=>n.close())).catch(()=>{})}});addEventListener("online",wake);
- return{open(c,cb){pw=c.pw||"";tok=c.tok||"";keep=!!c.keep;pend=cb;want=true;tries=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
-  send(text,f){return put({t:"msg",text,fmt:f})},away(t){put({t:"away",text:t})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},typing(on){put({t:"typing",on})},passwd(which,now,next){return put({t:"passwd",which,now,next,tok:tok||undefined})},newPw(p){if(pw)pw=p},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
-  close(keepTok){want=false;pw="";clearTimeout(timer);clearInterval(beat);if(!keepTok){put({t:"bye",tok:tok||undefined});save("tok","")}tok="";if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
+   down();tries++;timer=setTimeout(dial,Math.min(15000,300*2**Math.min(tries,6)))}}
+ function mine(n){me.name=n;myNames.add(n);save("name",n);$("sn").value=n;$("budt").textContent="Alone Again IM - "+n;$("nname").value=n}
+ /* coming back to the app: reconnect right away, without a word */
+ function wake(){if(!want||pend||document.hidden)return;if(paused||!ws||ws.readyState>1){if(!paused)down();tries=0;dial()}else if(ws.readyState===1){suspect=true;const t=Date.now(),o=ws;ws.send("ping");setTimeout(()=>{if(want&&ws===o&&alive<t){o.onclose=null;o.close();down();dial()}},1500)}}
+ document.addEventListener("visibilitychange",()=>{put({t:"hide",on:document.hidden});if(!document.hidden){isQuiet=false;wake();if(swReg&&swReg.getNotifications)swReg.getNotifications().then(l=>l.forEach(n=>n.close())).catch(()=>{})}});addEventListener("online",wake);addEventListener("pageshow",e=>{if(e.persisted)wake()});
+ function touched(){if(isQuiet){isQuiet=false;put({t:"quiet",on:false})}clearTimeout(qt);qt=setTimeout(()=>{if(online&&!document.hidden){isQuiet=true;put({t:"quiet",on:true})}},300000);if(paused&&want)wake()}
+ ["pointerdown","keydown","wheel","touchmove"].forEach(t=>addEventListener(t,touched,{passive:true,capture:true}));touched();
+ return{silent:()=>quietly,open(c,cb){pw=c.pw||"";tok=c.tok||"";keep=!!c.keep;quietly=!!c.tok;first=true;pend=cb;want=true;tries=0;downAt=0;if(!c.tok)out.length=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
+  send(text,f){if(owner&&text[0]==="/"){if(!put({t:"msg",text}))sys("That command needs a connection. Try again in a second.");return}out.push({cid:(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+String(Math.random()).slice(2)),text,fmt:f});flush()},away(t){put({t:"away",text:t})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},typing(on){put({t:"typing",on})},passwd(which,now,next){return put({t:"passwd",which,now,next,tok:tok||undefined})},newPw(p){if(pw)pw=p},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
+  close(keepTok){want=false;paused=false;downAt=0;pw="";clearTimeout(timer);clearInterval(beat);if(!keepTok){put({t:"bye",tok:tok||undefined});save("tok","")}tok="";if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
 function kicked(why){signoff();fail(why)}
 function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
 /* ---- profiles: styled pieces of text, never raw HTML ---- */
@@ -375,7 +393,7 @@ $("ikick").onclick=()=>{net.kick(cur.name);hide("winfo")};
 /* the same message, drawn for Discord View */
 function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web"||m.src==="bot")b.append(el("i","",m.src==="bot"?"BOT":"AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(myNames.has(m.from))$("dlog").scrollTop=1e9}
 /* ---- sending ---- */
-let lastSent=0;function send(){const t=$("typebox"),v=t.value.trim();if(!v)return;if(Date.now()-lastSent<400)return;if(!net.send(v,Object.assign({},F))){sys("Not sent. Still redialing...");return}lastSent=Date.now();t.value="";iStop();$("pop").hidden=true;play("send");if(me.away)back()}
+let lastSent=0;function send(){const t=$("typebox"),v=t.value.trim();if(!v)return;if(Date.now()-lastSent<400)return;net.send(v,Object.assign({},F));lastSent=Date.now();t.value="";iStop();$("pop").hidden=true;play("send");if(me.away)back()}
 const touch=matchMedia("(pointer:coarse)").matches;
 /* phones and tablets: put the keyboard away after sending. computers: stay ready to type. */
 const after=()=>touch?$("typebox").blur():$("typebox").focus();
@@ -394,16 +412,20 @@ function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.
 $("bbud").onclick=()=>budpane($("wchat").classList.contains("nobud"));
 $("grip").onpointerdown=e=>{const g=$("grip"),x=e.clientX,w=$("pbud").offsetWidth;g.setPointerCapture(e.pointerId);g.onpointermove=m=>$("pbud").style.width=Math.max(100,Math.min($("split").offsetWidth-240,w+m.clientX-x))+"px";g.onpointerup=g.onpointercancel=()=>g.onpointermove=null};
 /* ---- sign on and off ---- */
-$("keep").checked=load("keep",false);
-$("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g," ").trim(),p=$("pw").value;if(!n||!p||!$("signing").hidden)return;save("keep",$("keep").checked);play("send");start(n,{pw:p,keep:$("keep").checked})};
+$("keep").checked=load("stay",true);
+$("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g," ").trim(),p=$("pw").value;if(!n||!p||!$("signing").hidden)return;save("stay",$("keep").checked);play("send");start(n,{pw:p,keep:$("keep").checked})};
 function start(n,cred){me.name=n;me.away="";myNames.clear();myNames.add(n);save("name",n);save("icon",me.icon);$("serr").hidden=true;$("signform").hidden=true;$("signing").hidden=false;if(document.activeElement)document.activeElement.blur();
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
  $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;online=true;
- net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view("ajim");play("open");after()},Math.max(0,(cred.tok?700:1500)-(Date.now()-t0)))}})}
+ net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})}
 function signoff(){net.close();online=false;owner=false;me.away="";$("baway").classList.remove("on");unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
-if(load("tok","")&&load("name",""))start(load("name",""),{tok:load("tok","")});
+/* already signed on? straight to the chat, no sign on screen */
+function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view("ajim")}
+function resume(){const n=load("name",""),tok=load("tok","");if(!n||!tok)return;me.name=n;me.away="";myNames.add(n);online=true;enter();after();
+ (function go(){net.open({tok},{step(){},done(){},fail(w){if(/Couldn't connect/.test(w)&&load("tok","")){netline("No connection. Trying again...");setTimeout(()=>{if(online)go()},3000);return}online=false;net.close(true);$("wchat").hidden=true;$("wsign").hidden=false;fail(w);front($("wsign"))}})})()}
+resume();
 })();
 </script></body></html>
