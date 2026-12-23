@@ -97,6 +97,7 @@ export class Room extends DurableObject {
   // Bot lines are never saved, and bots only ever answer people, never each other.
   botSay(bot, text, name, wait) {
     this.botNext = Date.now() + wait + 1200;
+    setTimeout(() => { if (this.botsOn()) this.all({ t: "typing", name: bot.name, on: true }); }, Math.max(0, wait - 1400));
     setTimeout(() => { if (this.botsOn() && this.people().length) this.all({ t: "msg", from: bot.name, icon: bot.icon, src: "bot", text: text.replaceAll("{n}", name), fmt: bot.fmt, ts: Date.now() }); }, wait);
   }
   botHear(text, name) {
@@ -146,6 +147,39 @@ export class Room extends DurableObject {
         else if (code >= 300) console.log("alert refused", new URL(s.endpoint).host, code);
       }).catch(e => console.log("alert failed", e.message)));
   }
+  // ---- passwords ----
+  // They start as Cloudflare secrets. If Jim or Adam change one in the app, only a scrambled version is stored here.
+  // Changing the secret in Cloudflare always wins, so a forgotten password can be reset there.
+  envPw(role) { return role === "jim" ? this.env.JIM_PASSWORD : role === "adam" ? this.env.ADAM_PASSWORD : this.env.ROOM_PASSWORD; }
+  async scramble(pw, salt) {
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+    return [...new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", iterations: 10000, salt: new TextEncoder().encode(salt) }, k, 256))].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  async changed(role) { const c = this.ctx.storage.kv.get("pw:" + (role || "room")); return c && c.env === await hash("env:" + this.envPw(role)) ? c : null; }
+  async check(role, pw) { const c = await this.changed(role); return c ? same(await this.scramble(pw, c.salt), c.hash) : same(pw, this.envPw(role)); }
+  // Ties a "stay signed on" pass to the password it was made with.
+  async stamp(role) { const c = await this.changed(role); return hash("fp:" + (c ? c.hash : this.envPw(role))); }
+  async wrong(ip) {
+    const st = this.ctx.storage, now = Date.now(), b = await st.get("bad:" + ip), n = (b && b.until > now ? b.n : 0) + 1;
+    await st.put("bad:" + ip, { n, until: now + 10 * MIN });
+  }
+  async locked(ip) { const b = await this.ctx.storage.get("bad:" + ip); return !!b && b.until > Date.now() && b.n >= MAX_BAD; }
+  async passwd(ws, a, m) {
+    const no = why => this.send(ws, { t: "passwd", ok: false, why }), role = m.which === "room" ? "" : a.owner, next = String(m.next ?? "");
+    if (!a.owner) return no("Only Jim and Adam can do that.");
+    if (await this.locked(a.ip)) return no("Too many wrong passwords. Try again in 10 minutes.");
+    if (!await this.check(a.owner, String(m.now ?? "").slice(0, 200))) { await this.wrong(a.ip); return no("That's not your current password."); }
+    if (next.length < 8 || next.length > 200) return no("Use at least 8 characters.");
+    if (next !== next.trim()) return no("No spaces at the beginning or end.");
+    for (const r of ["", "jim", "adam"]) if (await this.check(r, next)) return no("Pick a different password. That one can't be used.");
+    const salt = crypto.randomUUID(), done = { salt, hash: await this.scramble(next, salt), env: await hash("env:" + this.envPw(role)) };
+    this.ctx.storage.kv.put("pw:" + (role || "room"), done);
+    // Every other device has to sign on again. This one stays signed on.
+    const mine = role && m.tok ? await hash(String(m.tok)) : "";
+    this.sql.exec("DELETE FROM tokens WHERE owner = ? AND h <> ?", role, mine);
+    if (mine) this.sql.exec("UPDATE tokens SET fp = ? WHERE h = ? AND owner = ?", await this.stamp(role), mine, role);
+    this.send(ws, { t: "passwd", ok: true, which: role ? "mine" : "room" });
+  }
   // Why a name can't be used, or "" if it's fine.
   badName(name, owner) {
     if (!name || !/[\p{L}\p{N}]/u.test(name)) return "Pick a screen name with at least one letter or number.";
@@ -166,6 +200,14 @@ export class Room extends DurableObject {
     if (!a.name) return m.t === "hello" ? this.hello(ws, a, m) : undefined;
 
     if (m.t === "hide") { a.hidden = !!m.on; return ws.serializeAttachment(a); }
+
+    if (m.t === "typing") {
+      const now = Date.now(); if (m.on && now - (a.typed || 0) < 700) return;
+      a.typed = m.on ? now : 0; ws.serializeAttachment(a);
+      const s = JSON.stringify({ t: "typing", name: a.name, on: !!m.on });
+      for (const w of this.people()) if (w !== ws) try { w.send(s); } catch {}
+      return;
+    }
 
     // Everyone gets about 6 actions every 6 seconds.
     const now = Date.now(), left = Math.min(6, (a.left ?? 6) + (now - (a.last || now)) / 1000);
@@ -212,6 +254,8 @@ export class Room extends DurableObject {
       this.mark(a, 1); this.saw(a);
       this.send(ws, { t: "you", name });
       this.all({ t: "rename", from, buddy: this.buddy(a) });
+    } else if (m.t === "passwd") {
+      await this.passwd(ws, a, m);
     } else if (m.t === "push") {
       const sub = goodSub(m.sub, this.env.PUSH_TEST_HOST), k = key(a.name);
       if (!sub) return this.send(ws, { t: "note", text: "Alerts didn't work on this device." });
@@ -242,28 +286,25 @@ export class Room extends DurableObject {
     if (!env.ROOM_PASSWORD || !env.JIM_PASSWORD || !env.ADAM_PASSWORD) return this.drop(ws, "Almost there! The passwords haven't been set up in Cloudflare yet.");
     const name = clean(m.name, 24), pw = String(m.pw ?? "").slice(0, 200), sid = clean(m.sid, 64);
     if ((await st.get("ban:" + a.ip) || 0) > now) return this.drop(ws, "You were kicked out. Try again later.", 4001);
-    const bad = await st.get("bad:" + a.ip);
-    if (bad && bad.until > now && bad.n >= MAX_BAD) return this.drop(ws, "Too many wrong passwords. Try again in 10 minutes.");
+    if (await this.locked(a.ip)) return this.drop(ws, "Too many wrong passwords. Try again in 10 minutes.");
 
     let owner = "", tok = "", h = "";
-    const secret = o => o === "jim" ? env.JIM_PASSWORD : o === "adam" ? env.ADAM_PASSWORD : env.ROOM_PASSWORD;
     if (m.tok) {
       // "Stay signed on": a random pass for this one device. Changing a password cancels its passes.
       h = await hash(String(m.tok).slice(0, 100));
       const t = this.sql.exec("SELECT * FROM tokens WHERE h = ? AND ts > ?", h, now - TOKEN_DAYS * DAY).toArray()[0];
-      if (!t || t.fp !== await hash("fp:" + secret(t.owner))) { this.send(ws, { t: "err", why: "Time to sign on again.", tok: true }); return ws.close(4000, "bye"); }
+      if (!t || t.fp !== await this.stamp(t.owner)) { this.send(ws, { t: "err", why: "Time to sign on again.", tok: true }); return ws.close(4000, "bye"); }
       owner = t.owner;
     } else {
-      const [room, jim, adam] = await Promise.all([same(pw, env.ROOM_PASSWORD), same(pw, env.JIM_PASSWORD), same(pw, env.ADAM_PASSWORD)]);
+      const [room, jim, adam] = await Promise.all([this.check("", pw), this.check("jim", pw), this.check("adam", pw)]);
       owner = jim ? "jim" : adam ? "adam" : "";
       if (!room && !owner) {
-        const b = await st.get("bad:" + a.ip), n = (b && b.until > now ? b.n : 0) + 1;
-        await st.put("bad:" + a.ip, { n, until: now + 10 * MIN });
+        await this.wrong(a.ip);
         return this.drop(ws, "Wrong password. Check it and try again.");
       }
       if (m.keep) { tok = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, "0")).join(""); h = await hash(tok); }
     }
-    const fp = h && await hash("fp:" + secret(owner)), k = key(name), why = this.badName(name, owner);
+    const fp = h && await this.stamp(owner), k = key(name), why = this.badName(name, owner);
     if (why) return this.drop(ws, why);
 
     // Same name already here? Let the same browser, the same owner, or a dead connection be replaced.
