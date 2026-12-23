@@ -35,6 +35,7 @@ function fmt(f) {
   return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, c: hex(f.c), g: hex(f.g) } : {};
 }
 
+const MAX_AWAYS = 20;
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
 // A profile is a list of styled pieces of text. Anything unexpected is thrown away.
@@ -55,6 +56,8 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, msg TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS seen (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, ts INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS profiles (k TEXT PRIMARY KEY, body TEXT NOT NULL)");
+    // aways: each person's own saved away messages. Only ever sent to that person.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS aways (k TEXT PRIMARY KEY, body TEXT NOT NULL)");
     // here: who is signed on, including people whose app is minimized. subs: where to send alerts. tokens: "stay signed on".
     this.sql.exec("CREATE TABLE IF NOT EXISTS here (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, owner TEXT NOT NULL, away TEXT NOT NULL, live INTEGER NOT NULL, ts INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, k TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)");
@@ -92,11 +95,13 @@ export class Room extends DurableObject {
   // ---- bot friends ----
   botsOn() { return this.ctx.storage.kv.get("bots") !== false; }
   profileOf(name) { const r = this.sql.exec("SELECT body FROM profiles WHERE k = ?", key(name)).toArray()[0]; return r ? JSON.parse(r.body) : []; }
+  awaysOf(name) { const r = this.sql.exec("SELECT body FROM aways WHERE k = ?", key(name)).toArray()[0]; return r ? JSON.parse(r.body) : []; }
   // Remember who has been here, for the Offline list.
   saw(a, ts = Date.now()) { this.sql.exec("INSERT INTO seen (k, name, icon, ts) VALUES (?, ?, ?, ?) ON CONFLICT (k) DO UPDATE SET name = excluded.name, icon = excluded.icon, ts = excluded.ts", key(a.name), a.name, a.icon, ts); }
   offline() {
     this.sql.exec("DELETE FROM seen WHERE ts < ?", Date.now() - OFFLINE_DAYS * DAY);
     this.sql.exec("DELETE FROM profiles WHERE k NOT IN (SELECT k FROM seen)");
+    this.sql.exec("DELETE FROM aways WHERE k NOT IN (SELECT k FROM seen)");
     const here = new Set([...this.people().map(w => key(this.at(w).name)), ...this.parked().map(p => p.k)]);
     return this.sql.exec("SELECT * FROM seen ORDER BY ts DESC LIMIT 50").toArray().filter(r => !here.has(r.k)).map(r => ({ name: r.name, icon: r.icon, away: "", src: "web", on: false, last: r.ts, prof: this.profileOf(r.name) }));
   }
@@ -282,6 +287,16 @@ export class Room extends DurableObject {
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
+    } else if (m.t === "awaysave" || m.t === "awaydel") {
+      const text = clean(m.text, 200), list = this.awaysOf(a.name).filter(x => x !== text);
+      if (!text) return;
+      if (m.t === "awaysave") {
+        if (list.length >= MAX_AWAYS) return this.send(ws, { t: "aways", list: this.awaysOf(a.name), why: "You have " + MAX_AWAYS + " saved. Delete one first." });
+        list.unshift(text);
+      }
+      if (list.length) this.sql.exec("INSERT INTO aways (k, body) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET body = excluded.body", key(a.name), JSON.stringify(list));
+      else this.sql.exec("DELETE FROM aways WHERE k = ?", key(a.name));
+      this.send(ws, { t: "aways", list });
     } else if (m.t === "rename") {
       const name = clean(m.name, 24), k = key(name), old = key(a.name), from = a.name;
       if (name === from) return;
@@ -292,6 +307,7 @@ export class Room extends DurableObject {
         this.sql.exec("DELETE FROM here WHERE k = ?", old); this.sql.exec("DELETE FROM seen WHERE k = ?", old);
         this.sql.exec("UPDATE subs SET k = ? WHERE k = ?", k, old); this.sql.exec("UPDATE tokens SET k = ? WHERE k = ?", k, old);
         if (this.profileOf(from).length) this.sql.exec("UPDATE OR REPLACE profiles SET k = ? WHERE k = ?", k, old);
+        if (this.awaysOf(from).length) this.sql.exec("UPDATE OR REPLACE aways SET k = ? WHERE k = ?", k, old);
       }
       this.mark(a, 1); this.saw(a);
       this.send(ws, { t: "you", name });
@@ -380,7 +396,7 @@ export class Room extends DurableObject {
     a = { ip: a.ip, since: a.since, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
-    this.send(ws, { t: "ok", owner: !!owner, back, name, away: a.away, icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.send(ws, { t: "ok", owner: !!owner, back, name, away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     this.send(ws, { t: "list", buddies: this.list() });
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;

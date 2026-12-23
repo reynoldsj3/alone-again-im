@@ -212,6 +212,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 .pcd .win #iprof{background:var(--x);color:var(--t)}.mac.dark .win #iprof{background:var(--f);color:var(--t)}.dark #iprof>i{color:#9b98aa!important}
 .pcd #pmsg{background:#40201f;color:#ffc4be}.pcd #pmsg.good{background:#1f3a24;color:#bff0c6}
 .pcd .win ::-webkit-scrollbar{width:16px}.pcd .win ::-webkit-scrollbar-track{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px}.pcd .win ::-webkit-scrollbar-thumb{background:var(--g);border:2px solid;border-color:var(--e) var(--l) var(--l) var(--e)}
+#waway button:disabled{opacity:.5}#amsg{min-height:1.3em;margin:-2px 0}
 /* size rows in the Display menu */
 .sz{display:flex;align-items:center;gap:4px;padding:2px 5px 2px 24px;white-space:nowrap}.sz span{flex:1;margin-right:10px}
 .menu .dd .sz button{width:24px;height:22px;padding:0!important;text-align:center!important;font-weight:bold;font-size:14px;line-height:1;border:2px solid!important;border-color:#fff #444 #444 #fff!important;background:#c6c3bd!important;color:#000!important}
@@ -256,6 +257,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 <section class="win" id="waway" style="width:300px" hidden>
  <div class="bar"><span>Away Message</span><button type="button" data-min aria-label="Close">x</button></div>
  <div class="body"><select class="in" id="apre" aria-label="Pick an away message"></select><textarea class="in" id="atxt" style="height:86px;width:100%;resize:none" maxlength="200" aria-label="Away message"></textarea>
+ <div class="row"><button type="button" id="asave" class="g">Save This One</button><button type="button" id="adel" class="g">Delete It</button></div><small id="amsg" role="status"></small>
  <div class="row"><button id="aset" class="g">I'm Away</button><button id="aback" class="g">I'm Back</button></div></div>
 </section>
 
@@ -266,7 +268,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click My AAIM, Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Text size</dt><dd>Under Display, tap + or -. The chat and the Buddy List each have their own</dd><dt>Sounds</dt><dd>A door opens when a friend signs on and slams when they sign off. Turn sounds off under My AAIM, Alerts</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Leave a message for when you step out</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Text size</dt><dd>Under Display, tap + or -. The chat and the Buddy List each have their own</dd><dt>Sounds</dt><dd>A door opens when a friend signs on and slams when they sign off. Turn sounds off under My AAIM, Alerts</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Pick a message or write your own. Save This One keeps it for next time, on all your devices</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -311,7 +313,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 42";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 43";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -378,7 +380,7 @@ function fit(w){if(w.hidden)return;const H=innerHeight;if(small()&&NAMES[w.id]){
 const roof=()=>mac()&&!small()?26:0; /* keep windows out from under the menu bar */
 function put(id,x,y,w,h){Object.assign($(id).style,{left:x+"px",top:y+"px",width:w+"px",height:h?h+"px":""})}
 function layout(){const M=mac()&&!small(),W=Math.min(innerWidth-24,M&&big?9999:960),H=M?Math.min(innerHeight-116,big?9999:620):Math.min(innerHeight-44,620);
- put("wchat",(innerWidth-W)/2,M?33:10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",Math.max(4,innerWidth/2-200),Math.max(4,Math.min(70,innerHeight*.09)),Math.min(400,innerWidth-8));put("wicon",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-225),Math.max(4,Math.min(60,innerHeight/2-300)),Math.min(450,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
+ put("wchat",(innerWidth-W)/2,M?33:10,W,H);put("waway",Math.max(4,innerWidth/2-170),90,Math.min(340,innerWidth-8));put("winfo",Math.max(4,innerWidth/2-200),Math.max(4,Math.min(70,innerHeight*.09)),Math.min(400,innerWidth-8));put("wicon",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-225),Math.max(4,Math.min(60,innerHeight/2-300)),Math.min(450,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
 let big=false,os="pc",lights="light";
 /* four looks. the sign on window always stays PC Classic. */
@@ -451,6 +453,7 @@ function onEvent(e){
  if(e.t==="icon"&&B[e.name]){B[e.name].icon=e.icon;if(e.name===me.name){me.icon=e.icon;save("icon",e.icon);icon($("myic"),e.icon);pickUI()}if(!$("winfo").hidden&&cur&&cur.name===e.name)info(B[e.name])}
  if(e.t==="room")setRoom(e.name,e.days);
  if(e.t==="list"){B={};e.buddies.forEach(b=>{b.idle=b.idle>=0?Date.now()-b.idle:0;B[b.name]=b});buddies()}
+ if(e.t==="aways")return setAways(e.list,e.why);
  if(e.t==="join"){Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===e.buddy.name.toLowerCase())delete B[n]});B[e.buddy.name]=Object.assign({on:true},e.buddy,{idle:0});buddies();if(e.buddy.name===me.name&&net.silent())return;sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
  if(e.t==="idle"&&B[e.name]){const b=B[e.name];b.idle=e.on?Date.now()-e.for:0;if(e.icon){b.away=e.away||"";b.icon=e.icon}buddies()}
  if(e.t==="rename"){const from=e.from,to=e.buddy.name;delete B[from];Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===to.toLowerCase())delete B[n]});e.buddy.idle=0;B[to]=e.buddy;buddies();sys(from+" is now called "+to+".")}
@@ -512,7 +515,7 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
   w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(suspect){suspect=false;flush()}if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
    if(e.t==="moved"){dead=true;paused=true;return}
    if(e.t==="err"){dead=true;want=false;if(e.tok||e.why.includes("kicked")){tok="";save("tok","")}if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
-   if(e.t==="ok"){ok=true;tries=0;downAt=0;suspect=false;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(e.name!==me.name)mine(e.name);me.icon=e.icon;picked=false;save("icon",me.icon);icon($("myic"),me.icon);me.away=e.away;awayOn(!!e.away);isQuiet=false;if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}out.forEach(x=>x.sent=false);setTimeout(flush,50);return}
+   if(e.t==="ok"){ok=true;tries=0;downAt=0;suspect=false;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(e.name!==me.name)mine(e.name);me.icon=e.icon;picked=false;save("icon",me.icon);icon($("myic"),me.icon);me.away=e.away;awayOn(!!e.away);aways=e.aways||[];awUI();isQuiet=false;if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}out.forEach(x=>x.sent=false);setTimeout(flush,50);return}
    if(e.t==="you")return mine(e.name);
    if(e.t==="passwd"){passDone(e);return}
    if(e.t==="note"){got(e.cid);if(icwait&&/picture/i.test(e.text)){icwait=false;return icmsg(e.text)}return sys(e.text)}
@@ -529,7 +532,7 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
  function touched(){if(isQuiet){isQuiet=false;put({t:"quiet",on:false})}clearTimeout(qt);qt=setTimeout(()=>{if(online&&!document.hidden){isQuiet=true;put({t:"quiet",on:true})}},300000);if(paused&&want)wake()}
  ["pointerdown","keydown","wheel","touchmove"].forEach(t=>addEventListener(t,touched,{passive:true,capture:true}));touched();
  return{silent:()=>quietly,open(c,cb){pw=c.pw||"";tok=c.tok||"";keep=!!c.keep;quietly=!!c.tok;first=true;pend=cb;want=true;tries=0;downAt=0;if(!c.tok)out.length=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
-  send(text,f){if(owner&&text[0]==="/"){if(!put({t:"msg",text}))sys("That command needs a connection. Try again in a second.");return}out.push({cid:(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+String(Math.random()).slice(2)),text,fmt:f});flush()},away(t){put({t:"away",text:t})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},typing(on){put({t:"typing",on})},icon(k){return put({t:"icon",icon:k})},iconreset(n){put({t:"iconreset",name:n})},upload(b){if(!ws||ws.readyState!==1)return false;ws.send(b);return true},passwd(which,now,next){return put({t:"passwd",which,now,next,tok:tok||undefined})},newPw(p){if(pw)pw=p},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
+  send(text,f){if(owner&&text[0]==="/"){if(!put({t:"msg",text}))sys("That command needs a connection. Try again in a second.");return}out.push({cid:(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+String(Math.random()).slice(2)),text,fmt:f});flush()},away(t){put({t:"away",text:t})},aways(t,text){return put({t,text})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},typing(on){put({t:"typing",on})},icon(k){return put({t:"icon",icon:k})},iconreset(n){put({t:"iconreset",name:n})},upload(b){if(!ws||ws.readyState!==1)return false;ws.send(b);return true},passwd(which,now,next){return put({t:"passwd",which,now,next,tok:tok||undefined})},newPw(p){if(pw)pw=p},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
   close(keepTok){want=false;paused=false;downAt=0;pw="";clearTimeout(timer);clearInterval(beat);if(!keepTok){put({t:"bye",tok:tok||undefined});save("tok","")}tok="";if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
 function kicked(why){signoff();fail(why)}
 function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
@@ -587,10 +590,18 @@ let zb=load("zoomb",zi);if(!(zb in ZOOM))zb=1;function zoomb(n){zb=Math.max(0,Ma
 $("zbin").onclick=()=>zoomb(zb+1);$("zbout").onclick=()=>zoomb(zb-1);zoomb(zb);
 /* ---- away ---- */
 const AW=["brb, mom needs the phone","~*~ out living life.. or at band practice ~*~","shower. leave me 1 <3","i am not here right now. or am i. no i am not.","in the basement making a record. knock loud","if u have to ask whats wrong.. u already know"];
-AW.forEach(a=>$("apre").append(el("option","",a)));$("atxt").value=AW[0];$("apre").onchange=()=>$("atxt").value=$("apre").value;
+/* your own saved ones are kept with your screen name, so they follow you to your other devices */
+let aways=[];const squash=t=>t.replace(/\s+/g," ").trim();
+function awUI(){const t=squash($("atxt").value),p=$("apre"),mine=aways.includes(t),known=mine||AW.includes(t);p.textContent="";
+ p.append(Object.assign(el("option","","Write a new one..."),{value:""}));[["My Messages",aways],["Classics",AW]].forEach(([n,l])=>{if(!l.length)return;const g=el("optgroup");g.label=n;l.forEach(x=>g.append(Object.assign(el("option","",x),{value:x})));p.append(g)});
+ p.value=known?t:"";$("asave").disabled=!t||known;$("adel").disabled=!mine}
+function setAways(l,why){const grew=l.length>aways.length,cut=l.length<aways.length;aways=l;awUI();if(why||grew||cut)$("amsg").textContent=why||(grew?"Saved. It's under My Messages.":"Deleted.")}
+$("atxt").value=load("lastaway",AW[0]);awUI();$("atxt").oninput=()=>{$("amsg").textContent="";awUI()};
+$("apre").onchange=()=>{$("amsg").textContent="";$("atxt").value=$("apre").value;awUI();if(!$("apre").value)$("atxt").focus()};
+[["asave","awaysave"],["adel","awaydel"]].forEach(([b,t])=>$(b).onclick=()=>{if(!net.aways(t,squash($("atxt").value)))$("amsg").textContent="Not saved. Still redialing..."});
 const awayOn=v=>{$("baway").classList.toggle("on",v);$("mvis").classList.toggle("on",v)};
 function back(){if(!me.away)return;me.away="";net.away("");awayOn(false)}
-$("baway").onclick=()=>show("waway");$("aset").onclick=()=>{me.away=$("atxt").value.trim()||AW[0];net.away(me.away);awayOn(true);hide("waway")};$("aback").onclick=()=>{back();hide("waway")};
+$("baway").onclick=()=>{if(me.away)$("atxt").value=me.away;$("amsg").textContent="";awUI();show("waway")};$("aset").onclick=()=>{me.away=$("atxt").value.trim()||AW[0];save("lastaway",me.away);net.away(me.away);awayOn(true);hide("waway")};$("aback").onclick=()=>{back();hide("waway")};
 /* the bottom buttons light up for whatever is showing. a phone shows one at a time, a computer can show both. */
 let missed=0;const rolled=()=>$("wchat").classList.contains("shade"),chatShown=()=>!rolled()&&(!phone()||$("wchat").classList.contains("nobud"));
 function roll(on){$("wchat").classList.toggle("shade",on);if(on)$("typebox").blur();budpane(!$("wchat").classList.contains("nobud"));if(!on)["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
