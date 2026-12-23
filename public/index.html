@@ -102,7 +102,7 @@ input.in,select.in{padding:3px;width:100%}
 .disc .cap{color:var(--hi)}.disc #log{display:none}.disc #dlog{display:block}
 .disc #blist{background:var(--f);border:0;border-radius:4px}.disc #blist h3{color:var(--m);margin-top:8px}
 .disc #blist div:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf73;margin:0 7px 0 -8px}
-.disc #blist .aw{color:var(--m2);font-style:normal}.disc #blist .aw:before{background:#e8b23a}.disc #blist .off{color:var(--m)}.disc #blist .off:before{background:#6b707c}
+.disc #blist .aw{color:var(--m)}.disc #blist .aw:before{background:#e8b23a}.disc #blist .off{color:var(--m)}.disc #blist .off:before{background:#6b707c}
 .disc #blist div:hover,.disc #blist div:focus{background:var(--hv);color:var(--hi);border-radius:3px}
 .disc #grip:before{border-color:var(--bd)}.disc #typebox{background-color:var(--k);border:0;border-radius:4px;font-family:inherit}
 .disc .pop{background:var(--k);border-color:var(--bd)}.disc #myic{border:0;border-radius:50%}
@@ -224,7 +224,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 #mtip hr{margin:4px -8px;border:0;border-top:1px solid var(--bd)}
 @media(max-width:480px){#wchat #tray #modem{height:30px;padding:0 6px!important}.mac #tray{padding:0}}
 @media(prefers-reduced-motion:reduce){#modem.busy .w3{animation:none}}
-#iup{font-variant-numeric:tabular-nums}
+#ifrom.idle{font-style:italic;color:#555}.mac #ifrom.idle,.pcd #ifrom.idle{color:var(--m)}
 /* size rows in the Display menu */
 .sz{display:flex;align-items:center;gap:4px;padding:2px 5px 2px 24px;white-space:nowrap}.sz span{flex:1;margin-right:10px}
 .menu .dd .sz button{width:24px;height:22px;padding:0!important;text-align:center!important;font-weight:bold;font-size:14px;line-height:1;border:2px solid!important;border-color:#fff #444 #444 #fff!important;background:#c6c3bd!important;color:#000!important}
@@ -325,7 +325,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 47";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 48";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -454,9 +454,9 @@ function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("b
   if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away||isIdle(b)?"aw":"",b.name+(b.away&&b.on?" (away)":isIdle(b)?" (idle)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
 /* how long somebody has been on, counting up while you look */
 const stamp=b=>{b.since=b.on&&b.up>=0?Date.now()-b.up:0;return b};
-const span=ms=>{const s=Math.max(0,Math.floor(ms/1000)),l=[[Math.floor(s/86400),"day"],[Math.floor(s/3600)%24,"hour"],[Math.floor(s/60)%60,"minute"],[s%60,"second"]];while(l.length>1&&!l[0][0])l.shift();return l.map(([n,w])=>n+" "+w+(n===1?"":"s")).join(", ")};
-let uptick;function uptime(){clearInterval(uptick);const f=()=>{if($("winfo").hidden)return clearInterval(uptick);const b=B[cur.name]||cur,u=$("iup");if(b.src==="bot"){u.hidden=false;u.textContent="Online since 1999. Never signed off.";return}
- u.hidden=!(b.on&&b.since);if(b.on&&b.since)u.textContent="Online for "+span(Date.now()-b.since);else if(!b.on)$("ifrom").textContent="Offline"};f();uptick=setInterval(f,1000)}
+const span=ms=>{const s=Math.max(0,Math.floor(ms/1000)),l=[[Math.floor(s/86400),"day"],[Math.floor(s/3600)%24,"hour"],[Math.floor(s/60)%60,"minute"]].filter(x=>x[0]);return !l.length?"less than a minute":l.map(([n,w])=>n+" "+w+(n===1?"":"s")).join(", ")};
+let uptick;function uptime(){clearInterval(uptick);const f=()=>{if($("winfo").hidden)return clearInterval(uptick);const b=B[cur.name]||cur,u=$("iup");if(b.src==="bot"){u.hidden=false;u.textContent="Online since 1999. Never signed off.";$("ifrom").classList.remove("idle");return}
+ u.hidden=!(b.on&&b.since);if(b.on&&b.since)u.textContent="Online for "+span(Date.now()-b.since);const id=isIdle(b);$("ifrom").classList.toggle("idle",id);$("ifrom").textContent=id?"Idle for "+span(Date.now()-b.idle):b.on?"Signed on":"Offline"};f();uptick=setInterval(f,1000)}
 let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":isIdle(b)?"Idle for "+ago(Date.now()-b.idle):b.on?"Signed on":"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");showProf($("iprof"),b.prof);$("iplab").textContent=b.name+"'s Profile";$("ichange").hidden=b.name!==me.name;$("ireset").hidden=!(owner&&b.name!==me.name&&/^u:/.test(b.icon));$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo");uptime()}
 $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
 let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;if(!net.silent())sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
