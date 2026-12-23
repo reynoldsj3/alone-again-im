@@ -65,7 +65,7 @@ input.in,select.in{padding:3px;width:100%}
 .sm{width:17px;height:17px;vertical-align:-3px}#log .sm,#dlog .sm{width:1.2em;height:1.2em;vertical-align:-.22em}
 .big{width:52px;height:52px;flex:none}
 #foot{display:flex;gap:4px;padding:4px;border-top:1px solid #fff;align-items:center}
-#clock{margin-left:auto;border:1px solid;border-color:#777 #fff #fff #777;padding:3px 8px;white-space:nowrap}
+#tray{margin-left:auto;border:1px solid;border-color:#777 #fff #fff #777;padding:0 6px 0 2px;white-space:nowrap;display:flex;align-items:center;position:relative;min-height:24px}#clock{padding:3px 2px}
 #dlog{display:none;flex:1;overflow:auto;font:calc(14px*var(--z,1))/1.45 Verdana,"Segoe UI",sans-serif;min-height:80px;padding:4px 6px}
 #dlog div{display:flex;gap:10px;margin-bottom:12px}#dlog .ic{width:36px;height:36px;border-radius:50%;flex:none}
 #dlog p{margin:0;overflow-wrap:anywhere;min-width:0}#dlog b{color:var(--hi);display:block}#dlog small{color:var(--m);font-weight:normal;margin-left:6px;font-size:11px}#dlog a{color:var(--a)}
@@ -106,7 +106,7 @@ input.in,select.in{padding:3px;width:100%}
 .disc #blist div:hover,.disc #blist div:focus{background:var(--hv);color:var(--hi);border-radius:3px}
 .disc #grip:before{border-color:var(--bd)}.disc #typebox{background-color:var(--k);border:0;border-radius:4px;font-family:inherit}
 .disc .pop{background:var(--k);border-color:var(--bd)}.disc #myic{border:0;border-radius:50%}
-.disc #foot{border-color:var(--bd)}.disc #clock{border-color:var(--bd);color:var(--m2)}
+.disc #foot{border-color:var(--bd)}.disc #tray{border-color:var(--bd);color:var(--m2)}
 
 @media(max-width:480px){.menu{gap:2px}.menu>button,.mn>button{padding:5px 8px;font-size:14px}#foot button{padding:5px 12px;font-size:14px}#grip{display:none}#pbud{width:100%!important}#wchat.nobud #pchat{display:flex}#wchat:not(.nobud) #pchat{display:none}}
 @media(max-width:760px){}
@@ -164,7 +164,7 @@ input.in,select.in{padding:3px;width:100%}
 .mac #wchat .menu>button:hover{background:rgba(255,255,255,.1)}.mac #wchat .menu .mn>button[aria-expanded=true],.mac #wchat .menu>button:active{background:var(--sel);color:#fff}.mac #wchat #mvis.on:after{content:"zzz";font-size:9px;color:var(--h)}
 .mac #wchat .dd{background:var(--drop);border:1px solid var(--bd);border-top:0;border-radius:0 0 7px 7px;box-shadow:0 8px 20px rgba(0,0,0,.6);padding:4px 0}
 .mac #wchat .dd button{border-radius:0;box-shadow:none;background:none;border:0;color:var(--t)}.mac #wchat .dd button:hover:not(:disabled),.mac #wchat .dd button:focus:not(:disabled){background:var(--sel);color:#fff}.mac .dd hr{border-color:var(--bd) var(--w)}
-.mac #clock{border:0!important;color:var(--t)!important;padding:3px 6px;text-shadow:0 1px 0 var(--ts)}
+.mac #tray{border:0!important;color:var(--t)!important;padding:0 2px;align-self:stretch;min-height:0;text-shadow:0 1px 0 var(--ts)}
 /* dock */
 .mac #wchat #foot{justify-content:center;gap:14px;align-items:flex-end;border-top:1px solid rgba(255,255,255,.35);background:var(--dk);padding:4px 22px 7px;flex:none}
 .mac #wchat #foot button{background:none;border:0;box-shadow:none;padding:0 6px 3px;min-width:74px;font-size:11px;color:var(--dt);text-shadow:0 1px 1px var(--ts);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;opacity:.82;transform-origin:50% 100%;transition:transform .12s}
@@ -190,13 +190,13 @@ body.dark #typebox[style*="--n"],.dark #iprof span[style*="--n"],.dark #log span
 body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"],body:not(.dark) #log span[style*="--d"],body:not(.dark) #dlog span[style*="--d"]{color:var(--d)!important}
 .mac #wchat #typebox{border:1px solid var(--bd);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.mac #wchat #fmt button{padding:2px 8px}#dlog p>span{border-radius:3px}
 /* ---- PC in the dark: what a 1999 dark mode should have been. same bevels, one family of colors, change them all here. ---- */
-.pcd{--g:#24232d;--e:#5b586f;--l:#08070c;--x:#0b0a10;--t:#ebe9f2;--m:#a19db4;--ttl:linear-gradient(90deg,#1a0838,#5a22b8 60%,#b8328f);--sel:#6a2fd0;--sel2:#8248ea;--acc:#ffc84a;--me:#ff86bd;--them:#8ecbff;
- background:#170d30!important}html:has(.pcd){background:#170d30}.pcd #skytop{background:#170d30}
+.pcd{--g:#24232d;--e:#5b586f;--l:#08070c;--x:#0b0a10;--t:#ebe9f2;--m:#a19db4;--desk:#2f1568;--ttl:var(--desk);--sel:#6a2fd0;--sel2:#8248ea;--acc:#ffc84a;--me:#ff86bd;--them:#8ecbff;
+ background:var(--desk)!important}html:has(.pcd){background:#2f1568}.pcd #skytop{background:var(--desk)}
 .pcd .win:not(#wsign){background:var(--g);color:var(--t);border-color:var(--e) var(--l) var(--l) var(--e);box-shadow:1px 1px 0 #000,0 0 0 1px #000}
-.pcd .win:not(#wsign) .bar{background:var(--ttl);color:#fff}.pcd .win.blur:not(#wsign) .bar{background:linear-gradient(90deg,#17161d,#403d50);color:var(--m)}
+.pcd .win:not(#wsign) .bar{background:var(--ttl);color:#fff}.pcd .win.blur:not(#wsign) .bar{background:#1b1430;color:var(--m)}
 .pcd .win:not(#wsign) button{background:var(--g);color:var(--t);border-color:var(--e) var(--l) var(--l) var(--e)}
 .pcd .win:not(#wsign) button:active,.pcd .win:not(#wsign) button.on{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px;color:var(--acc);border-color:var(--l) var(--e) var(--e) var(--l)}
-.pcd #wchat .cap{background:var(--x);color:var(--acc);border:1px solid;border-color:var(--l) var(--e) var(--e) var(--l);padding:2px 6px}
+.pcd #wchat .bar{background:var(--desk)!important;color:#fff!important}.pcd #wchat .cap{background:var(--x);color:var(--acc);border:1px solid;border-color:var(--l) var(--e) var(--e) var(--l);padding:2px 6px}
 .pcd .win:not(#wsign) .menu>button:not(:hover):not(:active),.pcd .win:not(#wsign) .mn>button:not(:hover):not(.on){border-color:transparent}
 .pcd .win:not(#wsign) #menu .mn>button[aria-expanded=true]{background:var(--sel);color:#fff;border-color:transparent}
 .pcd .dd,.pcd .pop{background:var(--g)!important;border-color:var(--e) var(--l) var(--l) var(--e)!important}
@@ -207,13 +207,23 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 .pcd #typebox{background-color:var(--x);caret-color:var(--acc)}
 .pcd #log .me b{color:var(--me)}.pcd #log .them b{color:var(--them)}.pcd #log .sys,.pcd #typing{color:var(--m)}.pcd #log a{color:var(--them)}
 .pcd #blist h3{color:var(--acc)}.pcd #blist .aw,.pcd #blist .off{color:var(--m)}.pcd #blist div:hover,.pcd #blist div:focus{background:var(--sel);color:#fff}
-.pcd #foot{border-color:var(--e)}.pcd #clock{border-color:var(--l) var(--e) var(--e) var(--l);background:var(--x);color:var(--acc)}.pcd #grip:before{border-color:var(--l) var(--e)}
+.pcd #foot{border-color:var(--e)}.pcd #tray{border-color:var(--l) var(--e) var(--e) var(--l);background:var(--x);color:var(--acc)}.pcd #grip:before{border-color:var(--l) var(--e)}
 .pcd #help h4,.pcd #help #hver,.pcd #iclist h4{color:var(--acc)}.pcd #help p{color:var(--m)}.pcd #hown{background:var(--g);border-color:var(--e)}.pcd #icmsg a{color:var(--them)}.pcd .win:not(#wsign) .icg button.on{background:var(--acc)}.pcd .win:not(#wsign) .sw{border-color:#000}
 .pcd .win #iprof{background:var(--x);color:var(--t)}.mac.dark .win #iprof{background:var(--f);color:var(--t)}.dark #iprof>i{color:#9b98aa!important}
 .pcd #pmsg{background:#40201f;color:#ffc4be}.pcd #pmsg.good{background:#1f3a24;color:#bff0c6}
 .pcd .win ::-webkit-scrollbar{width:16px}.pcd .win ::-webkit-scrollbar-track{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px}.pcd .win ::-webkit-scrollbar-thumb{background:var(--g);border:2px solid;border-color:var(--e) var(--l) var(--l) var(--e)}
 #waway button:disabled{opacity:.5}#amsg{min-height:1.3em;margin:-2px 0}
 #bnote{display:none}@media(max-width:480px){#bnote:not(:empty){display:block;padding:4px 6px;font-style:italic;font-size:14px;color:#444}.mac #bnote,.pcd #bnote{color:var(--m)}}
+/* the modem by the clock. the lights and bars are real: they go out when you lose the connection and flash when messages move. */
+#wchat #tray #modem{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0 4px!important;min-width:0;height:24px;display:flex;align-items:center;color:inherit;opacity:1;transform:none!important}#tray #modem:before,#tray #modem:after{content:none!important}
+#modem svg{width:22px;height:16px;display:block}#modem .mpc{width:27px;height:19px}#modem .cd{stroke:#444}.pcd #modem .cd{stroke:#9b95b8}.mmac,.mac .mpc{display:none!important}.mac .mmac{display:block!important}
+#modem rect{fill:#0a3d12}#modem.up .l1,#modem.up .l2{fill:#2bd84a}#modem.busy .l3{fill:#ff3b2f}#modem:not(.up) .l1{fill:#ff9d1e}
+#modem:not(.up) .w2,#modem:not(.up) .w3{opacity:.25}#modem.busy .w3{animation:sig .3s 2}@keyframes sig{50%{opacity:.2}}
+#mtip{position:absolute;right:0;bottom:calc(100% + 7px);z-index:45;background:#ffffe1;color:#000;border:1px solid #000;padding:4px 7px;font:12px/1.4 Tahoma,Geneva,Verdana,sans-serif;white-space:pre;box-shadow:2px 2px 0 rgba(0,0,0,.35);text-shadow:none}
+.mac #mtip{bottom:auto;top:100%;right:-2px;background:var(--drop);color:var(--t);border:1px solid var(--bd);border-top:0;border-radius:0 0 7px 7px;box-shadow:0 8px 20px rgba(0,0,0,.5);padding:7px 14px 9px;font:13px/1.65 "Lucida Grande","Lucida Sans",Verdana,sans-serif}
+#mtip hr{margin:4px -8px;border:0;border-top:1px solid var(--bd)}#mtip small{display:block;color:var(--m);font-size:11px}
+@media(max-width:480px){#wchat #tray #modem{height:30px;padding:0 6px!important}.mac #tray{padding:0}}
+@media(prefers-reduced-motion:reduce){#modem.busy .w3{animation:none}}
 /* size rows in the Display menu */
 .sz{display:flex;align-items:center;gap:4px;padding:2px 5px 2px 24px;white-space:nowrap}.sz span{flex:1;margin-right:10px}
 .menu .dd .sz button{width:24px;height:22px;padding:0!important;text-align:center!important;font-weight:bold;font-size:14px;line-height:1;border:2px solid!important;border-color:#fff #444 #444 #fff!important;background:#c6c3bd!important;color:#000!important}
@@ -252,7 +262,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
    <div class="row"><span class="ic big in" id="myic" role="button" tabindex="0" title="Change my buddy icon" aria-label="Change my buddy icon"></span><textarea class="in g" id="typebox" maxlength="600" aria-label="Message"></textarea><button id="send" style="height:58px"><b>Send</b></button></div>
   </div>
  </div>
- <div id="foot"><button id="bbud" type="button">Buddies</button><button id="bchat" type="button">Chat</button><span id="clock"></span></div>
+ <div id="foot"><button id="bbud" type="button">Buddies</button><button id="bchat" type="button">Chat</button><span id="tray"><button type="button" id="modem" aria-haspopup="true" aria-expanded="false" aria-label="Connection"><svg class="mpc" viewBox="0 0 26 18" aria-hidden="true"><path class="cd" d="M22 5.5c0-4-3-4-3-1.500s-3 2-3-.5-3-2.500-3-.5" fill="none" stroke-width="1.5" stroke-linecap="round"/><path d="M3.500 6h17l3.500 3.500H.8Z" fill="#efece4" stroke="#222" stroke-width="1" stroke-linejoin="round"/><path d="M.8 9.500H24v5.500H.8Z" fill="#c9c5ba" stroke="#222" stroke-width="1" stroke-linejoin="round"/><path d="M2.500 11h12.500v2.800H2.500Z" fill="#1a1a1a"/><rect class="l1" x="3.5" y="11.5" width="2.6" height="1.8"/><rect class="l2" x="7.3" y="11.5" width="2.6" height="1.8"/><rect class="l3" x="11.1" y="11.5" width="2.6" height="1.8"/><circle cx="20.5" cy="12.4" r="1.3" fill="#7d7a72"/><path d="M4 15.800h3M18 15.800h3" stroke="#222" stroke-width="1.5"/></svg><svg class="mmac" viewBox="0 0 22 16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="w3" d="M2.5 6a12.5 12.5 0 0 1 17 0"/><path class="w2" d="M5.600 9.300a8 8 0 0 1 10.800 0"/></g><circle class="w1" cx="11" cy="13" r="2" fill="currentColor"/></svg></button><span id="clock"></span><span id="mtip" role="status" hidden></span></span></div>
 </section>
 
 <section class="win" id="waway" style="width:300px" hidden>
@@ -269,7 +279,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click My AAIM, Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Buddies and Chat</dt><dd>The buttons at the bottom. On a phone you start on Buddies, and Chat shows how many messages you missed</dd><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Text size</dt><dd>Under Display, tap + or -. The chat and the Buddy List each have their own</dd><dt>Sounds</dt><dd>A door opens when a friend signs on and slams when they sign off. Turn sounds off under My AAIM, Alerts</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Pick a message or write your own. Save This One keeps it for next time, on all your devices</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Buddies and Chat</dt><dd>The buttons at the bottom. On a phone you start on Buddies, and Chat shows how many messages you missed</dd><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Text size</dt><dd>Under Display, tap + or -. The chat and the Buddy List each have their own</dd><dt>Sounds</dt><dd>A door opens when a friend signs on and slams when they sign off. Turn sounds off under My AAIM, Alerts</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Pick a message or write your own. Save This One keeps it for next time, on all your devices</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>The modem</dt><dd>Next to the clock. Click it for your speed. The speed is a joke, but the lights are real: they go out if you lose your connection</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -314,7 +324,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 44";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 45";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -385,7 +395,7 @@ function layout(){const M=mac()&&!small(),W=Math.min(innerWidth-24,M&&big?9999:9
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
 let big=false,os="pc",lights="light";
 /* four looks. the sign on window always stays PC Classic. */
-function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#170d30":"#2d5fa6"}
+function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("tray"));mtip(false);document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#2f1568":"#2d5fa6"}
 function view(){const was=mac(),m=os==="mac",d=lights==="dark";$("wchat").classList.toggle("disc",m);dress(m,d);tick();if(was!==m){big=false;if(rolled())roll(false);layout()}[["opc",!m],["omac",m],["vaj",!d],["vdi",d]].forEach(([k,on])=>{$(k).classList.toggle("on",on);$(k).setAttribute("aria-checked",on)});["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 const nope=()=>{const w=$("wchat");w.classList.remove("nope");void w.offsetWidth;w.classList.add("nope")};$("wchat").addEventListener("animationend",e=>{if(e.animationName==="nope")e.target.classList.remove("nope")});
 $("lred").onclick=nope;$("lyel").onclick=()=>roll(!rolled());$("lgrn").onclick=()=>{if(rolled())return roll(false);if(small())return nope();big=!big;layout()};
@@ -430,7 +440,7 @@ function readAll(){news=0;if(seen>readTo){readTo=seen;save("read",readTo)}}
 let day="",seen=0;const myNames=new Set();
 function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  const d=new Date(m.ts).toDateString();if(d!==day){if(day||old&&d!==new Date().toDateString())sys("--- "+new Date(m.ts).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+" ---");day=d}
- const mine=m.src!=="bot"&&myNames.has(m.from),p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});nite(s,m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
+ if(!old)blink();const mine=m.src!=="bot"&&myNames.has(m.from),p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});nite(s,m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
  if(!mine&&(m.id?m.id>readTo:!old))news++;if(!$("wchat").hidden)budpane(!$("wchat").classList.contains("nobud"));
  if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
@@ -537,7 +547,7 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
  document.addEventListener("visibilitychange",()=>{put({t:"hide",on:document.hidden});if(!document.hidden){isQuiet=false;wake();if(swReg&&swReg.getNotifications)swReg.getNotifications().then(l=>l.forEach(n=>n.close())).catch(()=>{})}});addEventListener("online",wake);addEventListener("pageshow",e=>{if(e.persisted)wake()});
  function touched(){if(isQuiet){isQuiet=false;put({t:"quiet",on:false})}clearTimeout(qt);qt=setTimeout(()=>{if(online&&!document.hidden){isQuiet=true;put({t:"quiet",on:true})}},300000);if(paused&&want)wake()}
  ["pointerdown","keydown","wheel","touchmove"].forEach(t=>addEventListener(t,touched,{passive:true,capture:true}));touched();
- return{silent:()=>quietly,open(c,cb){pw=c.pw||"";tok=c.tok||"";keep=!!c.keep;quietly=!!c.tok;first=true;pend=cb;want=true;tries=0;downAt=0;if(!c.tok)out.length=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
+ return{silent:()=>quietly,live:()=>online&&up(),open(c,cb){pw=c.pw||"";tok=c.tok||"";keep=!!c.keep;quietly=!!c.tok;first=true;pend=cb;want=true;tries=0;downAt=0;if(!c.tok)out.length=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
   send(text,f){if(owner&&text[0]==="/"){if(!put({t:"msg",text}))sys("That command needs a connection. Try again in a second.");return}out.push({cid:(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+String(Math.random()).slice(2)),text,fmt:f});flush()},away(t){put({t:"away",text:t})},aways(t,text){return put({t,text})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},typing(on){put({t:"typing",on})},icon(k){return put({t:"icon",icon:k})},iconreset(n){put({t:"iconreset",name:n})},upload(b){if(!ws||ws.readyState!==1)return false;ws.send(b);return true},passwd(which,now,next){return put({t:"passwd",which,now,next,tok:tok||undefined})},newPw(p){if(pw)pw=p},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
   close(keepTok){want=false;paused=false;downAt=0;pw="";clearTimeout(timer);clearInterval(beat);if(!keepTok){put({t:"bye",tok:tok||undefined});save("tok","")}tok="";if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
 function kicked(why){signoff();fail(why)}
@@ -614,6 +624,19 @@ function roll(on){$("wchat").classList.toggle("shade",on);if(on)$("typebox").blu
 function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v&&!rolled());$("bbud").textContent="Buddies ("+Object.values(B).filter(b=>b.on&&b.src!=="bot").length+")";const c=chatShown();if(c&&!document.hidden&&!$("wchat").hidden)readAll();$("bchat").classList.toggle("on",c);$("bchat").textContent="Chat"+(news&&!c?" ("+news+" new)":"")}
 $("bbud").onclick=()=>{if(rolled()){roll(false);budpane(true);return}budpane(phone()||$("wchat").classList.contains("nobud"))};
 $("bchat").onclick=()=>{if(rolled()){roll(false);if(phone())budpane(false);return}const was=chatShown();budpane(false);if(!was)["log","dlog"].forEach(k=>$(k).scrollTop=1e9);if(!touch)$("typebox").focus()};
+/* ---- the modem ---- */
+const KBPS=[28800,31200,33600,40000,42666,44000,45333,46666,48000,49333,50666,52000],MBPS=[1,2,5.5,11,18,24,36,48,54],NETS=["Mom's House","linksys","Get Off My LAN","The Basement","Free Public WiFi","default","Pretty Fly 4 a WiFi","Dial-Up 4 Life"];
+const rnd=l=>l[Math.floor(Math.random()*l.length)];let since=0,lastSpeed=0,mtick,mhide;
+function mtip(open){const t=$("mtip");clearInterval(mtick);clearTimeout(mhide);t.hidden=!open;$("modem").setAttribute("aria-expanded",!!open);if(!open)return;
+ const ok=net.live(),odds=Math.random();let v;do v=rnd(KBPS);while(v===lastSpeed);lastSpeed=v;
+ if(!mac()){t.textContent=!ok?"Not connected.\nRedialing...":odds<.07?"Connected at 14,400 bps\n(somebody picked up the phone)":odds<.14?"Connected at 56,000 bps\n(yeah right)":"Connected at "+v.toLocaleString("en-US")+" bps";mhide=setTimeout(()=>mtip(false),5000);return}
+ const m=rnd(MBPS),near=[...NETS].sort(()=>Math.random()-.5).slice(0,4),tm=el("div");t.textContent="";
+ t.append(el("b","",ok?"Signal: On":"Signal: Looking..."));if(ok){const f=()=>{const x=Math.floor((Date.now()-since)/1000);tm.textContent="Connected "+[x/3600,x/60%60,x%60].map(n=>String(Math.floor(n)).padStart(2,"0")).join(":")};f();mtick=setInterval(f,1000);t.append(tm,el("div","","Speed: "+m+" Mbps"))}
+ t.append(el("hr"));near.forEach((n,i)=>t.append(el("div","",(ok&&!i?"\u2713\ufe0e ":"    ")+n)));t.append(el("small","","(just for looks)"))}
+$("modem").onclick=()=>{menu(null);mtip($("mtip").hidden)};document.addEventListener("pointerdown",e=>{if(!$("mtip").hidden&&!e.target.closest("#tray"))mtip(false)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")mtip(false)});
+let mbusy;function blink(){$("modem").classList.add("busy");clearTimeout(mbusy);mbusy=setTimeout(()=>$("modem").classList.remove("busy"),600)}
+setInterval(()=>$("modem").classList.toggle("up",!!net.live()),500);
 /* ---- drop down menus ---- */
 const MN=[...document.querySelectorAll(".mn")].map(m=>({b:m.firstElementChild,d:m.lastElementChild}));
 function menu(x,key){MN.forEach(m=>{const o=m===x;m.d.hidden=!o;m.b.setAttribute("aria-expanded",o)});if(x&&key)x.d.firstElementChild.focus()}
@@ -629,7 +652,7 @@ function start(n,cred){me.name=n;me.away="";myNames.clear();myNames.add(n);save(
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
  $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;news=0;online=true;
  net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})}
-function signoff(){news=0;$("wchat").classList.remove("shade");menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
+function signoff(){news=0;mtip(false);$("wchat").classList.remove("shade");menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
@@ -638,7 +661,7 @@ fmtUI();layout();front($("wsign"));tasks();
 let toChat=/[?&]chat\b/.test(location.search);if(toChat)history.replaceState(null,"","/");
 function openChat(){toChat=false;if(rolled())roll(false);if(phone())budpane(false);["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="chat"){if(online&&!$("wchat").hidden)openChat();else toChat=true}});
-function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;icon($("myic"),me.icon);show("wchat");if(!readTo)readAll(); /* a brand new device doesn't start with a week of "new" */
+function enter(){since=Date.now();$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;icon($("myic"),me.icon);show("wchat");if(!readTo)readAll(); /* a brand new device doesn't start with a week of "new" */
  budpane(true);if(toChat)openChat();layout();const old=load("view","")==="discord";os=load("os",old?"mac":"pc");lights=load("tone",old?"dark":"light");view()}
 function resume(){const n=load("name",""),tok=load("tok","");if(!n||!tok)return;me.name=n;me.away="";myNames.add(n);online=true;enter();after();
  (function go(){net.open({tok},{step(){},done(){},fail(w){if(/Couldn't connect/.test(w)&&load("tok","")){netline("No connection. Trying again...");setTimeout(()=>{if(online)go()},3000);return}online=false;net.close(true);$("wchat").hidden=true;$("wsign").hidden=false;fail(w);front($("wsign"))}})})()}
