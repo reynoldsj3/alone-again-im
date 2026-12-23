@@ -218,7 +218,7 @@ input.in,select.in{padding:3px;width:100%}
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 35";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 36";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -454,7 +454,9 @@ $("ped").addEventListener("paste",e=>{e.preventDefault();document.execCommand("i
 $("bprof").onclick=()=>{$("pwopen").hidden=!owner;$("nname").value=me.name;const b=B[me.name];$("ppop").hidden=true;sel=null;editProf(b&&b.prof);show("wprof")};
 $("pclear").onclick=()=>{editProf([]);$("ped").focus()};
 $("psave").onclick=()=>{if(plen()>1000){$("pcount").textContent="Too long! Keep it to 1000 letters.";return}if(net.profile(readProf())){hide("wprof");sys("Profile saved. Click your name to see it.")}else sys("Not saved. Still redialing...")};
-$("bhelp").onclick=()=>{$("hown").hidden=!owner;show("whelp")};
+/* Help opens it, Help again closes it. if it's only buried behind the chat, bring it back up instead. */
+let hup=false;$("bhelp").addEventListener("pointerdown",()=>hup=!$("whelp").hidden&&!$("whelp").classList.contains("blur"));
+$("bhelp").onclick=e=>{if(!$("whelp").hidden&&(hup||!e.detail)){hide("whelp");return}$("hown").hidden=!owner;const y=$("menu").getBoundingClientRect().bottom+5;$("whelp").style.top=y+"px";$("help").style.maxHeight=Math.max(160,Math.min(440,innerHeight-y-80))+"px";show("whelp")}; /* sits below the menu so Help stays tappable */
 $("ikick").onclick=()=>{net.kick(cur.name);hide("winfo")};
 /* the same message, drawn for Discord View */
 function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web"||m.src==="bot")b.append(el("i","",m.src==="bot"?"BOT":"AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(myNames.has(m.from))$("dlog").scrollTop=1e9}
