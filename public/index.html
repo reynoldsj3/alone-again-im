@@ -213,6 +213,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 .pcd #pmsg{background:#40201f;color:#ffc4be}.pcd #pmsg.good{background:#1f3a24;color:#bff0c6}
 .pcd .win ::-webkit-scrollbar{width:16px}.pcd .win ::-webkit-scrollbar-track{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px}.pcd .win ::-webkit-scrollbar-thumb{background:var(--g);border:2px solid;border-color:var(--e) var(--l) var(--l) var(--e)}
 #waway button:disabled{opacity:.5}#amsg{min-height:1.3em;margin:-2px 0}
+#bnote{display:none}@media(max-width:480px){#bnote:not(:empty){display:block;padding:4px 6px;font-style:italic;font-size:14px;color:#444}.mac #bnote,.pcd #bnote{color:var(--m)}}
 /* size rows in the Display menu */
 .sz{display:flex;align-items:center;gap:4px;padding:2px 5px 2px 24px;white-space:nowrap}.sz span{flex:1;margin-right:10px}
 .menu .dd .sz button{width:24px;height:22px;padding:0!important;text-align:center!important;font-weight:bold;font-size:14px;line-height:1;border:2px solid!important;border-color:#fff #444 #444 #fff!important;background:#c6c3bd!important;color:#000!important}
@@ -242,7 +243,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
  <div class="bar"><span id="budt"></span><div class="lights"><button type="button" id="lred" aria-label="Close (it won't)" title="Nice try"></button><button type="button" id="lyel" aria-label="Roll up the window" title="Roll up"></button><button type="button" id="lgrn" aria-label="Fill the screen" title="Fill the screen"></button></div></div>
  <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button><hr><button type="button" role="menuitem" id="bout">Sign Off</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="opc">PC</button><button type="button" role="menuitemradio" id="omac">Mac</button><hr><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><div class="sz" role="group" aria-label="Chat text size"><span>Chat Text</span><button type="button" id="zout" aria-label="Smaller chat text">&minus;</button><button type="button" id="zin" aria-label="Bigger chat text">+</button></div><div class="sz" role="group" aria-label="Buddy List text size"><span>Buddy List</span><button type="button" id="zbout" aria-label="Smaller buddy list text">&minus;</button><button type="button" id="zbin" aria-label="Bigger buddy list text">+</button></div></div></div><button type="button" id="bhelp">Help</button></div>
  <div id="split">
-  <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div></div>
+  <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div><div id="bnote" role="status"></div></div>
   <div id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
   <div id="pchat"><div class="cap" id="rcap"><span id="room">Chat Room</span></div>
    <div class="in" id="log" role="log" aria-live="polite"></div><div id="dlog"></div><div id="typing" aria-live="off"></div>
@@ -268,7 +269,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click My AAIM, Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Text size</dt><dd>Under Display, tap + or -. The chat and the Buddy List each have their own</dd><dt>Sounds</dt><dd>A door opens when a friend signs on and slams when they sign off. Turn sounds off under My AAIM, Alerts</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Pick a message or write your own. Save This One keeps it for next time, on all your devices</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Buddies and Chat</dt><dd>The buttons at the bottom. On a phone you start on Buddies, and Chat shows how many messages you missed</dd><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Text size</dt><dd>Under Display, tap + or -. The chat and the Buddy List each have their own</dd><dt>Sounds</dt><dd>A door opens when a friend signs on and slams when they sign off. Turn sounds off under My AAIM, Alerts</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Pick a message or write your own. Save This One keeps it for next time, on all your devices</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -313,7 +314,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 43";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 44";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -396,7 +397,7 @@ document.querySelectorAll(".win").forEach(w=>{w.addEventListener("pointerdown",(
  const m=w.querySelector("[data-min]");if(m)m.onclick=()=>hide(w.id)});
 let unread=0,online=false;
 function tasks(){document.title=(unread?"("+unread+") ":"")+"Alone Again IM"}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){unread=0;tasks()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){unread=0;tasks();if(!$("wchat").hidden)budpane(!$("wchat").classList.contains("nobud"))}});
 const mac=()=>document.body.classList.contains("mac");
 function tick(){const d=new Date();$("clock").textContent=(mac()&&!small()?d.toLocaleDateString([],{weekday:"short"})+" ":"")+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}setInterval(tick,5000);
 /* ---- smileys: drawn, not emoji ---- */
@@ -423,11 +424,15 @@ $("fcol").onclick=pal("c");$("fbg").onclick=pal("g");
 $("fsm").onclick=()=>pop("sm",p=>Object.keys(SM).forEach(k=>{const b=el("button");b.style.padding="2px 4px";b.append(smiley(k));b.onclick=()=>{const t=$("typebox");t.value+=(t.value&&!/\s$/.test(t.value)?" ":"")+k+" ";p.hidden=true;t.focus()};p.append(b)}));
 function stick(box,node){const near=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.append(node);while(box.children.length>900)box.firstChild.remove();if(near)box.scrollTop=box.scrollHeight}
 function sys(t){stick($("log"),el("p","sys",t));stick($("dlog"),el("div","sys",t))}
+/* what you haven't read yet, remembered on this device even while the app is closed */
+let readTo=load("read",0),news=0;
+function readAll(){news=0;if(seen>readTo){readTo=seen;save("read",readTo)}}
 let day="",seen=0;const myNames=new Set();
 function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  const d=new Date(m.ts).toDateString();if(d!==day){if(day||old&&d!==new Date().toDateString())sys("--- "+new Date(m.ts).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+" ---");day=d}
  const mine=m.src!=="bot"&&myNames.has(m.from),p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});nite(s,m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
- if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(!chatShown()){missed++;budpane(!$("wchat").classList.contains("nobud"))}if(document.hidden){unread++;tasks()}}}
+ if(!mine&&(m.id?m.id>readTo:!old))news++;if(!$("wchat").hidden)budpane(!$("wchat").classList.contains("nobud"));
+ if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
 /* idle: 5 minutes without touching the app, or since it was minimized */
@@ -443,7 +448,7 @@ let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textCon
 /* the title track: when nobody else is around, say so */
 let solo=false;function checkAlone(){const a=!!B[me.name]&&Object.values(B).filter(b=>b.on&&b.src!=="bot"&&!isIdle(b)).length===1&&!isIdle(B[me.name]);if(a&&!solo)sys("You are alone... Again, baby.");solo=a}
 /* ---- who is typing ---- */
-const typers={};let netmsg="";function typing(n,on){clearTimeout(typers[n]);if(on)typers[n]=setTimeout(()=>typing(n,false),7000);else delete typers[n];const l=Object.keys(typers);$("typing").textContent=!l.length?netmsg:l.length===1?l[0]+" is typing...":l.length===2?l[0]+" and "+l[1]+" are typing...":"Everybody is typing..."}
+const typers={};let netmsg="";function typing(n,on){clearTimeout(typers[n]);if(on)typers[n]=setTimeout(()=>typing(n,false),7000);else delete typers[n];const l=Object.keys(typers);$("typing").textContent=!l.length?netmsg:l.length===1?l[0]+" is typing...":l.length===2?l[0]+" and "+l[1]+" are typing...":"Everybody is typing...";$("bnote").textContent=$("typing").textContent} /* bnote: the same note under the Buddy List, for phones, where the chat is on another screen */
 function netline(t){netmsg=t;typing("",false)}
 let tsent=0,tstop;function iType(){const v=$("typebox").value;clearTimeout(tstop);if(!v.trim()||v[0]==="/")return iStop();const t=Date.now();if(t-tsent>3000){tsent=t;net.typing(true)}tstop=setTimeout(iStop,5000)}
 function iStop(){clearTimeout(tstop);if(tsent){tsent=0;net.typing(false)}}
@@ -504,7 +509,7 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
  const up=()=>ws&&ws.readyState===1&&!pend&&!downAt;
  const put=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
  /* messages wait here until the room confirms them, so nothing gets lost when the line drops */
- const out=[];let flushing;function flush(){clearTimeout(flushing);if(!up()||suspect)return;const m=out.find(x=>!x.sent);if(!m)return;m.sent=true;put({t:"msg",text:m.text,fmt:m.fmt,cid:m.cid});flushing=setTimeout(flush,250)}
+ const out=[];let flushing;function flush(){clearTimeout(flushing);if(!up()||suspect)return;const m=out.find(x=>!x.sent);if(!m)return;m.sent=true;put({t:"msg",text:m.text,fmt:m.fmt,cid:m.cid});const o=ws;m.n=(m.n||0)+1;if(m.n<6)setTimeout(()=>{if(out.includes(m)&&m.sent)redial(o)},5000); /* no receipt: assume the line is dead, reconnect and send it again. the server ignores repeats. */ flushing=setTimeout(flush,250)}
  const got=cid=>{const i=out.findIndex(x=>x.cid===cid);if(cid&&i>=0)out.splice(i,1)};
  function down(){if(!downAt)downAt=Date.now()}
  /* stay quiet about short drops. only speak up if it's been out for a while on screen */
@@ -512,7 +517,7 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
  function dial(){clearTimeout(timer);paused=false;const w=ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");let ok=false,dead=false;
   const giveup=setTimeout(()=>{if(!ok)w.close()},10000);
   w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:picked?me.icon:undefined,pw:tok?undefined:pw,tok:tok||undefined,keep:keep&&!tok,sid,seen,away:first&&quietly?undefined:me.away}))};
-  w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(suspect){suspect=false;flush()}if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
+  w.onmessage=m=>{if(w!==ws)return;if(m.data==="pong"){alive=Date.now();if(suspect){suspect=false;flush()}return} /* only an answer to our ping proves the line works both ways. old messages can still trickle in on a dead one. */let e;try{e=JSON.parse(m.data)}catch(x){return}
    if(e.t==="moved"){dead=true;paused=true;return}
    if(e.t==="err"){dead=true;want=false;if(e.tok||e.why.includes("kicked")){tok="";save("tok","")}if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
    if(e.t==="ok"){ok=true;tries=0;downAt=0;suspect=false;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(e.name!==me.name)mine(e.name);me.icon=e.icon;picked=false;save("icon",me.icon);icon($("myic"),me.icon);me.away=e.away;awayOn(!!e.away);aways=e.aways||[];awUI();isQuiet=false;if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}out.forEach(x=>x.sent=false);setTimeout(flush,50);return}
@@ -527,7 +532,8 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
    down();tries++;timer=setTimeout(dial,Math.min(15000,300*2**Math.min(tries,6)))}}
  function mine(n){me.name=n;myNames.add(n);save("name",n);$("sn").value=n;$("budt").textContent="Alone Again IM - "+n;$("nname").value=n}
  /* coming back to the app: reconnect right away, without a word */
- function wake(){if(!want||pend||document.hidden)return;if(paused||!ws||ws.readyState>1){if(!paused)down();tries=0;dial()}else if(ws.readyState===1){suspect=true;const t=Date.now(),o=ws;ws.send("ping");setTimeout(()=>{if(want&&ws===o&&alive<t){o.onclose=null;o.close();down();dial()}},1500)}}
+ function redial(o){if(!want||ws!==o)return;o.onclose=null;o.close();down();dial()}
+ function wake(){if(!want||pend||document.hidden)return;if(paused||!ws||ws.readyState>1){if(!paused)down();tries=0;dial()}else if(ws.readyState===1){suspect=true;const t=Date.now(),o=ws;ws.send("ping");setTimeout(()=>{if(alive<t)redial(o)},1500)}}
  document.addEventListener("visibilitychange",()=>{put({t:"hide",on:document.hidden});if(!document.hidden){isQuiet=false;wake();if(swReg&&swReg.getNotifications)swReg.getNotifications().then(l=>l.forEach(n=>n.close())).catch(()=>{})}});addEventListener("online",wake);addEventListener("pageshow",e=>{if(e.persisted)wake()});
  function touched(){if(isQuiet){isQuiet=false;put({t:"quiet",on:false})}clearTimeout(qt);qt=setTimeout(()=>{if(online&&!document.hidden){isQuiet=true;put({t:"quiet",on:true})}},300000);if(paused&&want)wake()}
  ["pointerdown","keydown","wheel","touchmove"].forEach(t=>addEventListener(t,touched,{passive:true,capture:true}));touched();
@@ -603,9 +609,9 @@ const awayOn=v=>{$("baway").classList.toggle("on",v);$("mvis").classList.toggle(
 function back(){if(!me.away)return;me.away="";net.away("");awayOn(false)}
 $("baway").onclick=()=>{if(me.away)$("atxt").value=me.away;$("amsg").textContent="";awUI();show("waway")};$("aset").onclick=()=>{me.away=$("atxt").value.trim()||AW[0];save("lastaway",me.away);net.away(me.away);awayOn(true);hide("waway")};$("aback").onclick=()=>{back();hide("waway")};
 /* the bottom buttons light up for whatever is showing. a phone shows one at a time, a computer can show both. */
-let missed=0;const rolled=()=>$("wchat").classList.contains("shade"),chatShown=()=>!rolled()&&(!phone()||$("wchat").classList.contains("nobud"));
+const rolled=()=>$("wchat").classList.contains("shade"),chatShown=()=>!rolled()&&(!phone()||$("wchat").classList.contains("nobud"));
 function roll(on){$("wchat").classList.toggle("shade",on);if(on)$("typebox").blur();budpane(!$("wchat").classList.contains("nobud"));if(!on)["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
-function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v&&!rolled());$("bbud").textContent="Buddies ("+Object.values(B).filter(b=>b.on&&b.src!=="bot").length+")";const c=chatShown();if(c)missed=0;$("bchat").classList.toggle("on",c);$("bchat").textContent="Chat"+(missed?" ("+missed+" new)":"")}
+function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v&&!rolled());$("bbud").textContent="Buddies ("+Object.values(B).filter(b=>b.on&&b.src!=="bot").length+")";const c=chatShown();if(c&&!document.hidden&&!$("wchat").hidden)readAll();$("bchat").classList.toggle("on",c);$("bchat").textContent="Chat"+(news&&!c?" ("+news+" new)":"")}
 $("bbud").onclick=()=>{if(rolled()){roll(false);budpane(true);return}budpane(phone()||$("wchat").classList.contains("nobud"))};
 $("bchat").onclick=()=>{if(rolled()){roll(false);if(phone())budpane(false);return}const was=chatShown();budpane(false);if(!was)["log","dlog"].forEach(k=>$(k).scrollTop=1e9);if(!touch)$("typebox").focus()};
 /* ---- drop down menus ---- */
@@ -621,14 +627,19 @@ $("keep").checked=load("stay",true);
 $("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g," ").trim(),p=$("pw").value;if(!n||!p||!$("signing").hidden)return;save("stay",$("keep").checked);play("send");start(n,{pw:p,keep:$("keep").checked})};
 function start(n,cred){me.name=n;me.away="";myNames.clear();myNames.add(n);save("name",n);save("icon",me.icon);$("serr").hidden=true;$("signform").hidden=true;$("signing").hidden=false;if(document.activeElement)document.activeElement.blur();
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
- $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;online=true;
+ $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;news=0;online=true;
  net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})}
-function signoff(){missed=0;$("wchat").classList.remove("shade");menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
+function signoff(){news=0;$("wchat").classList.remove("shade");menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
 /* already signed on? straight to the chat, no sign on screen */
-function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();const old=load("view","")==="discord";os=load("os",old?"mac":"pc");lights=load("tone",old?"dark":"light");view()}
+/* you land on the Buddy List, like the old days. tapping an alert goes straight to the chat. */
+let toChat=/[?&]chat\b/.test(location.search);if(toChat)history.replaceState(null,"","/");
+function openChat(){toChat=false;if(rolled())roll(false);if(phone())budpane(false);["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="chat"){if(online&&!$("wchat").hidden)openChat();else toChat=true}});
+function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;icon($("myic"),me.icon);show("wchat");if(!readTo)readAll(); /* a brand new device doesn't start with a week of "new" */
+ budpane(true);if(toChat)openChat();layout();const old=load("view","")==="discord";os=load("os",old?"mac":"pc");lights=load("tone",old?"dark":"light");view()}
 function resume(){const n=load("name",""),tok=load("tok","");if(!n||!tok)return;me.name=n;me.away="";myNames.add(n);online=true;enter();after();
  (function go(){net.open({tok},{step(){},done(){},fail(w){if(/Couldn't connect/.test(w)&&load("tok","")){netline("No connection. Trying again...");setTimeout(()=>{if(online)go()},3000);return}online=false;net.close(true);$("wchat").hidden=true;$("wsign").hidden=false;fail(w);front($("wsign"))}})})()}
 resume();

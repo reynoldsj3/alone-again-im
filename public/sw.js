@@ -7,5 +7,5 @@ self.addEventListener("push", e => {
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(c => c.length ? c[0].focus() : self.clients.openWindow("/")));
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(c => { if (!c.length) return self.clients.openWindow("/?chat"); c[0].postMessage("chat"); return c[0].focus(); }));
 });
