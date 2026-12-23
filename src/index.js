@@ -32,6 +32,16 @@ function fmt(f) {
 
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
+// A profile is a list of styled pieces of text. Anything unexpected is thrown away.
+function profile(p) {
+  const out = []; let left = 1000;
+  for (const r of Array.isArray(p) ? p.slice(0, 120) : []) {
+    const x = String(r?.x ?? "").replace(/[^\P{C}\n]/gu, "").slice(0, left); if (!x) continue;
+    left -= x.length; out.push({ x, ...fmt(r) });
+  }
+  return out.some(r => r.x.trim()) ? out : [];
+}
+
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -39,6 +49,7 @@ export class Room extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, msg TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS seen (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, ts INTEGER NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS profiles (k TEXT PRIMARY KEY, body TEXT NOT NULL)");
   }
   async fetch(req) {
     const all = this.ctx.getWebSockets();
@@ -62,14 +73,16 @@ export class Room extends DurableObject {
   history(now, after) { this.prune(now); return this.sql.exec("SELECT id, msg FROM log WHERE id > ? ORDER BY id", after).toArray().map(r => ({ ...JSON.parse(r.msg), id: r.id })); }
   // ---- bot friends ----
   botsOn() { return this.ctx.storage.kv.get("bots") !== false; }
+  profileOf(name) { const r = this.sql.exec("SELECT body FROM profiles WHERE k = ?", key(name)).toArray()[0]; return r ? JSON.parse(r.body) : []; }
   // Remember who has been here, for the Offline list.
   saw(a) { this.sql.exec("INSERT INTO seen (k, name, icon, ts) VALUES (?, ?, ?, ?) ON CONFLICT (k) DO UPDATE SET name = excluded.name, icon = excluded.icon, ts = excluded.ts", key(a.name), a.name, a.icon, Date.now()); }
   offline() {
     this.sql.exec("DELETE FROM seen WHERE ts < ?", Date.now() - OFFLINE_DAYS * DAY);
+    this.sql.exec("DELETE FROM profiles WHERE k NOT IN (SELECT k FROM seen)");
     const here = new Set(this.people().map(w => key(this.at(w).name)));
-    return this.sql.exec("SELECT * FROM seen ORDER BY ts DESC LIMIT 50").toArray().filter(r => !here.has(r.k)).map(r => ({ name: r.name, icon: r.icon, away: "", src: "web", on: false, last: r.ts }));
+    return this.sql.exec("SELECT * FROM seen ORDER BY ts DESC LIMIT 50").toArray().filter(r => !here.has(r.k)).map(r => ({ name: r.name, icon: r.icon, away: "", src: "web", on: false, last: r.ts, prof: this.profileOf(r.name) }));
   }
-  list() { return [...this.people().map(w => this.buddy(this.at(w))), ...this.offline(), ...(this.botsOn() ? BOTS.map(b => ({ name: b.name, icon: b.icon, away: b.away, src: "bot", on: true })) : [])]; }
+  list() { return [...this.people().map(w => this.buddy(this.at(w))), ...this.offline(), ...(this.botsOn() ? BOTS.map(b => ({ name: b.name, icon: b.icon, away: b.away, src: "bot", on: true, prof: b.profile })) : [])]; }
   // Bot lines are never saved, and bots only ever answer people, never each other.
   botSay(bot, text, name, wait) {
     this.botNext = Date.now() + wait + 1200;
@@ -85,7 +98,7 @@ export class Room extends DurableObject {
     let o = hit ? hit[1] : bot.say; const fresh = o.filter(l => l !== this.botLast); if (fresh.length) o = fresh;
     this.botSay(bot, this.botLast = pick(o), name, 900 + Math.random() * 1500);
   }
-  buddy(a) { return { name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner }; }
+  buddy(a) { return { name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner, prof: this.profileOf(a.name) }; }
   leave(ws, quiet) {
     const a = this.at(ws); if (!a.name || a.gone) return;
     ws.serializeAttachment({ ...a, gone: true });
@@ -93,7 +106,7 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== "string" || raw.length > 4000) return this.drop(ws, "That message was too big.");
+    if (typeof raw !== "string" || raw.length > 16000) return this.drop(ws, "That message was too big.");
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== "object") return;
     const a = this.at(ws);
@@ -129,6 +142,11 @@ export class Room extends DurableObject {
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a);
       this.all({ t: "away", name: a.name, text: a.away });
+    } else if (m.t === "profile") {
+      const p = profile(m.prof);
+      if (p.length) this.sql.exec("INSERT INTO profiles (k, body) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET body = excluded.body", key(a.name), JSON.stringify(p));
+      else this.sql.exec("DELETE FROM profiles WHERE k = ?", key(a.name));
+      this.all({ t: "profile", name: a.name, prof: p });
     } else if (m.t === "kick" && a.owner) {
       const w = this.people().find(p => this.at(p).name === m.name); if (!w) return;
       const b = this.at(w); if (b.owner) return this.send(ws, { t: "note", text: "Nice try. You can't kick each other." });
