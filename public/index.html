@@ -186,28 +186,33 @@ input.in,select.in{padding:3px;width:100%}
 @media(max-width:760px){.mac:has(#wchat.shade){background:var(--sky)}.mac #wchat.shade{background:none!important}.mac #wchat.shade #split{visibility:hidden}.mac #wchat.shade .bar{border-radius:0 0 8px 8px!important;box-shadow:0 6px 18px rgba(0,0,0,.45)}.mac #wchat.shade #foot{box-shadow:0 60px 0 60px #c9cbd3;clip-path:inset(0 0 -60px 0)}.mac.dark #wchat.shade #foot{background:linear-gradient(#5b5f6e,#25272f);box-shadow:0 60px 0 60px #25272f}}
 .mac:not(.dark) .win:not(#wsign){box-shadow:0 10px 32px rgba(0,20,60,.45)}.mac:not(.dark) #wchat #foot{border-color:#fff}.mac:not(.dark) .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof){box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
 /* message colors, nudged only when they'd be unreadable on this background */
-body.dark #typebox[style*="--n"],.dark #log span[style*="--n"],.dark #dlog span[style*="--n"]{color:var(--n)!important}
-body:not(.dark) #typebox[style*="--d"],body:not(.dark) #log span[style*="--d"],body:not(.dark) #dlog span[style*="--d"]{color:var(--d)!important}
+body.dark #typebox[style*="--n"],.dark #iprof span[style*="--n"],.dark #log span[style*="--n"],.dark #dlog span[style*="--n"]{color:var(--n)!important}
+body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"],body:not(.dark) #log span[style*="--d"],body:not(.dark) #dlog span[style*="--d"]{color:var(--d)!important}
 .mac #wchat #typebox{border:1px solid var(--bd);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.mac #wchat #fmt button{padding:2px 8px}#dlog p>span{border-radius:3px}
-/* ---- PC in the dark: what a 1999 dark mode might have been. same bevels, lights off. ---- */
-.pcd{background:#0a0c22;--g:#34343f}.pcd #skytop{background:#0a0c22}
-.pcd .win:not(#wsign){background:var(--g);color:#e4e4ea;border-color:#7a7a8a #0c0c10 #0c0c10 #7a7a8a}
-.pcd .win:not(#wsign) .bar{background:linear-gradient(90deg,#05061a,#2a4fd0)}.pcd .win.blur:not(#wsign) .bar{background:linear-gradient(90deg,#1b1b22,#4a4a58);color:#b5b5c2}
-.pcd .win:not(#wsign) button{background:var(--g);color:#e4e4ea;border-color:#7a7a8a #0c0c10 #0c0c10 #7a7a8a}
-.pcd .win:not(#wsign) button:active,.pcd .win:not(#wsign) button.on{background:#25252e;border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}
+/* ---- PC in the dark: what a 1999 dark mode should have been. same bevels, one family of colors, change them all here. ---- */
+.pcd{--g:#24232d;--e:#5b586f;--l:#08070c;--x:#0b0a10;--t:#ebe9f2;--m:#a19db4;--ttl:linear-gradient(90deg,#1a0838,#5a22b8 60%,#b8328f);--sel:#6a2fd0;--sel2:#8248ea;--acc:#ffc84a;--me:#ff86bd;--them:#8ecbff;--tile:#171029;
+ background:#0c0818 repeating-conic-gradient(var(--tile) 0 25%,transparent 0 50%) 0 0/4px 4px}.pcd #skytop{background:#0c0818}
+.pcd .win:not(#wsign){background:var(--g);color:var(--t);border-color:var(--e) var(--l) var(--l) var(--e);box-shadow:1px 1px 0 #000,0 0 0 1px #000}
+.pcd .win:not(#wsign) .bar{background:var(--ttl);color:#fff}.pcd .win.blur:not(#wsign) .bar{background:linear-gradient(90deg,#17161d,#403d50);color:var(--m)}
+.pcd .win:not(#wsign) button{background:var(--g);color:var(--t);border-color:var(--e) var(--l) var(--l) var(--e)}
+.pcd .win:not(#wsign) button:active,.pcd .win:not(#wsign) button.on{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px;color:var(--acc);border-color:var(--l) var(--e) var(--e) var(--l)}
+.pcd #wchat .cap{background:var(--x);color:var(--acc);border:1px solid;border-color:var(--l) var(--e) var(--e) var(--l);padding:2px 6px}
 .pcd .win:not(#wsign) .menu>button:not(:hover):not(:active),.pcd .win:not(#wsign) .mn>button:not(:hover):not(.on){border-color:transparent}
-.pcd .win:not(#wsign) #menu .mn>button[aria-expanded=true]{background:#2a4fd0;color:#fff;border-color:transparent}
-.pcd .dd,.pcd .pop{background:var(--g)!important;border-color:#7a7a8a #0c0c10 #0c0c10 #7a7a8a!important}
-.pcd .win:not(#wsign) .dd button{background:none;border:0}.pcd .win:not(#wsign) .dd button:hover:not(:disabled),.pcd .win:not(#wsign) .dd button:focus:not(:disabled){background:#2a4fd0;color:#fff}.pcd .dd hr{border-color:#0c0c10 #7a7a8a}
-.pcd .win:not(#wsign) #send,.pcd #wchat #foot button.on{background:#ffd800;color:#000}.pcd .win:not(#wsign) #send{border-color:#fff3a0 #8a7000 #8a7000 #fff3a0}
-.pcd .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof):not(#typebox){background:#08080c!important;color:#e4e4ea!important}.pcd .win:not(#wsign) .in{border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}
-.pcd #typebox{background-color:#08080c}.pcd #typebox[style*="--n"]{caret-color:#ffd800}
-.pcd #log .me b{color:#ff6b6b}.pcd #log .them b{color:#8fb0ff}.pcd #log .sys,.pcd #typing{color:#a5a5b4}.pcd #log a{color:#7de3ff}
-.pcd #blist .aw{color:#a5a5b4}.pcd #blist .off{color:#8a8a99}.pcd #blist div:hover,.pcd #blist div:focus{background:#2a4fd0;color:#fff}
-.pcd #foot{border-color:#7a7a8a}.pcd #clock{border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}.pcd #grip:before{border-color:#0c0c10 #7a7a8a}
-.pcd #help h4,.pcd #help #hver,.pcd #iclist h4{color:#ffd800}.pcd #help p{color:#a5a5b4}.pcd #hown{background:#2b2610;border-color:#8a7000}.pcd #icmsg a{color:#7de3ff}.pcd .win:not(#wsign) .icg button.on{background:#ffd800}
+.pcd .win:not(#wsign) #menu .mn>button[aria-expanded=true]{background:var(--sel);color:#fff;border-color:transparent}
+.pcd .dd,.pcd .pop{background:var(--g)!important;border-color:var(--e) var(--l) var(--l) var(--e)!important}
+.pcd .win:not(#wsign) .dd button{background:none;border:0;color:var(--t)}.pcd .win:not(#wsign) .dd button:hover:not(:disabled),.pcd .win:not(#wsign) .dd button:focus:not(:disabled){background:var(--sel);color:#fff}.pcd .dd hr{border-color:var(--l) var(--e)}.pcd .dd button.on:before{color:var(--acc)}
+.pcd .win:not(#wsign) #send,.pcd .win:not(#wsign) #psave,.pcd .win:not(#wsign) #aset,.pcd .win:not(#wsign) #pform button{background:var(--sel);color:#fff;border-color:var(--sel2) #1c0a3e #1c0a3e var(--sel2)}
+.pcd #wchat #foot button.on{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px!important;color:var(--acc)!important;box-shadow:inset 0 -3px 0 var(--sel2)}
+.pcd .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof):not(#typebox){background:var(--x)!important;color:var(--t)!important}.pcd .win:not(#wsign) .in{border-color:var(--l) var(--e) var(--e) var(--l)}
+.pcd #typebox{background-color:var(--x);caret-color:var(--acc)}
+.pcd #log .me b{color:var(--me)}.pcd #log .them b{color:var(--them)}.pcd #log .sys,.pcd #typing{color:var(--m)}.pcd #log a{color:var(--them)}
+.pcd #blist h3{color:var(--acc)}.pcd #blist .aw,.pcd #blist .off{color:var(--m)}.pcd #blist div:hover,.pcd #blist div:focus{background:var(--sel);color:#fff}
+.pcd #foot{border-color:var(--e)}.pcd #clock{border-color:var(--l) var(--e) var(--e) var(--l);background:var(--x);color:var(--acc)}.pcd #grip:before{border-color:var(--l) var(--e)}
+.pcd #help h4,.pcd #help #hver,.pcd #iclist h4{color:var(--acc)}.pcd #help p{color:var(--m)}.pcd #hown{background:var(--g);border-color:var(--e)}.pcd #icmsg a{color:var(--them)}.pcd .win:not(#wsign) .icg button.on{background:var(--acc)}.pcd .win:not(#wsign) .sw{border-color:#000}
+.pcd .win #iprof{background:var(--x);color:var(--t)}.mac.dark .win #iprof{background:var(--f);color:var(--t)}.dark #iprof>i{color:#9b98aa!important}
 .pcd #pmsg{background:#40201f;color:#ffc4be}.pcd #pmsg.good{background:#1f3a24;color:#bff0c6}
-@media(max-width:760px){html:has(.pcd){background:#0a0c22}}
+.pcd .win ::-webkit-scrollbar{width:16px}.pcd .win ::-webkit-scrollbar-track{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px}.pcd .win ::-webkit-scrollbar-thumb{background:var(--g);border:2px solid;border-color:var(--e) var(--l) var(--l) var(--e)}
+@media(max-width:760px){html:has(.pcd){background:#0c0818}}
 </style></head><body>
 <div id="desk"></div><div id="skytop" aria-hidden="true"></div>
 
@@ -298,7 +303,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #log span[style*="--d"],b
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 40";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 41";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -364,7 +369,7 @@ function layout(){const M=mac()&&!small(),W=Math.min(innerWidth-24,M&&big?9999:9
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
 let big=false,os="pc",lights="light";
 /* four looks. the sign on window always stays PC Classic. */
-function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#0a0c22":"#2d5fa6"}
+function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#0c0818":"#2d5fa6"}
 function view(){const was=mac(),m=os==="mac",d=lights==="dark";$("wchat").classList.toggle("disc",m);dress(m,d);tick();if(was!==m){big=false;if(rolled())roll(false);layout()}[["opc",!m],["omac",m],["vaj",!d],["vdi",d]].forEach(([k,on])=>{$(k).classList.toggle("on",on);$(k).setAttribute("aria-checked",on)});["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 const nope=()=>{const w=$("wchat");w.classList.remove("nope");void w.offsetWidth;w.classList.add("nope")};$("wchat").addEventListener("animationend",e=>{if(e.animationName==="nope")e.target.classList.remove("nope")});
 $("lred").onclick=nope;$("lyel").onclick=()=>roll(!rolled());$("lgrn").onclick=()=>{if(rolled())return roll(false);if(small())return nope();big=!big;layout()};
@@ -517,7 +522,7 @@ function kicked(why){signoff();fail(why)}
 function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
 /* ---- profiles: styled pieces of text, never raw HTML ---- */
 function showProf(box,p){box.textContent="";if(!p||!p.length){const s=el("i","","No profile yet.");s.style.color="#777";box.append(s);return}
- p.forEach(r=>{const s=el("span");s.style.cssText=css(r);rich(s,r.x);box.append(s)})}
+ p.forEach(r=>{const s=el("span");s.style.cssText=css(r);nite(s,r);rich(s,r.x);box.append(s)})}
 const hex=c=>{const m=c.match(/[\d.]+/g);return !m||m[3]==="0"?"":"#"+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,"0")).join("")};
 function readProf(){const out=[],root=$("ped");let any=false;const add=(x,st)=>{if(!x)return;any=true;const l=out[out.length-1],k=JSON.stringify(st);if(l&&l.k===k)l.x+=x;else out.push({x,k})};
  const look=n=>{const c=getComputedStyle(n),px=parseFloat(c.fontSize),st={b:+c.fontWeight>=600?1:0,i:c.fontStyle==="italic"?1:0,u:0,s:px>=22?2:px>=16.5?1:0,c:hex(c.color)};for(let e=n;e&&e!==root;e=e.parentElement){const q=getComputedStyle(e);if(q.textDecorationLine.includes("underline"))st.u=1;if(!st.g&&hex(q.backgroundColor))st.g=hex(q.backgroundColor)}if(st.g==="#ffffff")delete st.g;return st};
