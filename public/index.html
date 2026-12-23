@@ -190,8 +190,8 @@ body.dark #typebox[style*="--n"],.dark #iprof span[style*="--n"],.dark #log span
 body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"],body:not(.dark) #log span[style*="--d"],body:not(.dark) #dlog span[style*="--d"]{color:var(--d)!important}
 .mac #wchat #typebox{border:1px solid var(--bd);box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}.mac #wchat #fmt button{padding:2px 8px}#dlog p>span{border-radius:3px}
 /* ---- PC in the dark: what a 1999 dark mode should have been. same bevels, one family of colors, change them all here. ---- */
-.pcd{--g:#24232d;--e:#5b586f;--l:#08070c;--x:#0b0a10;--t:#ebe9f2;--m:#a19db4;--ttl:linear-gradient(90deg,#1a0838,#5a22b8 60%,#b8328f);--sel:#6a2fd0;--sel2:#8248ea;--acc:#ffc84a;--me:#ff86bd;--them:#8ecbff;--tile:#171029;
- background:#0c0818 repeating-conic-gradient(var(--tile) 0 25%,transparent 0 50%) 0 0/4px 4px}.pcd #skytop{background:#0c0818}
+.pcd{--g:#24232d;--e:#5b586f;--l:#08070c;--x:#0b0a10;--t:#ebe9f2;--m:#a19db4;--ttl:linear-gradient(90deg,#1a0838,#5a22b8 60%,#b8328f);--sel:#6a2fd0;--sel2:#8248ea;--acc:#ffc84a;--me:#ff86bd;--them:#8ecbff;
+ background:#170d30!important}html:has(.pcd){background:#170d30}.pcd #skytop{background:#170d30}
 .pcd .win:not(#wsign){background:var(--g);color:var(--t);border-color:var(--e) var(--l) var(--l) var(--e);box-shadow:1px 1px 0 #000,0 0 0 1px #000}
 .pcd .win:not(#wsign) .bar{background:var(--ttl);color:#fff}.pcd .win.blur:not(#wsign) .bar{background:linear-gradient(90deg,#17161d,#403d50);color:var(--m)}
 .pcd .win:not(#wsign) button{background:var(--g);color:var(--t);border-color:var(--e) var(--l) var(--l) var(--e)}
@@ -212,7 +212,15 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 .pcd .win #iprof{background:var(--x);color:var(--t)}.mac.dark .win #iprof{background:var(--f);color:var(--t)}.dark #iprof>i{color:#9b98aa!important}
 .pcd #pmsg{background:#40201f;color:#ffc4be}.pcd #pmsg.good{background:#1f3a24;color:#bff0c6}
 .pcd .win ::-webkit-scrollbar{width:16px}.pcd .win ::-webkit-scrollbar-track{background:var(--x) repeating-conic-gradient(var(--g) 0 25%,transparent 0 50%) 0 0/2px 2px}.pcd .win ::-webkit-scrollbar-thumb{background:var(--g);border:2px solid;border-color:var(--e) var(--l) var(--l) var(--e)}
-@media(max-width:760px){html:has(.pcd){background:#0c0818}}
+/* size rows in the Display menu */
+.sz{display:flex;align-items:center;gap:4px;padding:2px 5px 2px 24px;white-space:nowrap}.sz span{flex:1;margin-right:10px}
+.menu .dd .sz button{width:24px;height:22px;padding:0!important;text-align:center!important;font-weight:bold;font-size:14px;line-height:1;border:2px solid!important;border-color:#fff #444 #444 #fff!important;background:#c6c3bd!important;color:#000!important}
+.menu .dd .sz button:active{border-color:#444 #fff #fff #444!important}.menu .dd .sz button:disabled{opacity:.4}
+.pcd .menu .dd .sz button{background:var(--g)!important;color:var(--t)!important;border-color:var(--e) var(--l) var(--l) var(--e)!important}
+.mac .menu .dd .sz button{background:var(--btn)!important;color:var(--t)!important;border:1px solid var(--bd)!important;border-radius:11px!important}
+@media(pointer:coarse){.sz{padding:4px 7px 4px 30px;font-size:15px}.menu .dd .sz button{width:40px;height:34px;font-size:19px}.mac .menu .dd .sz button{border-radius:17px!important}}
+/* roomier profiles */
+#iprof{min-height:min(230px,34vh);max-height:max(150px,calc(100vh - 330px))}#ped{height:max(150px,min(330px,calc(100vh - 380px)))}
 </style></head><body>
 <div id="desk"></div><div id="skytop" aria-hidden="true"></div>
 
@@ -231,7 +239,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 
 <section class="win" id="wchat" hidden>
  <div class="bar"><span id="budt"></span><div class="lights"><button type="button" id="lred" aria-label="Close (it won't)" title="Nice try"></button><button type="button" id="lyel" aria-label="Roll up the window" title="Roll up"></button><button type="button" id="lgrn" aria-label="Fill the screen" title="Fill the screen"></button></div></div>
- <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button><hr><button type="button" role="menuitem" id="bout">Sign Off</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="opc">PC</button><button type="button" role="menuitemradio" id="omac">Mac</button><hr><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><button type="button" role="menuitem" id="zin">Bigger Text</button><button type="button" role="menuitem" id="zout">Smaller Text</button></div></div><button type="button" id="bhelp">Help</button></div>
+ <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button><hr><button type="button" role="menuitem" id="bout">Sign Off</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="opc">PC</button><button type="button" role="menuitemradio" id="omac">Mac</button><hr><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><div class="sz" role="group" aria-label="Chat text size"><span>Chat Text</span><button type="button" id="zout" aria-label="Smaller chat text">&minus;</button><button type="button" id="zin" aria-label="Bigger chat text">+</button></div><div class="sz" role="group" aria-label="Buddy List text size"><span>Buddy List</span><button type="button" id="zbout" aria-label="Smaller buddy list text">&minus;</button><button type="button" id="zbin" aria-label="Bigger buddy list text">+</button></div></div></div><button type="button" id="bhelp">Help</button></div>
  <div id="split">
   <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div></div>
   <div id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
@@ -258,7 +266,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click My AAIM, Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>Under Display. Tap it a few times to get it right</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Leave a message for when you step out</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Text size</dt><dd>Under Display, tap + or -. The chat and the Buddy List each have their own</dd><dt>Sounds</dt><dd>A door opens when a friend signs on and slams when they sign off. Turn sounds off under My AAIM, Alerts</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Leave a message for when you step out</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -303,7 +311,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 41";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 42";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -350,9 +358,14 @@ let AC,sound=load("sound",true);$("snd").checked=sound;
 function tone(f1,f2,t,d,type="square",v=.05){const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f1,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0005,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d)}
 function thud(t,v){const b=AC.createBuffer(1,AC.sampleRate*.16,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/(a.length*.16));const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type="lowpass";f.frequency.value=480;g.gain.value=v;s.connect(f).connect(g).connect(AC.destination);s.start(AC.currentTime+t)}
 const SND={open(){for(let i=0;i<7;i++)tone(150+i*24,190+i*28,i*.055,.05,"sawtooth",.03)},close(){for(let i=0;i<4;i++)tone(250-i*28,220-i*26,i*.05,.045,"sawtooth",.03);thud(.24,.7)},send(){tone(620,880,0,.07)},recv(){tone(880,880,0,.08,"triangle",.12);tone(1175,1175,.09,.14,"triangle",.12)}};
-/* To use your own recordings, put file names here, e.g. open:"media/door-open.mp3". Empty = built-in sound. */
-const SOUND_FILES={open:"",close:"",send:"",recv:""};
-function play(n){if(!sound)return;if(SOUND_FILES[n]){const a=new Audio(SOUND_FILES[n]);a.volume=.6;a.play().catch(()=>{});return}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();SND[n]()}catch(e){}}
+/* The door was made from scratch by us. To use your own recordings, swap the files in public/ or put new names here. Empty = built-in beep. */
+const SOUND_FILES={open:"/door-open.mp3",close:"/door-close.mp3",send:"",recv:""};
+const CLIP={};Object.entries(SOUND_FILES).forEach(([k,f])=>{if(f)fetch(f).then(r=>r.ok?r.arrayBuffer():null).then(b=>CLIP[k]=b).catch(()=>{})});
+const ac=()=>AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+/* phones keep the speaker off until the first tap, and again after a phone call or a nap */
+addEventListener("pointerup",()=>{try{if(sound&&ac().state!=="running")AC.resume()}catch(e){}},{passive:true});
+function play(n){if(!sound)return;try{ac();AC.resume();const c=CLIP[n];if(!c)return SND[n]();const go=b=>{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=.7;s.connect(g).connect(AC.destination);s.start()};
+ if(c instanceof AudioBuffer)go(c);else AC.decodeAudioData(c.slice(0),b=>{CLIP[n]=b;go(b)},()=>{CLIP[n]=null;SND[n]()})}catch(e){}}
 function setSound(v){sound=v;save("sound",v);$("asnd").checked=$("snd").checked=v}setSound(sound);
 $("asnd").onchange=$("snd").onchange=e=>setSound(e.target.checked);
 /* ---- windows ---- */
@@ -365,11 +378,11 @@ function fit(w){if(w.hidden)return;const H=innerHeight;if(small()&&NAMES[w.id]){
 const roof=()=>mac()&&!small()?26:0; /* keep windows out from under the menu bar */
 function put(id,x,y,w,h){Object.assign($(id).style,{left:x+"px",top:y+"px",width:w+"px",height:h?h+"px":""})}
 function layout(){const M=mac()&&!small(),W=Math.min(innerWidth-24,M&&big?9999:960),H=M?Math.min(innerHeight-116,big?9999:620):Math.min(innerHeight-44,620);
- put("wchat",(innerWidth-W)/2,M?33:10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);put("wicon",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-175),Math.max(4,Math.min(60,innerHeight/2-200)),Math.min(350,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
+ put("wchat",(innerWidth-W)/2,M?33:10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",Math.max(4,innerWidth/2-200),Math.max(4,Math.min(70,innerHeight*.09)),Math.min(400,innerWidth-8));put("wicon",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-225),Math.max(4,Math.min(60,innerHeight/2-300)),Math.min(450,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
 let big=false,os="pc",lights="light";
 /* four looks. the sign on window always stays PC Classic. */
-function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#0c0818":"#2d5fa6"}
+function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#170d30":"#2d5fa6"}
 function view(){const was=mac(),m=os==="mac",d=lights==="dark";$("wchat").classList.toggle("disc",m);dress(m,d);tick();if(was!==m){big=false;if(rolled())roll(false);layout()}[["opc",!m],["omac",m],["vaj",!d],["vdi",d]].forEach(([k,on])=>{$(k).classList.toggle("on",on);$(k).setAttribute("aria-checked",on)});["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 const nope=()=>{const w=$("wchat");w.classList.remove("nope");void w.offsetWidth;w.classList.add("nope")};$("wchat").addEventListener("animationend",e=>{if(e.animationName==="nope")e.target.classList.remove("nope")});
 $("lred").onclick=nope;$("lyel").onclick=()=>roll(!rolled());$("lgrn").onclick=()=>{if(rolled())return roll(false);if(small())return nope();big=!big;layout()};
@@ -569,6 +582,9 @@ $("send").onclick=()=>{send();after()};$("typebox").onkeydown=e=>{if(e.key==="En
 const ZOOM=[.85,1,1.2,1.4,1.7,2];let zi=load("zoom",1);if(!(zi in ZOOM))zi=1;
 function zoom(n){zi=Math.max(0,Math.min(ZOOM.length-1,n));save("zoom",zi);const L=[$("log"),$("dlog")],low=L.map(b=>b.scrollHeight-b.scrollTop-b.clientHeight<60);$("split").style.setProperty("--z",ZOOM[zi]);$("zout").disabled=!zi;$("zin").disabled=zi===ZOOM.length-1;L.forEach((b,i)=>{if(low[i])b.scrollTop=1e9})}
 $("zin").onclick=()=>zoom(zi+1);$("zout").onclick=()=>zoom(zi-1);zoom(zi);
+/* the buddy list has its own size */
+let zb=load("zoomb",zi);if(!(zb in ZOOM))zb=1;function zoomb(n){zb=Math.max(0,Math.min(ZOOM.length-1,n));save("zoomb",zb);$("pbud").style.setProperty("--z",ZOOM[zb]);$("zbout").disabled=!zb;$("zbin").disabled=zb===ZOOM.length-1}
+$("zbin").onclick=()=>zoomb(zb+1);$("zbout").onclick=()=>zoomb(zb-1);zoomb(zb);
 /* ---- away ---- */
 const AW=["brb, mom needs the phone","~*~ out living life.. or at band practice ~*~","shower. leave me 1 <3","i am not here right now. or am i. no i am not.","in the basement making a record. knock loud","if u have to ask whats wrong.. u already know"];
 AW.forEach(a=>$("apre").append(el("option","",a)));$("atxt").value=AW[0];$("apre").onchange=()=>$("atxt").value=$("apre").value;
