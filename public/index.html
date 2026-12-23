@@ -68,8 +68,8 @@ input.in,select.in{padding:3px;width:100%}
 #clock{margin-left:auto;border:1px solid;border-color:#777 #fff #fff #777;padding:3px 8px;white-space:nowrap}
 #dlog{display:none;flex:1;overflow:auto;font:calc(14px*var(--z,1))/1.45 Verdana,"Segoe UI",sans-serif;min-height:80px;padding:4px 6px}
 #dlog div{display:flex;gap:10px;margin-bottom:12px}#dlog .ic{width:36px;height:36px;border-radius:50%;flex:none}
-#dlog p{margin:0;overflow-wrap:anywhere;min-width:0}#dlog b{color:#fff;display:block}#dlog small{color:#a3a7b3;font-weight:normal;margin-left:6px;font-size:11px}#dlog a{color:#8ab8ff}
-#dlog i{font-size:10px;background:#4f5690;color:#fff;padding:1px 5px;border-radius:3px;font-style:normal;margin-left:6px}#dlog .sys{color:#a3a7b3;font-size:calc(12px*var(--z,1))}
+#dlog p{margin:0;overflow-wrap:anywhere;min-width:0}#dlog b{color:var(--hi);display:block}#dlog small{color:var(--m);font-weight:normal;margin-left:6px;font-size:11px}#dlog a{color:var(--a)}
+#dlog i{font-size:10px;background:#4f5690;color:#fff;padding:1px 5px;border-radius:3px;font-style:normal;margin-left:6px}#dlog .sys{color:var(--m);font-size:calc(12px*var(--z,1))}
 #serr{background:#fff;border:1px solid #c40000;color:#a00000;padding:5px}
 #help{padding:8px;overflow:auto;max-height:min(440px,72vh)}#help h4{margin:0 0 5px;color:#0a2a9c}#help dl{margin:0 0 8px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}#help dt{font-weight:bold;white-space:nowrap}#help dd{margin:0}#help p{margin:0 0 8px;color:#444}#help #hver{text-align:center;color:#0a2a9c}
 #hown{background:#fff6bf;border:1px solid #d9b900;padding:7px 7px 0;margin-bottom:9px}
@@ -80,7 +80,7 @@ input.in,select.in{padding:3px;width:100%}
 #rcap{display:flex;align-items:center;gap:4px}#room{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #split{--z:1}
 #skytop{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2d5fa6;pointer-events:none}
-#typing{height:1.35em;margin:-3px 0;font-size:calc(12px*var(--z,1));font-style:italic;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}.disc #typing{color:#c4c8d2}
+#typing{height:1.35em;margin:-3px 0;font-size:calc(12px*var(--z,1));font-style:italic;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}.disc #typing{color:var(--m2)}
 #pmsg{background:#fff;border:1px solid #c40000;color:#a00000;padding:5px}#pmsg.good{border-color:#0a7a1e;color:#0a5a16}
 #myic{cursor:pointer}#iclist{padding:7px;overflow:auto;max-height:min(330px,52vh);background:#fff;color:#000}#iclist h4{margin:0 0 4px;color:#0a2a9c}.icg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.icg button{padding:2px;aspect-ratio:1;min-width:0}.icg button.on{background:#ffd800}#icmsg{font-size:11px}
 /* blue and yellow */
@@ -95,18 +95,18 @@ input.in,select.in{padding:3px;width:100%}
 #wchat:not(.disc) .cap{background:#0a2a9c;color:#ffd800;padding:2px 6px}
 #wchat:not(.disc) #foot button.on{background:#ffd800}
 /* same window, modern clothes */
-.disc#wchat{background:#2a2c33;border:1px solid #111;color:#dfe1e5;font-family:Verdana,"Segoe UI",sans-serif}
-.disc#wchat .bar{background:#17181c}
-.disc button,.disc #send{background:#3a3d46;color:#e6e8ec;border:1px solid #3a3d46;border-radius:4px}.disc button:hover,.disc .menu button:hover{border-color:#6d73b8}.disc .dd{background:#2a2c33;border:1px solid #111}.disc .menu .dd button:hover,.disc .menu .dd button:focus{background:#4f5690}
+.disc#wchat{background:var(--w);border:1px solid var(--bd);color:var(--t);font-family:Verdana,"Segoe UI",sans-serif}
+.disc#wchat .bar{background:var(--bd)}
+.disc button,.disc #send{background:var(--k);color:var(--t);border:1px solid var(--k);border-radius:4px}.disc button:hover,.disc .menu button:hover{border-color:#6d73b8}.disc .dd{background:var(--w);border:1px solid var(--bd)}.disc .menu .dd button:hover,.disc .menu .dd button:focus{background:#4f5690}
 .disc button.on,.disc button:active{background:#4f5690;border-color:#4f5690}
-.disc .cap{color:#fff}.disc #log{display:none}.disc #dlog{display:block}
-.disc #blist{background:#22242a;border:0;border-radius:4px}.disc #blist h3{color:#a3a7b3;margin-top:8px}
+.disc .cap{color:var(--hi)}.disc #log{display:none}.disc #dlog{display:block}
+.disc #blist{background:var(--f);border:0;border-radius:4px}.disc #blist h3{color:var(--m);margin-top:8px}
 .disc #blist div:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3fbf73;margin:0 7px 0 -8px}
-.disc #blist .aw{color:#c4c8d2;font-style:normal}.disc #blist .aw:before{background:#e8b23a}.disc #blist .off{color:#9297a3}.disc #blist .off:before{background:#6b707c}
-.disc #blist div:hover,.disc #blist div:focus{background:#3a3d46;color:#fff;border-radius:3px}
-.disc #grip:before{border-color:#17181c}.disc #typebox{background:#3a3d46!important;color:#fff!important;border:0;border-radius:4px;font:14px Verdana,sans-serif!important;text-decoration:none!important}
-.disc #fmt>button:not(#fsm){display:none}.disc .pop{background:#3a3d46;border-color:#17181c}.disc #myic{border:0;border-radius:50%}
-.disc #foot{border-color:#17181c}.disc #clock{border-color:#17181c;color:#c4c8d2}
+.disc #blist .aw{color:var(--m2);font-style:normal}.disc #blist .aw:before{background:#e8b23a}.disc #blist .off{color:var(--m)}.disc #blist .off:before{background:#6b707c}
+.disc #blist div:hover,.disc #blist div:focus{background:var(--hv);color:var(--hi);border-radius:3px}
+.disc #grip:before{border-color:var(--bd)}.disc #typebox{background:var(--k)!important;color:var(--hi)!important;border:0;border-radius:4px;font:14px Verdana,sans-serif!important;text-decoration:none!important}
+.disc #fmt>button:not(#fsm){display:none}.disc .pop{background:var(--k);border-color:var(--bd)}.disc #myic{border:0;border-radius:50%}
+.disc #foot{border-color:var(--bd)}.disc #clock{border-color:var(--bd);color:var(--m2)}
 
 @media(max-width:480px){.menu{gap:2px}.menu>button,.mn>button{padding:5px 8px;font-size:14px}#foot button{padding:5px 12px;font-size:14px}#grip{display:none}#pbud{width:100%!important}#wchat.nobud #pchat{display:flex}#wchat:not(.nobud) #pchat{display:none}}
 @media(max-width:760px){}
@@ -129,53 +129,80 @@ input.in,select.in{padding:3px;width:100%}
  #signing{justify-content:center;font-size:18px}#logo2{width:250px!important;margin:0 auto 10px!important}#steps{padding:10px 20px}
 }
 
-/* ---- Dark is our nod to the Mac side: menu bar up top, gumdrop buttons, a little dock. all drawn here. ---- */
+/* ---- four looks: body.mac or not, body.dark or not. the Mac side has a menu bar up top, gumdrop buttons and a little dock. all drawn here. ---- */
 .lights{display:none}
-.mac{--gel:linear-gradient(#8f9bee,#5f6ad0 50%,#4c57b8 51%,#6f7ce2);--btn:linear-gradient(#5d616d,#474a55 50%,#3b3e48 51%,#4a4d58);--ttl:linear-gradient(#565a66,#3a3d47);
+.mac{--gel:linear-gradient(#7db4f3,#3b82dc 50%,#2468c6 51%,#4f9aea);--sel:linear-gradient(#5f98f2,#1f5fd8);--btn:linear-gradient(#fff,#f1f1f4 50%,#dedfe5 51%,#f5f5f8);--ttl:linear-gradient(#ebebee,#b7b8c0);--tb:linear-gradient(#f3f3f5,#dedee2);--mb:linear-gradient(#fff,#d9dae0);--drop:rgba(250,250,252,.98);--dk:linear-gradient(#f4f4f7,#c5c7d0);--dt:#1d1f26;--ts:rgba(255,255,255,.8);
+ --w:#ececef;--t:#1d1f26;--hi:#000;--f:#fff;--m:#686c78;--m2:#555a66;--k:#fff;--hv:#d5e4fd;--bd:#9598a2;--a:#1d55c8;--h:#2440b0;--dot:#c3c5cc;--hb:#fff6bf;--hbd:#d9b900;
+ --sky:radial-gradient(70% 60% at 20% 15%,#bfe3ff,transparent),radial-gradient(60% 45% at 80% 75%,#8fd0f5,transparent),radial-gradient(90% 25% at 50% 48%,rgba(255,255,255,.55),transparent),linear-gradient(165deg,#5aa7e6,#1f5fb4)}
+.mac.dark{--gel:linear-gradient(#8f9bee,#5f6ad0 50%,#4c57b8 51%,#6f7ce2);--sel:linear-gradient(#6b76d8,#4651ad);--btn:linear-gradient(#5d616d,#474a55 50%,#3b3e48 51%,#4a4d58);--ttl:linear-gradient(#565a66,#3a3d47);--tb:linear-gradient(#43464f,#34363e);--mb:linear-gradient(#4b4e59,#2c2e36);--drop:rgba(40,42,50,.97);--dk:linear-gradient(rgba(170,176,205,.34),rgba(90,95,120,.2) 45%,rgba(30,32,40,.6));--dt:#fff;--ts:rgba(0,0,0,.6);
+ --w:#2a2c33;--t:#e6e8ec;--hi:#fff;--f:#1e2026;--m:#a3a7b3;--m2:#c4c8d2;--k:#3a3d46;--hv:#3a3d46;--bd:#111216;--a:#8ab8ff;--h:#b4bcff;--dot:#54575f;--hb:#38321f;--hbd:#6d5f28;
+ --sky:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 27% 71%,#cfd4ff,transparent),radial-gradient(1.5px 1.5px at 81% 17%,#fff,transparent),radial-gradient(1px 1px at 68% 88%,#fff,transparent),radial-gradient(1px 1px at 93% 58%,#cfd4ff,transparent),radial-gradient(1px 1px at 5% 52%,#fff,transparent),radial-gradient(60% 45% at 25% 30%,rgba(122,58,190,.55),transparent),radial-gradient(55% 50% at 78% 62%,rgba(48,84,200,.5),transparent),radial-gradient(40% 30% at 60% 15%,rgba(200,70,160,.3),transparent),#0d0b1a}
+.mac{
  font-family:"Lucida Grande","Lucida Sans Unicode","Lucida Sans",Verdana,sans-serif;
- background:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 27% 71%,#cfd4ff,transparent),radial-gradient(1.5px 1.5px at 81% 17%,#fff,transparent),radial-gradient(1px 1px at 68% 88%,#fff,transparent),radial-gradient(1px 1px at 93% 58%,#cfd4ff,transparent),radial-gradient(1px 1px at 5% 52%,#fff,transparent),radial-gradient(60% 45% at 25% 30%,rgba(122,58,190,.55),transparent),radial-gradient(55% 50% at 78% 62%,rgba(48,84,200,.5),transparent),radial-gradient(40% 30% at 60% 15%,rgba(200,70,160,.3),transparent),#0d0b1a}
-.mac #skytop{background:#4b4e59}
-.mac .win:not(#wsign){background:#2a2c33;color:#dfe1e5;border:1px solid #0b0c0f;border-radius:8px 8px 4px 4px;padding:0;box-shadow:0 10px 32px rgba(0,0,0,.6);font-family:inherit}
-.mac .win:not(#wsign) .bar{background:var(--ttl);border-radius:7px 7px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border-bottom:1px solid #15161a;padding:4px 9px;min-height:24px;text-shadow:0 1px 0 rgba(0,0,0,.6);font-size:12px}
-.mac .win.blur:not(#wsign) .bar{background:linear-gradient(#43464f,#34363e);color:#a3a7b3}
+ background:var(--sky)}
+.mac #skytop{background:#f4f4f6}.mac.dark #skytop{background:#4b4e59}
+.mac .win:not(#wsign){background:var(--w);color:var(--t);border:1px solid var(--bd);border-radius:8px 8px 4px 4px;padding:0;box-shadow:0 10px 32px rgba(0,0,0,.6);font-family:inherit}
+.mac .win:not(#wsign) .bar{background:var(--ttl);border-radius:7px 7px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border-bottom:1px solid var(--bd);padding:4px 9px;min-height:24px;text-shadow:0 1px 0 var(--ts);font-size:12px}
+.mac .win.blur:not(#wsign) .bar{background:var(--tb);color:var(--m)}
 .mac .bar span{text-align:center;padding-right:52px}
 .lights button,.mac .bar [data-min]{order:-1;width:13px!important;height:13px!important;min-width:0;padding:0!important;border:1px solid rgba(0,0,0,.55)!important;border-radius:50%!important;font-size:0;flex:none;position:relative;background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.95),transparent 45%),radial-gradient(circle at 50% 100%,#ff9d94,#d8362b 75%)!important}
-.mac .bar [data-min]{box-shadow:20px 0 0 #54575f,40px 0 0 #54575f!important;margin-right:39px}.lights button:after,.mac .bar [data-min]:after{content:"";position:absolute;inset:-4px -3px}.mac .bar [data-min]:after{inset:-9px}
+.mac .bar [data-min]{box-shadow:20px 0 0 var(--dot),40px 0 0 var(--dot)!important;margin-right:39px}.lights button:after,.mac .bar [data-min]:after{content:"";position:absolute;inset:-4px -3px}.mac .bar [data-min]:after{inset:-9px}
 .mac .bar .lights{display:flex;gap:7px;order:-1;flex:none;padding:0;text-align:left}
 .lights button+button{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.95),transparent 45%),radial-gradient(circle at 50% 100%,#ffe08a,#e2a010 75%)!important}
 .lights button+button+button{background:radial-gradient(circle at 50% 22%,rgba(255,255,255,.95),transparent 45%),radial-gradient(circle at 50% 100%,#b4f08c,#3ea52a 75%)!important}
-.mac .win:not(#wsign) button{border-radius:11px;background:var(--btn);border:1px solid #15161a;color:#f0f1f4;box-shadow:inset 0 1px 0 rgba(255,255,255,.2);font-family:inherit}
-.mac .win:not(#wsign) button:active,.mac .win:not(#wsign) button.on,.mac .win:not(#wsign) #send,.mac .win:not(#wsign) #psave,.mac .win:not(#wsign) #pform button,.mac .win:not(#wsign) #aset{background:var(--gel);color:#fff}
+.mac .win:not(#wsign) button{border-radius:11px;background:var(--btn);border:1px solid var(--bd);color:var(--t);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);font-family:inherit}
+.mac .win:not(#wsign) button:active,.mac .win:not(#wsign) button.on{color:#fff}.mac .win:not(#wsign) button:active,.mac .win:not(#wsign) button.on,.mac .win:not(#wsign) #send,.mac .win:not(#wsign) #psave,.mac .win:not(#wsign) #pform button,.mac .win:not(#wsign) #aset{background:var(--gel);color:#fff}
 .mac .win:not(#wsign) button:disabled{opacity:.5}
 .mac .win:not(#wsign) .icg button{border-radius:6px;background:none;overflow:hidden}.mac .win:not(#wsign) .icg button.on{background:#ffd800}.mac .win:not(#wsign) .sw{border-radius:3px;background-image:none}
-.mac .win:not(#wsign) .in:not(#ped):not(#iprof):not(.ic){background:#1e2026!important;color:#e6e8ec!important;border:1px solid #111;border-radius:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}.mac #ped,.mac #iprof{border:1px solid #111;border-radius:4px}
-.mac .win .ic.in{border:0}.mac #iic{border-radius:6px}.mac #help h4,.mac #help #hver,.mac #iclist h4{color:#b4bcff}.mac #help p{color:#a9adb9}.mac #hown{background:#38321f;border-color:#6d5f28}.mac #icmsg a,.mac #help a{color:#8ab8ff}
-.mac #pmsg{background:#40201f;color:#ffc4be}.mac #pmsg.good{background:#1f3a24;color:#bff0c6}.mac .pop{background:#2a2c33!important;border:1px solid #0b0c0f;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.mac .win:not(#wsign) .in:not(#ped):not(#iprof):not(.ic){background:var(--f)!important;color:var(--t)!important;border:1px solid var(--bd);border-radius:4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}.mac #ped,.mac #iprof{border:1px solid var(--bd);border-radius:4px}
+.mac .win .ic.in{border:0}.mac #iic{border-radius:6px}.mac #help h4,.mac #help #hver,.mac #iclist h4{color:var(--h)}.mac #help p{color:var(--m)}.mac #hown{background:var(--hb);border-color:var(--hbd)}.mac #icmsg a,.mac #help a{color:var(--a)}
+.mac.dark #pmsg{background:#40201f;color:#ffc4be}.mac.dark #pmsg.good{background:#1f3a24;color:#bff0c6}.mac .pop{background:var(--w)!important;border:1px solid var(--bd);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 /* menu bar */
-.mac #wchat .menu{order:-1;flex-wrap:nowrap;align-items:center;gap:0;background:linear-gradient(#4b4e59,#2c2e36);border-bottom:1px solid #0b0c0f;padding:0 6px;border-radius:0;flex:none}
-.mac #wchat .menu>button,.mac #wchat .mn>button{background:none;border:0;border-radius:0;box-shadow:none;padding:4px 9px;text-shadow:0 1px 0 rgba(0,0,0,.6);color:#f0f1f4}
-.mac #wchat #mvis{font-weight:bold;display:flex;align-items:center;gap:6px}.mac #mvis:before{content:"";width:17px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 92'%3E%3Cpath d='M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z' fill='%23e88a1a' stroke='%235b1212' stroke-width='4'/%3E%3Cpath d='M20 26c20-11 46-14 66-6' stroke='%23ffd07a' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='38' r='8' fill='%23fff' stroke='%235b1212' stroke-width='2.5'/%3E%3Ccircle cx='63' cy='36' r='8' fill='%23fff' stroke='%235b1212' stroke-width='2.5'/%3E%3Ccircle cx='43' cy='39' r='3.4'/%3E%3Ccircle cx='65' cy='37' r='3.4'/%3E%3Cpath d='M42 54c7 8 16 7 21-2' stroke='%235b1212' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M22 44C14 22 82 4 88 32' fill='none' stroke='%23222' stroke-width='5'/%3E%3Crect x='15' y='36' width='12' height='20' rx='5' fill='%23222'/%3E%3Crect x='80' y='27' width='12' height='20' rx='5' fill='%23222'/%3E%3C/svg%3E") center/contain no-repeat}
-.mac #wchat .menu>button:hover{background:rgba(255,255,255,.1)}.mac #wchat .menu .mn>button[aria-expanded=true],.mac #wchat .menu>button:active{background:linear-gradient(#6b76d8,#4651ad);color:#fff}.mac #wchat #mvis.on:after{content:"zzz";font-size:9px;color:#ffd76a}
-.mac #wchat .dd{background:rgba(40,42,50,.97);border:1px solid #0b0c0f;border-top:0;border-radius:0 0 7px 7px;box-shadow:0 8px 20px rgba(0,0,0,.6);padding:4px 0}
-.mac #wchat .dd button{border-radius:0;box-shadow:none;background:none;border:0;color:#f0f1f4}.mac #wchat .dd button:hover:not(:disabled),.mac #wchat .dd button:focus:not(:disabled){background:linear-gradient(#6b76d8,#4651ad)}.mac .dd hr{border-color:#15161a #474a55}
-.mac #clock{border:0!important;color:#f0f1f4!important;padding:3px 6px;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+.mac #wchat .menu{order:-1;flex-wrap:nowrap;align-items:center;gap:0;background:var(--mb);border-bottom:1px solid var(--bd);padding:0 6px;border-radius:0;flex:none}
+.mac #wchat .menu>button,.mac #wchat .mn>button{background:none;border:0;border-radius:0;box-shadow:none;padding:4px 9px;text-shadow:0 1px 0 var(--ts);color:var(--t)}
+.mac #wchat .menu .mn>button.on,.mac #wchat .dd button.on:not(:hover):not(:focus){background:none;color:var(--t)}.mac #wchat #mvis{font-weight:bold;display:flex;align-items:center;gap:6px}.mac #mvis:before{content:"";width:17px;height:15px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 92'%3E%3Cpath d='M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z' fill='%23e88a1a' stroke='%235b1212' stroke-width='4'/%3E%3Cpath d='M20 26c20-11 46-14 66-6' stroke='%23ffd07a' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='41' cy='38' r='8' fill='%23fff' stroke='%235b1212' stroke-width='2.5'/%3E%3Ccircle cx='63' cy='36' r='8' fill='%23fff' stroke='%235b1212' stroke-width='2.5'/%3E%3Ccircle cx='43' cy='39' r='3.4'/%3E%3Ccircle cx='65' cy='37' r='3.4'/%3E%3Cpath d='M42 54c7 8 16 7 21-2' stroke='%235b1212' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M22 44C14 22 82 4 88 32' fill='none' stroke='%23222' stroke-width='5'/%3E%3Crect x='15' y='36' width='12' height='20' rx='5' fill='%23222'/%3E%3Crect x='80' y='27' width='12' height='20' rx='5' fill='%23222'/%3E%3C/svg%3E") center/contain no-repeat}
+.mac #wchat .menu>button:hover{background:rgba(255,255,255,.1)}.mac #wchat .menu .mn>button[aria-expanded=true],.mac #wchat .menu>button:active{background:var(--sel);color:#fff}.mac #wchat #mvis.on:after{content:"zzz";font-size:9px;color:var(--h)}
+.mac #wchat .dd{background:var(--drop);border:1px solid var(--bd);border-top:0;border-radius:0 0 7px 7px;box-shadow:0 8px 20px rgba(0,0,0,.6);padding:4px 0}
+.mac #wchat .dd button{border-radius:0;box-shadow:none;background:none;border:0;color:var(--t)}.mac #wchat .dd button:hover:not(:disabled),.mac #wchat .dd button:focus:not(:disabled){background:var(--sel);color:#fff}.mac .dd hr{border-color:var(--bd) var(--w)}
+.mac #clock{border:0!important;color:var(--t)!important;padding:3px 6px;text-shadow:0 1px 0 var(--ts)}
 /* dock */
-.mac #wchat #foot{justify-content:center;gap:14px;align-items:flex-end;border-top:1px solid rgba(255,255,255,.35);background:linear-gradient(rgba(170,176,205,.34),rgba(90,95,120,.2) 45%,rgba(30,32,40,.6));padding:4px 22px 7px;flex:none}
-.mac #wchat #foot button{background:none;border:0;box-shadow:none;padding:0 6px 3px;min-width:74px;font-size:11px;color:#fff;text-shadow:0 1px 2px #000;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;opacity:.82;transform-origin:50% 100%;transition:transform .12s}
+.mac #wchat #foot{justify-content:center;gap:14px;align-items:flex-end;border-top:1px solid rgba(255,255,255,.35);background:var(--dk);padding:4px 22px 7px;flex:none}
+.mac #wchat #foot button{background:none;border:0;box-shadow:none;padding:0 6px 3px;min-width:74px;font-size:11px;color:var(--dt);text-shadow:0 1px 1px var(--ts);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;opacity:.82;transform-origin:50% 100%;transition:transform .12s}
 .mac #foot button:before{content:"";width:36px;height:36px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23ffe27a'/%3E%3Cstop offset='1' stop-color='%23e0930c'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x2='0' y2='1'%3E%3Cstop stop-color='%23a9b6ff'/%3E%3Cstop offset='1' stop-color='%234a55b5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%2315161a' stroke-width='1.5'%3E%3Cpath d='M22 42c0-10 4-15 11-15s12 5 12 15Z' fill='url(%23b)'/%3E%3Ccircle cx='33' cy='17' r='8.5' fill='url(%23b)'/%3E%3Cpath d='M3 44c0-11 5-16 13-16s13 5 13 16Z' fill='url(%23a)'/%3E%3Ccircle cx='16' cy='18' r='9.5' fill='url(%23a)'/%3E%3C/g%3E%3Cpath d='M10 14q5-6 12-1' stroke='%23fff' stroke-opacity='.7' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}.mac #foot #bchat:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='a' x2='0' y2='1'%3E%3Cstop stop-color='%23b8f0ff'/%3E%3Cstop offset='.5' stop-color='%234fb4ee'/%3E%3Cstop offset='1' stop-color='%231f6fc4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M24 5c12 0 21 7 21 17s-9 17-21 17c-2 0-4 0-6-.6L8 44l2.500-8.500C6 32 3 27.500 3 22 3 12 12 5 24 5Z' fill='url(%23a)' stroke='%2315161a' stroke-width='1.5'/%3E%3Cpath d='M9 17c3-6 9-8 15-8s12 2 15 8c-8-4-22-4-30 0Z' fill='%23fff' fill-opacity='.55'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='15' cy='24' r='2.800'/%3E%3Ccircle cx='24' cy='24' r='2.800'/%3E%3Ccircle cx='33' cy='24' r='2.800'/%3E%3C/g%3E%3C/svg%3E")}
-.mac #wchat #foot button.on{opacity:1}.mac #foot button.on:after{content:"";position:absolute;bottom:-4px;width:14px;height:4px;border-radius:50%;background:#dff4ff;box-shadow:0 0 6px 2px #7cc8ff}
+.mac #wchat #foot button.on{opacity:1;color:var(--dt)}.mac #foot button.on:after{content:"";position:absolute;bottom:-4px;width:14px;height:4px;border-radius:50%;background:#dff4ff;box-shadow:0 0 6px 2px #7cc8ff}
 @media(hover:hover){.mac #foot button:hover{transform:scale(1.18)}}
-.mac .disc #blist,.mac .disc#wchat #blist{border:1px solid #111!important}.mac #split{padding:6px}.mac #wchat #typebox{border-radius:6px}.mac #wchat #send{border-radius:11px}
+.mac .disc #blist,.mac .disc#wchat #blist{border:1px solid var(--bd)!important}.mac #split{padding:6px}.mac #wchat #typebox{border-radius:6px}.mac #wchat #send{border-radius:11px}
 @media(min-width:761px){
  .mac #wchat .menu{position:fixed;top:0;left:0;right:0;z-index:40;height:25px;box-shadow:0 1px 6px rgba(0,0,0,.6)}
  .mac #wchat #foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:35;border-radius:10px 10px 0 0;border:1px solid rgba(255,255,255,.25);border-bottom:0}
  .mac #wchat.shade{height:auto!important}.mac #wchat.shade #split{display:none}
- .mac ::-webkit-scrollbar{width:13px}.mac ::-webkit-scrollbar-track{background:#1e2026;border-radius:7px}.mac ::-webkit-scrollbar-thumb{border-radius:7px;border:2px solid #1e2026;background:linear-gradient(90deg,#8f9bee,#5f6ad0 50%,#4c57b8 51%,#6f7ce2)}
+ .mac ::-webkit-scrollbar{width:13px}.mac ::-webkit-scrollbar-track{background:var(--f);border-radius:7px}.mac ::-webkit-scrollbar-thumb{border-radius:7px;border:2px solid var(--f);background:linear-gradient(90deg,#8f9bee,#5f6ad0 50%,#4c57b8 51%,#6f7ce2)}
 }
-@media(max-width:760px){html:has(.mac),.mac{background:#25272f}.mac #wchat{border-radius:0!important;border:0!important;box-shadow:none!important}.mac #wchat .bar{border-radius:0!important}.mac #wchat .menu>button,.mac #wchat .mn>button{padding:8px 8px;font-size:13px}.mac #clock{font-size:12px}.mac .bar [data-min]{width:17px!important;height:17px!important;box-shadow:23px 0 0 #54575f,46px 0 0 #54575f!important;margin-right:46px}.mac .win:not(#wsign):not(#wchat) .bar{padding:7px 10px}.mac .bar span{padding-right:60px}}
+@media(max-width:760px){html:has(.mac),.mac{background:#c9cbd3}html:has(.mac.dark),.mac.dark{background:#25272f}.mac #wchat{border-radius:0!important;border:0!important;box-shadow:none!important}.mac #wchat .bar{border-radius:0!important}.mac #wchat .menu>button,.mac #wchat .mn>button{padding:8px 8px;font-size:13px}.mac #clock{font-size:12px}.mac .bar [data-min]{width:17px!important;height:17px!important;box-shadow:23px 0 0 var(--dot),46px 0 0 var(--dot)!important;margin-right:46px}.mac .win:not(#wsign):not(#wchat) .bar{padding:7px 10px}.mac .bar span{padding-right:60px}}
 @media(max-width:345px){.mac #clock{display:none}}
 @keyframes nope{20%,60%{margin-left:-9px}40%,80%{margin-left:9px}}.nope{animation:nope .38s}
 @media(prefers-reduced-motion:reduce){.nope{animation:none}.mac #foot button{transition:none}}
+.mac .win:not(#wsign) .bar{color:var(--t)}.mac .win:not(#wsign) #send,.mac .win:not(#wsign) #psave,.mac #wchat .menu .mn>button[aria-expanded=true]{text-shadow:none}.mac:not(.dark) #foot button.on:after{background:#fff;box-shadow:0 0 6px 3px #2f86ee}.mac:not(.dark) .win.blur:not(#wsign) .bar{color:#747782}
+.mac:not(.dark) .win:not(#wsign){box-shadow:0 10px 32px rgba(0,20,60,.45)}.mac:not(.dark) #wchat #foot{border-color:#fff}.mac:not(.dark) .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof){box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+/* ---- PC in the dark: what a 1999 dark mode might have been. same bevels, lights off. ---- */
+.pcd{background:#0a0c22;--g:#34343f}.pcd #skytop{background:#0a0c22}
+.pcd .win:not(#wsign){background:var(--g);color:#e4e4ea;border-color:#7a7a8a #0c0c10 #0c0c10 #7a7a8a}
+.pcd .win:not(#wsign) .bar{background:linear-gradient(90deg,#05061a,#2a4fd0)}.pcd .win.blur:not(#wsign) .bar{background:linear-gradient(90deg,#1b1b22,#4a4a58);color:#b5b5c2}
+.pcd .win:not(#wsign) button{background:var(--g);color:#e4e4ea;border-color:#7a7a8a #0c0c10 #0c0c10 #7a7a8a}
+.pcd .win:not(#wsign) button:active,.pcd .win:not(#wsign) button.on{background:#25252e;border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}
+.pcd .win:not(#wsign) .menu>button:not(:hover):not(:active),.pcd .win:not(#wsign) .mn>button:not(:hover):not(.on){border-color:transparent}
+.pcd .win:not(#wsign) #menu .mn>button[aria-expanded=true]{background:#2a4fd0;color:#fff;border-color:transparent}
+.pcd .dd,.pcd .pop{background:var(--g)!important;border-color:#7a7a8a #0c0c10 #0c0c10 #7a7a8a!important}
+.pcd .win:not(#wsign) .dd button{background:none;border:0}.pcd .win:not(#wsign) .dd button:hover:not(:disabled),.pcd .win:not(#wsign) .dd button:focus:not(:disabled){background:#2a4fd0;color:#fff}.pcd .dd hr{border-color:#0c0c10 #7a7a8a}
+.pcd .win:not(#wsign) #send,.pcd #wchat #foot button.on{background:#ffd800;color:#000}.pcd .win:not(#wsign) #send{border-color:#fff3a0 #8a7000 #8a7000 #fff3a0}
+.pcd .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof):not(#typebox){background:#08080c!important;color:#e4e4ea!important}.pcd .win:not(#wsign) .in{border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}
+.pcd #typebox{background-color:#08080c}.pcd #typebox[style*="--n"]{color:var(--n)!important;caret-color:#ffd800}.pcd #log span[style*="--n"]{color:var(--n)!important}
+.pcd #log .me b{color:#ff6b6b}.pcd #log .them b{color:#8fb0ff}.pcd #log .sys,.pcd #typing{color:#a5a5b4}.pcd #log a{color:#7de3ff}
+.pcd #blist .aw{color:#a5a5b4}.pcd #blist .off{color:#8a8a99}.pcd #blist div:hover,.pcd #blist div:focus{background:#2a4fd0;color:#fff}
+.pcd #foot{border-color:#7a7a8a}.pcd #clock{border-color:#0c0c10 #7a7a8a #7a7a8a #0c0c10}.pcd #grip:before{border-color:#0c0c10 #7a7a8a}
+.pcd #help h4,.pcd #help #hver,.pcd #iclist h4{color:#ffd800}.pcd #help p{color:#a5a5b4}.pcd #hown{background:#2b2610;border-color:#8a7000}.pcd #icmsg a{color:#7de3ff}.pcd .win:not(#wsign) .icg button.on{background:#ffd800}
+.pcd #pmsg{background:#40201f;color:#ffc4be}.pcd #pmsg.good{background:#1f3a24;color:#bff0c6}
+@media(max-width:760px){html:has(.pcd){background:#0a0c22}}
 </style></head><body>
 <div id="desk"></div><div id="skytop" aria-hidden="true"></div>
 
@@ -194,7 +221,7 @@ input.in,select.in{padding:3px;width:100%}
 
 <section class="win" id="wchat" hidden>
  <div class="bar"><span id="budt"></span><div class="lights"><button type="button" id="lred" aria-label="Close (it won't)" title="Nice try"></button><button type="button" id="lyel" aria-label="Roll up the window" title="Roll up"></button><button type="button" id="lgrn" aria-label="Fill the screen" title="Fill the screen"></button></div></div>
- <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><button type="button" role="menuitem" id="zin">Bigger Text</button><button type="button" role="menuitem" id="zout">Smaller Text</button></div></div><button type="button" id="bhelp">Help</button><button type="button" id="bout">Sign Off</button></div>
+ <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="opc">PC</button><button type="button" role="menuitemradio" id="omac">Mac</button><hr><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><button type="button" role="menuitem" id="zin">Bigger Text</button><button type="button" role="menuitem" id="zout">Smaller Text</button></div></div><button type="button" id="bhelp">Help</button><button type="button" id="bout">Sign Off</button></div>
  <div id="split">
   <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div></div>
   <div id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
@@ -221,7 +248,7 @@ input.in,select.in{padding:3px;width:100%}
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click My AAIM, Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>Under Display. Tap it a few times to get it right</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Leave a message for when you step out</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>Classic or Dark</dt><dd>Pick one under Display. Classic is the PC, Dark is the Mac. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>Under Display. Tap it a few times to get it right</dd><dt>Alerts</dt><dd>Under My AAIM. Get notified when the app is minimized. Sign Off stops them</dd><dt>Away</dt><dd>Under My AAIM. Leave a message for when you step out</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Under My AAIM, or tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Click My AAIM, then Profile</dd><dt>Your profile</dt><dd>Click My AAIM, then Profile. People see it when they click your name</dd><dt>PC or Mac</dt><dd>Pick one under Display, in Classic or Dark. It remembers on each device</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -266,7 +293,7 @@ input.in,select.in{padding:3px;width:100%}
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 37";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 38";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -330,13 +357,14 @@ function put(id,x,y,w,h){Object.assign($(id).style,{left:x+"px",top:y+"px",width
 function layout(){const M=mac()&&!small(),W=Math.min(innerWidth-24,M&&big?9999:960),H=M?Math.min(innerHeight-116,big?9999:620):Math.min(innerHeight-44,620);
  put("wchat",(innerWidth-W)/2,M?33:10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);put("wicon",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-175),Math.max(4,Math.min(60,innerHeight/2-200)),Math.min(350,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
-let big=false;
-/* Dark dresses the whole screen like a Mac. the sign on window always stays Classic. */
-function dress(on){document.body.classList.toggle("mac",on);$(on?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=on?"#4b4e59":"#2d5fa6";big=false;$("wchat").classList.remove("shade")}
-function view(v){const was=mac();$("wchat").classList.toggle("disc",v==="discord");dress(v==="discord");tick();if(was!==mac())layout();$("vaj").classList.toggle("on",v!=="discord");$("vdi").classList.toggle("on",v==="discord");["vaj","vdi"].forEach(k=>$(k).setAttribute("aria-checked",$(k).classList.contains("on")));["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
+let big=false,os="pc",lights="light";
+/* four looks. the sign on window always stays PC Classic. */
+function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#0a0c22":"#2d5fa6"}
+function view(){const was=mac(),m=os==="mac",d=lights==="dark";$("wchat").classList.toggle("disc",m);dress(m,d);tick();if(was!==m){big=false;$("wchat").classList.remove("shade");layout()}[["opc",!m],["omac",m],["vaj",!d],["vdi",d]].forEach(([k,on])=>{$(k).classList.toggle("on",on);$(k).setAttribute("aria-checked",on)});["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 const nope=()=>{const w=$("wchat");w.classList.remove("nope");void w.offsetWidth;w.classList.add("nope")};$("wchat").addEventListener("animationend",e=>{if(e.animationName==="nope")e.target.classList.remove("nope")});
 $("lred").onclick=nope;$("lyel").onclick=()=>small()?nope():$("wchat").classList.toggle("shade");$("lgrn").onclick=()=>{if(small())return nope();$("wchat").classList.remove("shade");big=!big;layout()};
-$("vaj").onclick=()=>{view("ajim");save("view","ajim")};$("vdi").onclick=()=>{view("discord");save("view","discord")};
+const pick=(o,t)=>{os=o||os;lights=t||lights;save("os",os);save("tone",lights);view()};
+$("opc").onclick=()=>pick("pc");$("omac").onclick=()=>pick("mac");$("vaj").onclick=()=>pick(0,"light");$("vdi").onclick=()=>pick(0,"dark");
 document.querySelectorAll(".win").forEach(w=>{w.addEventListener("pointerdown",()=>front(w));const b=w.querySelector(".bar");
  b.addEventListener("pointerdown",e=>{if(e.target.closest("button")||(small()&&NAMES[w.id]))return;const ox=e.clientX-w.offsetLeft,oy=e.clientY-w.offsetTop;b.setPointerCapture(e.pointerId);
   b.onpointermove=m=>{w.style.left=Math.max(40-w.offsetWidth,Math.min(innerWidth-40,m.clientX-ox))+"px";w.style.top=Math.max(roof(),Math.min(innerHeight-60,m.clientY-oy))+"px"};b.onpointerup=b.onpointercancel=()=>b.onpointermove=null});
@@ -356,7 +384,10 @@ function rich(t,text){let i=0;text.replace(SMRX,(m,u,s,p)=>{t.append(text.slice(
 const COL=["#000000","#c40000","#e8590c","#7a5c00","#0a7a1e","#0000c8","#6a0dad","#d6007f","#555555","#007c89","#ffffff","#ffef5c","#9dff70","#7de3ff","#ffb3e0","#1b1b1b"];
 let F=Object.assign({b:0,i:0,u:0,s:0,c:"#000000",g:"#ffffff"},load("fmt",{}));
 const css=f=>{const ok=v=>/^#[0-9a-f]{6}$/i.test(v);return "font-weight:"+(f.b?"bold":"normal")+";font-style:"+(f.i?"italic":"normal")+";text-decoration:"+(f.u?"underline":"none")+";font-size:calc("+[14,18,24][f.s%3||0]+"px*var(--z,1));color:"+(ok(f.c)?f.c:"#000")+(ok(f.g)&&f.g!=="#ffffff"?";background:"+f.g:"")};
-function fmtUI(){$("typebox").style.cssText=css(F);document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",!!F[b.dataset.f]));$("fsize").textContent=["A","A+","A++"][F.s];save("fmt",F)}
+/* PC Dark: the same color somebody picked, lifted enough to read on black. a highlight keeps its own colors. */
+function night(c){let [r,g,b]=[1,3,5].map(i=>parseInt((/^#[0-9a-f]{6}$/i.test(c)?c:"#000000").substr(i,2),16)/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx-mn<.08)return mx>.8?"#ffffff":mx>.25?"#a9a9b6":"#e4e4ea";const l=(mx+mn)/2,t=Math.max(l,.72);return "#"+[r,g,b].map(v=>{const q=l>=t?v:1-(1-(v-mn)/(mx-mn))*2*(1-t);return Math.round(255*Math.max(0,Math.min(1,q))).toString(16).padStart(2,"0")}).join("")}
+const nite=(e,f)=>{if(!/^#[0-9a-f]{6}$/i.test(f.g||"")||f.g==="#ffffff")e.style.setProperty("--n",night(f.c))};
+function fmtUI(){$("typebox").style.cssText=css(F);nite($("typebox"),F);document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",!!F[b.dataset.f]));$("fsize").textContent=["A","A+","A++"][F.s];save("fmt",F)}
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{F[b.dataset.f]^=1;fmtUI();$("typebox").focus()});
 $("fsize").onclick=()=>{F.s=(F.s+1)%3;fmtUI()};
 let popFor="";function pop(kind,fill){const p=$("pop");if(!p.hidden&&popFor===kind){p.hidden=true;return}popFor=kind;p.textContent="";fill(p);p.hidden=false}
@@ -368,7 +399,7 @@ function sys(t){stick($("log"),el("p","sys",t));stick($("dlog"),el("div","sys",t
 let day="",seen=0;const myNames=new Set();
 function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  const d=new Date(m.ts).toDateString();if(d!==day){if(day||old&&d!==new Date().toDateString())sys("--- "+new Date(m.ts).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+" ---");day=d}
- const mine=m.src!=="bot"&&myNames.has(m.from),p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
+ const mine=m.src!=="bot"&&myNames.has(m.from),p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});nite(s,m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
  if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(!chatShown()){missed++;budpane(true)}if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
@@ -552,12 +583,12 @@ function start(n,cred){me.name=n;me.away="";myNames.clear();myNames.add(n);save(
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
  $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;online=true;
  net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})}
-function signoff(){missed=0;menu(null);dress(false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
+function signoff(){missed=0;menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
 /* already signed on? straight to the chat, no sign on screen */
-function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view(load("view","ajim"))}
+function enter(){$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();const old=load("view","")==="discord";os=load("os",old?"mac":"pc");lights=load("tone",old?"dark":"light");view()}
 function resume(){const n=load("name",""),tok=load("tok","");if(!n||!tok)return;me.name=n;me.away="";myNames.add(n);online=true;enter();after();
  (function go(){net.open({tok},{step(){},done(){},fail(w){if(/Couldn't connect/.test(w)&&load("tok","")){netline("No connection. Trying again...");setTimeout(()=>{if(online)go()},3000);return}online=false;net.close(true);$("wchat").hidden=true;$("wsign").hidden=false;fail(w);front($("wsign"))}})})()}
 resume();
