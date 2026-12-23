@@ -60,6 +60,8 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS aways (k TEXT PRIMARY KEY, body TEXT NOT NULL)");
     // here: who is signed on, including people whose app is minimized. subs: where to send alerts. tokens: "stay signed on".
     this.sql.exec("CREATE TABLE IF NOT EXISTS here (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, owner TEXT NOT NULL, away TEXT NOT NULL, live INTEGER NOT NULL, ts INTEGER NOT NULL)");
+    // since: when they signed on, for "Online for...". Added later, so older rooms need the column.
+    try { this.sql.exec("ALTER TABLE here ADD COLUMN since INTEGER NOT NULL DEFAULT 0"); } catch {}
     this.sql.exec("CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, k TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS tokens (h TEXT PRIMARY KEY, k TEXT NOT NULL, owner TEXT NOT NULL, fp TEXT NOT NULL, ts INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS icons (id TEXT PRIMARY KEY, type TEXT NOT NULL, body BLOB NOT NULL, ts INTEGER NOT NULL)");
@@ -122,7 +124,8 @@ export class Room extends DurableObject {
     let o = hit ? hit[1] : bot.say; const fresh = o.filter(l => l !== this.botLast); if (fresh.length) o = fresh;
     this.botSay(bot, this.botLast = pick(o), name, 900 + Math.random() * 1500);
   }
-  buddy(a) { return { name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner, idle: a.idle ? Math.max(0, Date.now() - a.idle) : -1, prof: this.profileOf(a.name) }; }
+  // a.on is on open connections; saved seats (they have a k) keep it in since.
+  buddy(a) { const from = a.on || (a.k && a.since) || 0; return { up: from ? Math.max(0, Date.now() - from) : -1, name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner, idle: a.idle ? Math.max(0, Date.now() - a.idle) : -1, prof: this.profileOf(a.name) }; }
   // ---- buddy icons: a picture from the list, "a:name" for a moving one, "u:id" for an uploaded one ----
   goodIcon(i) { return typeof i === "string" && (STILL.includes(i) || (i.startsWith("a:") && MOVING.includes(i.slice(2))) || (/^u:[0-9a-f]{32}$/.test(i) && this.sql.exec("SELECT 1 FROM icons WHERE id = ?", i.slice(2)).toArray().length > 0)); }
   setIcon(name, icon) {
@@ -146,7 +149,7 @@ export class Room extends DurableObject {
   row(k) { return this.sql.exec("SELECT * FROM here WHERE k = ?", k).toArray()[0]; }
   // Signed on, but the app is minimized or the line dropped.
   parked() { const on = new Set(this.people().map(w => key(this.at(w).name))); return this.sql.exec("SELECT * FROM here ORDER BY ts").toArray().filter(r => !on.has(r.k)); }
-  mark(a, live, ts = Date.now()) { this.sql.exec("INSERT OR REPLACE INTO here (k, name, icon, owner, away, live, ts) VALUES (?, ?, ?, ?, ?, ?, ?)", key(a.name), a.name, a.icon, a.owner || "", a.away || "", live, ts); }
+  mark(a, live, ts = Date.now()) { this.sql.exec("INSERT OR REPLACE INTO here (k, name, icon, owner, away, live, ts, since) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", key(a.name), a.name, a.icon, a.owner || "", a.away || "", live, ts, a.on || this.row(key(a.name))?.since || Date.now()); }
   // Really gone: signed off, kicked out, or away too long.
   leave(ws) {
     const a = this.at(ws); if (!a.name || a.gone) return;
@@ -393,7 +396,7 @@ export class Room extends DurableObject {
     if (!this.room) { const last = st.kv.get("room"), o = ROOMS.filter(r => r !== last); this.room = o[Math.floor(Math.random() * o.length)] || last || "The Basement"; st.kv.put("room", this.room); }
     st.kv.put("roomTs", now);
 
-    a = { ip: a.ip, since: a.since, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
+    a = { ip: a.ip, since: a.since, on: (back && old.since) || now, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.send(ws, { t: "ok", owner: !!owner, back, name, away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
