@@ -35,7 +35,7 @@ function fmt(f) {
   return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, c: hex(f.c), g: hex(f.g) } : {};
 }
 
-const MAX_AWAYS = 20;
+const MAX_AWAYS = 20, IM_DAYS = 7;
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
 // A profile is a list of styled pieces of text. Anything unexpected is thrown away.
@@ -60,6 +60,11 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS aways (k TEXT PRIMARY KEY, body TEXT NOT NULL)");
     // guests: screen names that guests have locked with their own password (scrambled).
     this.sql.exec("CREATE TABLE IF NOT EXISTS guests (k TEXT PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL, ts INTEGER NOT NULL)");
+    // ims: private messages between two people. frm and dst are the two sides (see pid). imread: how far each side has read.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS ims (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, frm TEXT NOT NULL, dst TEXT NOT NULL, text TEXT NOT NULL, fmt TEXT NOT NULL, auto INTEGER NOT NULL DEFAULT 0, cid TEXT NOT NULL DEFAULT '')");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS ims_frm ON ims (frm, dst)"); this.sql.exec("CREATE INDEX IF NOT EXISTS ims_dst ON ims (dst, frm)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS imread (me TEXT NOT NULL, peer TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (me, peer))");
+    try { this.sql.exec("ALTER TABLE profiles ADD COLUMN bg TEXT NOT NULL DEFAULT ''"); } catch {}
     // here: who is signed on, including people whose app is minimized. subs: where to send alerts. tokens: "stay signed on".
     this.sql.exec("CREATE TABLE IF NOT EXISTS here (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, owner TEXT NOT NULL, away TEXT NOT NULL, live INTEGER NOT NULL, ts INTEGER NOT NULL)");
     // since: when they signed on, for "Online for...". Added later, so older rooms need the column.
@@ -94,11 +99,12 @@ export class Room extends DurableObject {
   drop(ws, why, code = 4000) { this.send(ws, { t: "err", why }); try { ws.close(code, "bye"); } catch {} }
   lastSeen(ws) { return Math.max(this.at(ws).since || 0, +(this.ctx.getWebSocketAutoResponseTimestamp(ws) || 0)); }
   // Messages older than the limit, or past the maximum count, are deleted for good.
-  prune(now) { this.sql.exec("DELETE FROM log WHERE ts < ? OR id <= (SELECT COALESCE(MAX(id), 0) FROM log) - ?", now - HISTORY_DAYS * DAY, HISTORY_DAYS ? HISTORY_MAX : 0); }
+  prune(now) { this.sql.exec("DELETE FROM ims WHERE ts < ?", now - IM_DAYS * DAY); this.sql.exec("DELETE FROM log WHERE ts < ? OR id <= (SELECT COALESCE(MAX(id), 0) FROM log) - ?", now - HISTORY_DAYS * DAY, HISTORY_DAYS ? HISTORY_MAX : 0); }
   history(now, after) { this.prune(now); return this.sql.exec("SELECT id, msg FROM log WHERE id > ? ORDER BY id", after).toArray().map(r => ({ ...JSON.parse(r.msg), id: r.id })); }
   // ---- bot friends ----
   botsOn() { return this.ctx.storage.kv.get("bots") !== false; }
   profileOf(name) { const r = this.sql.exec("SELECT body FROM profiles WHERE k = ?", key(name)).toArray()[0]; return r ? JSON.parse(r.body) : []; }
+  bgOf(name) { return this.sql.exec("SELECT bg FROM profiles WHERE k = ?", key(name)).toArray()[0]?.bg || ""; }
   awaysOf(name) { const r = this.sql.exec("SELECT body FROM aways WHERE k = ?", key(name)).toArray()[0]; return r ? JSON.parse(r.body) : []; }
   // Remember who has been here, for the Offline list.
   saw(a, ts = Date.now()) { this.sql.exec("INSERT INTO seen (k, name, icon, ts) VALUES (?, ?, ?, ?) ON CONFLICT (k) DO UPDATE SET name = excluded.name, icon = excluded.icon, ts = excluded.ts", key(a.name), a.name, a.icon, ts); }
@@ -107,7 +113,7 @@ export class Room extends DurableObject {
     this.sql.exec("DELETE FROM profiles WHERE k NOT IN (SELECT k FROM seen)");
     this.sql.exec("DELETE FROM aways WHERE k NOT IN (SELECT k FROM seen)");
     const here = new Set([...this.people().map(w => key(this.at(w).name)), ...this.parked().map(p => p.k)]);
-    return this.sql.exec("SELECT * FROM seen ORDER BY ts DESC LIMIT 50").toArray().filter(r => !here.has(r.k)).map(r => ({ name: r.name, icon: r.icon, away: "", src: "web", on: false, last: r.ts, prof: this.profileOf(r.name) }));
+    return this.sql.exec("SELECT * FROM seen ORDER BY ts DESC LIMIT 50").toArray().filter(r => !here.has(r.k)).map(r => ({ name: r.name, icon: r.icon, away: "", src: "web", on: false, last: r.ts, pid: this.pid(r.name), bg: this.bgOf(r.name), prof: this.profileOf(r.name) }));
   }
   list() { return [...this.people().map(w => this.buddy(this.at(w))), ...this.parked().map(p => ({ ...this.buddy(p), idle: Math.max(0, Date.now() - p.ts) })), ...this.offline(), ...(this.botsOn() ? BOTS.map(b => ({ name: b.name, icon: b.icon, away: b.away, src: "bot", on: true, prof: b.profile })) : [])]; }
   // Bot lines are never saved, and bots only ever answer people, never each other.
@@ -127,7 +133,7 @@ export class Room extends DurableObject {
     this.botSay(bot, this.botLast = pick(o), name, 900 + Math.random() * 1500);
   }
   // a.on is on open connections; saved seats (they have a k) keep it in since.
-  buddy(a) { const from = a.on || (a.k && a.since) || 0; return { up: from ? Math.max(0, Date.now() - from) : -1, name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner, idle: a.idle ? Math.max(0, Date.now() - a.idle) : -1, prof: this.profileOf(a.name) }; }
+  buddy(a) { const from = a.on || (a.k && a.since) || 0; return { up: from ? Math.max(0, Date.now() - from) : -1, pid: this.mine(a), bg: this.bgOf(a.name), name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner, idle: a.idle ? Math.max(0, Date.now() - a.idle) : -1, prof: this.profileOf(a.name) }; }
   // ---- buddy icons: a picture from the list, "a:name" for a moving one, "u:id" for an uploaded one ----
   goodIcon(i) { return typeof i === "string" && (STILL.includes(i) || (i.startsWith("a:") && MOVING.includes(i.slice(2))) || (/^u:[0-9a-f]{32}$/.test(i) && this.sql.exec("SELECT 1 FROM icons WHERE id = ?", i.slice(2)).toArray().length > 0)); }
   setIcon(name, icon) {
@@ -200,6 +206,54 @@ export class Room extends DurableObject {
     await st.put("bad:" + ip, { n, until: now + 10 * MIN });
   }
   async locked(ip) { const b = await this.ctx.storage.get("bad:" + ip); return !!b && b.until > Date.now() && b.n >= MAX_BAD; }
+  // ---- private messages ----
+  // Who a conversation belongs to. Jim and Adam are always themselves, whatever name they use. A guest is their locked name.
+  pid(name) { const k = key(name), n = this.ctx.storage.kv.get("names") || {}; return Object.hasOwn(n, k) ? "@" + n[k] : k; }
+  mine(a) { return a.owner ? "@" + a.owner : key(a.name); }
+  canIM(p) { return p === "@jim" || p === "@adam" || !!this.guest(p); }
+  // The name and icon to show for one side: signed on first, then whoever was here last.
+  face(p) {
+    const on = this.people().map(w => this.at(w)).find(a => this.mine(a) === p) || this.parked().find(a => this.mine(a) === p);
+    if (on) return { name: on.name, icon: on.icon, away: on.away || "" };
+    const was = this.sql.exec("SELECT name, icon FROM seen ORDER BY ts DESC").toArray().find(x => this.pid(x.name) === p);
+    return was ? { name: was.name, icon: was.icon, away: "" } : null;
+  }
+  imLine(x, me) { return { id: x.id, ts: x.ts, me: x.frm === me, text: x.text, fmt: JSON.parse(x.fmt), auto: x.auto ? 1 : undefined, cid: x.frm === me && x.cid || undefined }; }
+  imAdd(frm, dst, text, f, auto, cid) {
+    const x = this.sql.exec("INSERT INTO ims (ts, frm, dst, text, fmt, auto, cid) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING *", Date.now(), frm, dst, text, JSON.stringify(f), auto ? 1 : 0, cid || "").one();
+    // Only the two of them ever get it.
+    for (const w of this.people()) { const p = this.mine(this.at(w)); if (p === frm || p === dst) { const peer = p === frm ? dst : frm, who = this.face(peer); this.send(w, { t: "im", peer, name: who?.name, icon: who?.icon, m: this.imLine(x, p) }); } }
+    return x;
+  }
+  im(ws, a, m, now) {
+    const me = this.mine(a), to = String(m.to ?? "").slice(0, 60), text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 600);
+    const cid = /^[\w-]{8,40}$/.test(m.cid) ? m.cid : "", no = why => this.send(ws, { t: "imno", to, why, cid: m.cid });
+    if (!text) return;
+    if (!this.canIM(me)) return no("You need your own password before you can send IMs. Pick one under My AAIM, Profile.");
+    if (to === me) return no("That's you.");
+    const who = this.face(to);
+    if (!this.canIM(to)) return no(who ? who.name + " can't get IMs yet. They have to pick their own password first." : "That person isn't around anymore.");
+    if (cid) { const dup = this.sql.exec("SELECT * FROM ims WHERE frm = ? AND dst = ? AND cid = ?", me, to, cid).toArray()[0]; if (dup) return this.send(ws, { t: "im", peer: to, name: who?.name, icon: who?.icon, m: this.imLine(dup, me) }); }
+    this.imAdd(me, to, text, fmt(m.fmt), 0, cid);
+    // Away? Their message answers for them, but not over and over.
+    if (who?.away && !this.sql.exec("SELECT 1 FROM ims WHERE frm = ? AND dst = ? AND auto = 1 AND text = ? AND ts > ?", to, me, who.away, now - 30 * MIN).toArray().length) this.imAdd(to, me, who.away, {}, 1, "");
+    // The alert says who, never what.
+    const asleep = [...this.parked(), ...this.people().map(w => this.at(w)).filter(p => p.hidden)].filter(p => this.mine(p) === to).map(p => key(p.name));
+    this.alert(asleep, { title: "Alone Again IM", body: "New IM from " + a.name, tag: "im-" + me, im: me });
+  }
+  imList(ws, a, after) {
+    const me = this.mine(a), by = new Map(), id = Number.isSafeInteger(after) && after > 0 ? after : 0;
+    if (this.canIM(me)) for (const x of this.sql.exec("SELECT * FROM (SELECT * FROM ims WHERE (frm = ?1 OR dst = ?1) AND id > ?2 ORDER BY id DESC LIMIT 1500) ORDER BY id", me, id).toArray()) {
+      const p = x.frm === me ? x.dst : x.frm; if (!by.has(p)) by.set(p, []); by.get(p).push(this.imLine(x, me));
+    }
+    const read = Object.fromEntries(this.sql.exec("SELECT peer, id FROM imread WHERE me = ?", me).toArray().map(x => [x.peer, x.id]));
+    this.send(ws, { t: "ims", read, list: [...by].map(([peer, msgs]) => ({ peer, msgs, ...(f => ({ name: f?.name, icon: f?.icon }))(this.face(peer)) })) });
+  }
+  // A name that isn't locked anymore could be picked up by somebody else, so its private messages go too.
+  imWipe(k) {
+    this.sql.exec("DELETE FROM ims WHERE frm = ? OR dst = ?", k, k); this.sql.exec("DELETE FROM imread WHERE me = ? OR peer = ?", k, k);
+    for (const w of this.people()) this.send(w, this.mine(this.at(w)) === k ? { t: "lock", on: false } : { t: "imgone", peer: k });
+  }
   // A guest's own password locks their screen name. The room password doesn't open a locked name.
   guest(k) { return this.sql.exec("SELECT * FROM guests WHERE k = ?", k).toArray()[0]; }
   async guestPw(ws, a, m) {
@@ -215,6 +269,7 @@ export class Room extends DurableObject {
     // No awaits from here down. Make sure nothing changed while we were scrambling.
     const b = this.at(ws), g2 = this.guest(k);
     if (b.gone || key(b.name) !== k || g2?.hash !== g?.hash) return no("That didn't go through. Try again.");
+    if (!g) this.imWipe(k);
     this.sql.exec("INSERT OR REPLACE INTO guests (k, salt, hash, ts) VALUES (?, ?, ?, ?)", k, salt, h, Date.now());
     this.sql.exec("DELETE FROM tokens WHERE k = ? AND h <> ?", k, mine);
     this.send(ws, { t: "passwd", ok: true, which: "mine" });
@@ -231,6 +286,7 @@ export class Room extends DurableObject {
     this.ctx.storage.kv.put("pw:" + (role || "room"), done);
     if (!role && m.guests) {
       // Every guest starts over: locks, passes and alerts go, and anyone here gets signed off.
+      for (const g of this.sql.exec("SELECT k FROM guests").toArray()) this.imWipe(g.k);
       this.sql.exec("DELETE FROM guests"); this.sql.exec("DELETE FROM tokens WHERE owner = ''");
       for (const p of this.parked()) if (!p.owner) { this.sql.exec("DELETE FROM subs WHERE k = ?", p.k); this.gone(p, p.ts, true); }
       for (const w of this.people()) { const b = this.at(w); if (b.owner) continue; this.sql.exec("DELETE FROM subs WHERE k = ?", key(b.name)); this.leave(w); this.drop(w, "The room password changed. Ask Jim or Adam for the new one."); }
@@ -272,11 +328,18 @@ export class Room extends DurableObject {
       return;
     }
 
+    if (m.t === "imread") {
+      const me = this.mine(a), peer = String(m.to ?? "").slice(0, 60);
+      if (Number.isSafeInteger(m.id) && this.sql.exec("SELECT 1 FROM ims WHERE id = ? AND dst = ? AND frm = ?", m.id, me, peer).toArray().length)
+        this.sql.exec("INSERT INTO imread (me, peer, id) VALUES (?, ?, ?) ON CONFLICT (me, peer) DO UPDATE SET id = MAX(id, excluded.id)", me, peer, m.id);
+      return;
+    }
     if (m.t === "typing") {
       const now = Date.now(); if (m.on && now - (a.typed || 0) < 700) return;
       a.typed = m.on ? now : 0; ws.serializeAttachment(a);
-      const s = JSON.stringify({ t: "typing", name: a.name, on: !!m.on });
-      for (const w of this.people()) if (w !== ws) try { w.send(s); } catch {}
+      const to = m.to ? String(m.to) : "", s = JSON.stringify({ t: "typing", name: a.name, on: !!m.on, im: to ? this.mine(a) : undefined });
+      if (to && (!this.canIM(this.mine(a)) || !this.canIM(to))) return;
+      for (const w of this.people()) if (w !== ws && (!to || this.mine(this.at(w)) === to)) try { w.send(s); } catch {}
       return;
     }
 
@@ -285,6 +348,7 @@ export class Room extends DurableObject {
     if (left < 1) return this.send(ws, { t: "note", text: "Slow down, speed racer. That one didn't send.", cid: m.cid });
     a.left = left - 1; a.last = now; ws.serializeAttachment(a);
 
+    if (m.t === "im") return this.im(ws, a, m, now);
     if (m.t === "msg") {
       const text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 600);
       if (!text) return;
@@ -336,13 +400,18 @@ export class Room extends DurableObject {
       if (k !== old) {
         this.sql.exec("DELETE FROM here WHERE k = ?", old); this.sql.exec("DELETE FROM seen WHERE k = ?", old);
         this.sql.exec("UPDATE subs SET k = ? WHERE k = ?", k, old); this.sql.exec("UPDATE tokens SET k = ? WHERE k = ?", k, old);
-        if (this.profileOf(from).length) this.sql.exec("UPDATE OR REPLACE profiles SET k = ? WHERE k = ?", k, old);
+        if (this.profileOf(from).length || this.bgOf(from)) this.sql.exec("UPDATE OR REPLACE profiles SET k = ? WHERE k = ?", k, old);
+        if (!a.owner && this.guest(old)) {
+          this.sql.exec("DELETE FROM ims WHERE frm = ?1 OR dst = ?1", k); this.sql.exec("DELETE FROM imread WHERE me = ?1 OR peer = ?1", k);
+          this.sql.exec("UPDATE ims SET frm = ? WHERE frm = ?", k, old); this.sql.exec("UPDATE ims SET dst = ? WHERE dst = ?", k, old);
+          this.sql.exec("UPDATE imread SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE imread SET peer = ? WHERE peer = ?", k, old);
+        }
         this.sql.exec("UPDATE guests SET k = ? WHERE k = ?", k, old);
         if (this.awaysOf(from).length) this.sql.exec("UPDATE OR REPLACE aways SET k = ? WHERE k = ?", k, old);
       }
       this.mark(a, 1); this.saw(a);
       this.send(ws, { t: "you", name });
-      this.all({ t: "rename", from, buddy: this.buddy(a) });
+      this.all({ t: "rename", from, was: a.owner ? undefined : old, buddy: this.buddy(a) });
     } else if (m.t === "icon") {
       if (this.goodIcon(m.icon)) this.setIcon(a.name, m.icon);
     } else if (m.t === "iconreset" && a.owner) {
@@ -354,6 +423,7 @@ export class Room extends DurableObject {
       }
     } else if (m.t === "guestreset" && a.owner) {
       const k = key(String(m.name)), had = !!this.guest(k);
+      if (had) this.imWipe(k);
       this.sql.exec("DELETE FROM guests WHERE k = ?", k); this.sql.exec("DELETE FROM tokens WHERE k = ? AND owner = ''", k);
       this.send(ws, { t: "note", text: had ? m.name + "'s password is gone. They can sign on with the room password and pick a new one." : m.name + " doesn't have their own password." });
     } else if (m.t === "passwd") {
@@ -367,10 +437,10 @@ export class Room extends DurableObject {
     } else if (m.t === "nopush") {
       this.sql.exec("DELETE FROM subs WHERE k = ? AND endpoint = ?", key(a.name), String(m.endpoint));
     } else if (m.t === "profile") {
-      const p = profile(m.prof);
-      if (p.length) this.sql.exec("INSERT INTO profiles (k, body) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET body = excluded.body", key(a.name), JSON.stringify(p));
+      const p = profile(m.prof), bg = typeof m.bg === "string" && /^#[0-9a-f]{6}$/i.test(m.bg) ? m.bg : "";
+      if (p.length || bg) this.sql.exec("INSERT INTO profiles (k, body, bg) VALUES (?, ?, ?) ON CONFLICT (k) DO UPDATE SET body = excluded.body, bg = excluded.bg", key(a.name), JSON.stringify(p), bg);
       else this.sql.exec("DELETE FROM profiles WHERE k = ?", key(a.name));
-      this.all({ t: "profile", name: a.name, prof: p });
+      this.all({ t: "profile", name: a.name, prof: p, bg });
     } else if (m.t === "kick" && a.owner) {
       const w = this.people().find(p => this.at(p).name === m.name), out = k => { this.sql.exec("DELETE FROM subs WHERE k = ?", k); this.sql.exec("DELETE FROM tokens WHERE k = ?", k); };
       if (!w) { const p = this.parked().find(p => p.name === m.name); if (p && !p.owner) { out(p.k); this.gone(p, now); } return; }
@@ -437,11 +507,12 @@ export class Room extends DurableObject {
     a = { ip: a.ip, since: a.since, on: (back && old.since) || now, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
-    this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); this.sql.exec("DELETE FROM guests WHERE ts < ?", now - 365 * DAY);
-    this.send(ws, { t: "ok", owner: !!owner, locked: !!owner || !!this.guest(k), fresh: !m.tok, back, name, away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
+    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), fresh: !m.tok, back, name, away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     this.send(ws, { t: "list", buddies: this.list() });
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
+    this.imList(ws, a, m.im);
     if (HISTORY_DAYS) { const log = this.history(now, seen); if (log.length) this.send(ws, { t: "log", log }); }
     this.send(ws, { t: "room", name: this.room, days: HISTORY_DAYS });
     if (back) this.all({ t: "idle", name, on: false, away: a.away, icon: a.icon });
@@ -471,7 +542,7 @@ export class Room extends DurableObject {
     let left = 0;
     for (const [k, v] of await st.list({ prefix: "ba" })) { if ((v.until || v) < now) await st.delete(k); else left++; }
     this.prune(now);
-    const kept = this.sql.exec("SELECT COUNT(*) AS n FROM log").one().n;
+    const kept = this.sql.exec("SELECT (SELECT COUNT(*) FROM log) + (SELECT COUNT(*) FROM ims) AS n").one().n;
     if (open || idle) await st.setAlarm(now + MIN); else if (left) await st.setAlarm(now + 15 * MIN); else if (kept) await st.setAlarm(now + 360 * MIN);
   }
 }
