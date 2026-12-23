@@ -11,3 +11,7 @@ Adam and Jim's Instant Messenger.
 
 No passwords are kept here. They are secrets in the Cloudflare dashboard:
 `ROOM_PASSWORD`, `JIM_PASSWORD` and `ADAM_PASSWORD`.
+
+## The "Get AAIM" page
+
+`public/get.html` is served at `/get`. It has the open button and the Home Screen steps, and is made to be embedded in Google Sites.
