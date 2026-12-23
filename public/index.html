@@ -221,7 +221,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 #modem:not(.up) .w2,#modem:not(.up) .w3{opacity:.25}#modem.busy .w3{animation:sig .3s 2}@keyframes sig{50%{opacity:.2}}
 #mtip{position:absolute;right:0;bottom:calc(100% + 7px);z-index:45;background:#ffffe1;color:#000;border:1px solid #000;padding:4px 7px;font:12px/1.4 Tahoma,Geneva,Verdana,sans-serif;white-space:pre;box-shadow:2px 2px 0 rgba(0,0,0,.35);text-shadow:none}
 .mac #mtip{bottom:auto;top:100%;right:-2px;background:var(--drop);color:var(--t);border:1px solid var(--bd);border-top:0;border-radius:0 0 7px 7px;box-shadow:0 8px 20px rgba(0,0,0,.5);padding:7px 14px 9px;font:13px/1.65 "Lucida Grande","Lucida Sans",Verdana,sans-serif}
-#mtip hr{margin:4px -8px;border:0;border-top:1px solid var(--bd)}#mtip small{display:block;color:var(--m);font-size:11px}
+#mtip hr{margin:4px -8px;border:0;border-top:1px solid var(--bd)}
 @media(max-width:480px){#wchat #tray #modem{height:30px;padding:0 6px!important}.mac #tray{padding:0}}
 @media(prefers-reduced-motion:reduce){#modem.busy .w3{animation:none}}
 /* size rows in the Display menu */
@@ -324,7 +324,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 45";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 46";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -632,7 +632,7 @@ function mtip(open){const t=$("mtip");clearInterval(mtick);clearTimeout(mhide);t
  if(!mac()){t.textContent=!ok?"Not connected.\nRedialing...":odds<.07?"Connected at 14,400 bps\n(somebody picked up the phone)":odds<.14?"Connected at 56,000 bps\n(yeah right)":"Connected at "+v.toLocaleString("en-US")+" bps";mhide=setTimeout(()=>mtip(false),5000);return}
  const m=rnd(MBPS),near=[...NETS].sort(()=>Math.random()-.5).slice(0,4),tm=el("div");t.textContent="";
  t.append(el("b","",ok?"Signal: On":"Signal: Looking..."));if(ok){const f=()=>{const x=Math.floor((Date.now()-since)/1000);tm.textContent="Connected "+[x/3600,x/60%60,x%60].map(n=>String(Math.floor(n)).padStart(2,"0")).join(":")};f();mtick=setInterval(f,1000);t.append(tm,el("div","","Speed: "+m+" Mbps"))}
- t.append(el("hr"));near.forEach((n,i)=>t.append(el("div","",(ok&&!i?"\u2713\ufe0e ":"    ")+n)));t.append(el("small","","(just for looks)"))}
+ t.append(el("hr"));near.forEach((n,i)=>t.append(el("div","",(ok&&!i?"\u2713\ufe0e ":"    ")+n)))}
 $("modem").onclick=()=>{menu(null);mtip($("mtip").hidden)};document.addEventListener("pointerdown",e=>{if(!$("mtip").hidden&&!e.target.closest("#tray"))mtip(false)},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")mtip(false)});
 let mbusy;function blink(){$("modem").classList.add("busy");clearTimeout(mbusy);mbusy=setTimeout(()=>$("modem").classList.remove("busy"),600)}
