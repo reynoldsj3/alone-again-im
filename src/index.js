@@ -1,9 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
 import { ROOMS, HISTORY_DAYS, HISTORY_MAX, RESERVED, MAX_PEOPLE, OFFLINE_DAYS } from "./config.js";
 import { BOTS, HELLO } from "./bots.js";
+import { STILL, MOVING, picture } from "./icons.js";
 import { goodSub, makeKeys, send as sendPush } from "./push.js";
 
-const ICONS = ["🎸","🥁","📼","💾","💀","👽","🔥","💔","🐸","🎧","🍕","🌽"];
 const DAY = 86_400_000, MIN = 60_000, STALE = 80_000, MAX_BAD = 8;
 // Leaving the app is not signing off. "Stay signed on" people keep their seat for a week, anyone else for 10 minutes.
 const SEAT = 7 * DAY, SEAT_SHORT = 10 * MIN, QUIET = 5 * MIN, TOKEN_DAYS = 30;
@@ -11,6 +11,7 @@ const SEAT = 7 * DAY, SEAT_SHORT = 10 * MIN, QUIET = 5 * MIN, TOKEN_DAYS = 30;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (/^\/icon\/[0-9a-f]{32}$/.test(url.pathname) && req.method === "GET") return env.ROOM.get(env.ROOM.idFromName("main")).fetch(req);
     if (url.pathname !== "/ws") return new Response("Not found", { status: 404 });
     if (req.headers.get("Upgrade") !== "websocket") return new Response("Expected a chat connection", { status: 426 });
     // Only our own page may open a chat connection.
@@ -58,8 +59,14 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE TABLE IF NOT EXISTS here (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, owner TEXT NOT NULL, away TEXT NOT NULL, live INTEGER NOT NULL, ts INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, k TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS tokens (h TEXT PRIMARY KEY, k TEXT NOT NULL, owner TEXT NOT NULL, fp TEXT NOT NULL, ts INTEGER NOT NULL)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS icons (id TEXT PRIMARY KEY, type TEXT NOT NULL, body BLOB NOT NULL, ts INTEGER NOT NULL)");
   }
   async fetch(req) {
+    const pic = /^\/icon\/([0-9a-f]{32})$/.exec(new URL(req.url).pathname);
+    if (pic) {
+      const r = this.sql.exec("SELECT type, body FROM icons WHERE id = ?", pic[1]).toArray()[0];
+      return r ? new Response(r.body, { headers: { "Content-Type": r.type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox", "Cross-Origin-Resource-Policy": "same-origin" } }) : new Response("Not found", { status: 404 });
+    }
     const kv = this.ctx.storage.kv;
     if (!kv.get("vapid")) { const v = await makeKeys(); if (!kv.get("vapid")) kv.put("vapid", v); }
     const site = "https://" + new URL(req.url).host; if (kv.get("site") !== site) kv.put("site", site);
@@ -111,6 +118,25 @@ export class Room extends DurableObject {
     this.botSay(bot, this.botLast = pick(o), name, 900 + Math.random() * 1500);
   }
   buddy(a) { return { name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner, idle: a.idle ? Math.max(0, Date.now() - a.idle) : -1, prof: this.profileOf(a.name) }; }
+  // ---- buddy icons: a picture from the list, "a:name" for a moving one, "u:id" for an uploaded one ----
+  goodIcon(i) { return typeof i === "string" && (STILL.includes(i) || (i.startsWith("a:") && MOVING.includes(i.slice(2))) || (/^u:[0-9a-f]{32}$/.test(i) && this.sql.exec("SELECT 1 FROM icons WHERE id = ?", i.slice(2)).toArray().length > 0)); }
+  setIcon(name, icon) {
+    const k = key(name);
+    for (const w of this.people()) { const b = this.at(w); if (key(b.name) === k) w.serializeAttachment({ ...b, icon }); }
+    this.sql.exec("UPDATE here SET icon = ? WHERE k = ?", icon, k); this.sql.exec("UPDATE seen SET icon = ? WHERE k = ?", icon, k);
+    this.all({ t: "icon", name, icon });
+  }
+  async upload(ws, a, raw) {
+    const now = Date.now(), b = new Uint8Array(raw), type = picture(b);
+    if (now - (a.pic || 0) < 4000) return this.send(ws, { t: "note", text: "Give it a few seconds between pictures." });
+    a.pic = now; ws.serializeAttachment(a);
+    if (!type) return this.send(ws, { t: "note", text: "That picture won't work. Try a smaller GIF, under 500 KB." });
+    const id = [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join("");
+    this.sql.exec("INSERT INTO icons (id, type, body, ts) VALUES (?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET ts = excluded.ts", id, type, raw, now);
+    // Drop old uploads nobody uses any more, once the messages that showed them are gone too.
+    this.sql.exec("DELETE FROM icons WHERE ts < ? AND ('u:' || id) NOT IN (SELECT icon FROM seen)", now - (HISTORY_DAYS + 1) * DAY);
+    this.setIcon(this.at(ws).name, "u:" + id);
+  }
   // ---- who is signed on ----
   row(k) { return this.sql.exec("SELECT * FROM here WHERE k = ?", k).toArray()[0]; }
   // Signed on, but the app is minimized or the line dropped.
@@ -192,7 +218,11 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== "string" || raw.length > 16000) return this.drop(ws, "That message was too big.");
+    if (typeof raw !== "string") {
+      const a = this.at(ws);
+      return a.name && !a.gone && raw.byteLength <= 600 * 1024 ? this.upload(ws, a, raw) : this.drop(ws, "That was too big.");
+    }
+    if (raw.length > 16000) return this.drop(ws, "That message was too big.");
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== "object") return;
     const a = this.at(ws);
@@ -266,6 +296,15 @@ export class Room extends DurableObject {
       this.mark(a, 1); this.saw(a);
       this.send(ws, { t: "you", name });
       this.all({ t: "rename", from, buddy: this.buddy(a) });
+    } else if (m.t === "icon") {
+      if (this.goodIcon(m.icon)) this.setIcon(a.name, m.icon);
+    } else if (m.t === "iconreset" && a.owner) {
+      const r = this.sql.exec("SELECT name, icon FROM seen WHERE k = ?", key(String(m.name))).toArray()[0];
+      if (r && r.icon.startsWith("u:")) {
+        const id = r.icon.slice(2);
+        for (const x of this.sql.exec("SELECT name FROM seen WHERE icon = ?", r.icon).toArray()) this.setIcon(x.name, STILL[0]);
+        this.sql.exec("DELETE FROM icons WHERE id = ?", id);
+      }
     } else if (m.t === "passwd") {
       await this.passwd(ws, a, m);
     } else if (m.t === "push") {
@@ -338,7 +377,7 @@ export class Room extends DurableObject {
     if (!this.room) { const last = st.kv.get("room"), o = ROOMS.filter(r => r !== last); this.room = o[Math.floor(Math.random() * o.length)] || last || "The Basement"; st.kv.put("room", this.room); }
     st.kv.put("roomTs", now);
 
-    a = { ip: a.ip, since: a.since, sid, name, owner, icon: ICONS.includes(m.icon) ? m.icon : ICONS[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
+    a = { ip: a.ip, since: a.since, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.send(ws, { t: "ok", owner: !!owner, back, name, away: a.away, icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });

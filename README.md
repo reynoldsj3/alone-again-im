@@ -6,6 +6,7 @@ Adam and Jim's Instant Messenger.
 - `src/index.js`: the connector that passes messages between people
 - `src/config.js`: room names and simple settings
 - `src/bots.js`: the imaginary friends
+- `src/icons.js`: buddy icons and picture uploads
 - `src/push.js`: alerts for minimized apps
 
 No passwords are kept here. They are secrets in the Cloudflare dashboard:

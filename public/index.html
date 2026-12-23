@@ -31,6 +31,8 @@ input.in,select.in{padding:3px;width:100%}
 #icons button{padding:0;height:32px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #icons .ic{width:24px;height:24px;flex:none}
 #signform{overflow:auto}#signform>*{flex:none}
+@keyframes icmove{from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.ic{animation:none!important}}
 .ic{image-rendering:pixelated;width:100%;height:100%;display:block}
 #steps{list-style:none;margin:0;padding:10px 14px;line-height:2}#steps li{color:#777}#steps li.go{color:#000;font-weight:bold}
 /* buddies */
@@ -77,6 +79,7 @@ input.in,select.in{padding:3px;width:100%}
 #skytop{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2d5fa6;pointer-events:none}
 #typing{height:1.35em;margin:-3px 0;font-size:calc(12px*var(--z,1));font-style:italic;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}.disc #typing{color:#c4c8d2}
 #pmsg{background:#fff;border:1px solid #c40000;color:#a00000;padding:5px}#pmsg.good{border-color:#0a7a1e;color:#0a5a16}
+#myic{cursor:pointer}#iclist{padding:7px;overflow:auto;max-height:min(330px,52vh);background:#fff;color:#000}#iclist h4{margin:0 0 4px;color:#0a2a9c}.icg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.icg button{padding:2px;aspect-ratio:1;min-width:0}.icg button.on{background:#ffd800}#icmsg{font-size:11px}
 /* blue and yellow */
 #send{background:#ffd800;border-color:#fff3a0 #8a7000 #8a7000 #fff3a0;font-weight:bold}#send:active{background:#ffe75c}
 #signrow{display:flex;justify-content:space-between;align-items:flex-end}#signrow label{display:block;margin-bottom:2px}#signrow small{display:block;color:#444;font-size:10px;margin-top:6px}
@@ -133,7 +136,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="keep" checked> Stay signed on</label><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 28</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="keep" checked> Stay signed on</label><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 29</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -149,7 +152,7 @@ input.in,select.in{padding:3px;width:100%}
    <div class="in" id="log" role="log" aria-live="polite"></div><div id="dlog"></div><div id="typing" aria-live="off"></div>
    <div id="fmt"><button data-f="b" title="Bold"><b>B</b></button><button data-f="i" title="Italic"><i>I</i></button><button data-f="u" title="Underline"><u>U</u></button>
     <button id="fsize" title="Text size">A</button><button id="fcol" title="Text color">Color</button><button id="fbg" title="Background color">Background</button><button id="fsm" title="Smileys">:-)</button><div class="pop" id="pop" hidden></div></div>
-   <div class="row"><canvas class="ic big in" id="myic" width="20" height="20"></canvas><textarea class="in g" id="typebox" maxlength="600" aria-label="Message"></textarea><button id="send" style="height:58px"><b>Send</b></button></div>
+   <div class="row"><span class="ic big in" id="myic" role="button" tabindex="0" title="Change my buddy icon" aria-label="Change my buddy icon"></span><textarea class="in g" id="typebox" maxlength="600" aria-label="Message"></textarea><button id="send" style="height:58px"><b>Send</b></button></div>
   </div>
  </div>
  <div id="foot"><button id="vaj" type="button">Classic View</button><button id="vdi" type="button">Dark View</button><span id="clock"></span></div>
@@ -165,10 +168,10 @@ input.in,select.in{padding:3px;width:100%}
  <div class="bar"><span>Alone Again IM Help</span><button type="button" data-min aria-label="Close">x</button></div>
  <div class="body"><div class="in" id="help">
   <div id="hown"><h4>Webmaster commands (just Jim and Adam)</h4>
-   <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Passwords</dt><dd>Click Profile, then Change Password. You can change yours or the room's</dd></dl>
+   <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd><dt>Remove a picture</dt><dd>Click their name, then "Remove their picture"</dd><dt>Passwords</dt><dd>Click Profile, then Change Password. You can change yours or the room's</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>The magnifying glasses above the chat</dd><dt>Alerts</dt><dd>Get notified when the app is minimized. Sign Off stops them</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Display name</dt><dd>Change it any time under Profile</dd><dt>Your profile</dt><dd>Click Profile. People see it when they click your name</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>The magnifying glasses above the chat</dd><dt>Alerts</dt><dd>Get notified when the app is minimized. Sign Off stops them</dd><dt>Idle</dt><dd>Shows after 5 minutes. Leaving the app doesn't sign you off</dd><dt>Buddy icon</dt><dd>Tap your icon next to the message box. Pick one or use your own GIF</dd><dt>Display name</dt><dd>Change it any time under Profile</dd><dt>Your profile</dt><dd>Click Profile. People see it when they click your name</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
 </section>
 
@@ -179,6 +182,13 @@ input.in,select.in{padding:3px;width:100%}
   <label><span id="plab">New password</span> (8 or more characters)<input class="in" id="pnew" type="password" autocomplete="new-password" minlength="8" maxlength="200" required></label>
   <label>New password again<input class="in" id="pagain" type="password" autocomplete="new-password" maxlength="200" required></label>
   <div id="pmsg" role="alert" hidden></div><button><b>Change It</b></button></form>
+</section>
+
+<section class="win" id="wicon" style="width:330px" hidden>
+ <div class="bar"><span>My Buddy Icon</span><button type="button" data-min aria-label="Close">x</button></div>
+ <div class="body"><div class="in" id="iclist"><h4>Moving</h4><div class="icg" id="icm"></div><h4>Still</h4><div class="icg" id="ics"></div></div>
+  <button id="icup">Use my own picture or GIF...</button><input type="file" id="icfile" accept="image/gif,image/png,image/jpeg,image/webp,image/*" hidden>
+  <div id="icmsg">GIFs can be up to 500 KB. Find old ones at <a href="https://gifcities.org/" target="_blank" rel="noopener">GifCities</a>.</div></div>
 </section>
 
 <section class="win" id="walert" style="width:310px" hidden>
@@ -198,7 +208,7 @@ input.in,select.in{padding:3px;width:100%}
 
 <section class="win" id="winfo" style="width:310px" hidden>
  <div class="bar"><span>Buddy Info</span><button type="button" data-min aria-label="Close">x</button></div>
- <div class="body"><div class="row" style="align-items:flex-start"><canvas class="ic big in" id="iic" width="20" height="20"></canvas><div class="g"><b id="iname"></b><div id="ifrom"></div><div>Warning level: <span id="iwarn">0</span>%</div></div></div><div class="in" id="iaway" style="padding:6px;background:#fff"></div><b id="iplab">Profile</b><div class="in" id="iprof"></div><button id="iwarnb">Warn (does nothing, feels great)</button><button id="ikick" hidden>Kick out for 10 minutes</button></div>
+ <div class="body"><div class="row" style="align-items:flex-start"><span class="ic big in" id="iic"></span><div class="g"><b id="iname"></b><div id="ifrom"></div><div>Warning level: <span id="iwarn">0</span>%</div></div></div><div class="in" id="iaway" style="padding:6px;background:#fff"></div><b id="iplab">Profile</b><div class="in" id="iprof"></div><button id="iwarnb">Warn (does nothing, feels great)</button><button id="ichange" hidden>Change My Icon...</button><button id="ireset" hidden>Remove their picture</button><button id="ikick" hidden>Kick out for 10 minutes</button></div>
 </section>
 
 <script>
@@ -212,10 +222,41 @@ const TAPE='<svg viewBox="0 0 190 122" aria-hidden="true"><rect x="3" y="3" widt
 $("logo").innerHTML=CHIP+"<b>Alone Again IM</b>Adam and Jim's<br>Instant Messenger";$("gochip").innerHTML=TAPE;$("logo2").innerHTML=TAPE;$("logo2").style.cssText="width:170px;margin:16px auto 0";
 /* ---- buddy icons: tiny drawings blown up into chunky pixels ---- */
 const ICONS=["🎸","🥁","📼","💾","💀","👽","🔥","💔","🐸","🎧","🍕","🌽"];
-function icon(cv,k){const x=cv.getContext("2d",{willReadFrequently:true});cv.width=cv.height=20;x.fillStyle=["#ffe9a8","#cfe6ff","#ffd2e4","#d6f5c9"][ICONS.indexOf(k)&3]||"#eee";x.fillRect(0,0,20,20);x.font="15px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(k,10,11)}
-const mkicon=(k,c)=>{const v=el("canvas","ic "+(c||""));icon(v,k);return v};
-let me={name:load("name",""),icon:load("icon","🎸"),away:""};if(!ICONS.includes(me.icon))me.icon="🎸";
-ICONS.forEach(k=>{const b=el("button");b.type="button";b.setAttribute("aria-label","Icon "+k);b.append(mkicon(k));b.onclick=()=>{me.icon=k;[...$("icons").children].forEach(z=>z.classList.toggle("on",z===b))};if(k===me.icon)b.className="on";$("icons").append(b)});
+const STILL=[..."🎸🥁📼💾💀👽🔥💔🐸🎧🍕🌽🎹🎤🎷🎺📻💿📟📞🎮🕹️👾🤖😎😈🤡🤠🥸🤓😴🙃👻🎃🐱🐶🐺🦄🐢🦖🦈🐝🍔🌮🍩🍪🥤☕🍌🏀⚾🏈🛹🚗🚀🛸⭐🌈⚡❄️🌙🌵🌹🖤💖💋👑💎🎄☠️☯️🎱🎲✌️🤘".matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)].map(m=>m[0]);
+const PAPER=["#ffe9a8","#cfe6ff","#ffd2e4","#d6f5c9"],Q=28;
+const emo=(x,e,cx,cy,sz,rot=0,flip=1)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.scale(flip,1);x.font=sz+"px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";x.fillText(e,0,1);x.restore()};
+const word=(x,w,c,y=14)=>{x.font="bold 11px Arial";x.textAlign="center";x.textBaseline="middle";x.lineWidth=3;x.strokeStyle="#000";x.strokeText(w,14,y);x.fillStyle=c;x.fillText(w,14,y)};
+const bg=(x,c)=>{x.fillStyle=c;x.fillRect(0,0,Q,Q)},HUE=(f,n)=>"hsl("+Math.round(360*f/n)+" 95% 58%)",S=(f,n)=>Math.sin(2*Math.PI*f/n);
+const chip=(x,cx,cy,r,talk)=>{x.save();x.translate(cx,cy);x.rotate(r);x.fillStyle="#e88a1a";x.strokeStyle="#5b1212";x.lineWidth=1.6;x.beginPath();x.moveTo(-10,-7);x.quadraticCurveTo(0,-12,10,-7);x.quadraticCurveTo(8,3,1,11);x.quadraticCurveTo(-1,12,-3,9);x.quadraticCurveTo(-9,2,-10,-7);x.fill();x.stroke();x.fillStyle="#fff";[-3.5,3.5].forEach(d=>{x.beginPath();x.arc(d,-3,2.4,0,7);x.fill()});x.fillStyle="#000";[-3,4].forEach(d=>x.fillRect(d-.6,-3.6,1.6,1.8));x.beginPath();x.lineWidth=1.4;if(talk)x.ellipse(0,3,2,1.8,0,0,7);else x.arc(0,1.5,2.6,.2,2.9);x.stroke();x.strokeStyle="#222";x.lineWidth=2;x.beginPath();x.arc(0,-3,9.5,3.5,5.95);x.stroke();x.fillStyle="#222";x.fillRect(-11,-6,3,6);x.fillRect(8,-6,3,6);x.restore()};
+/* moving icons: [name, frames, seconds, how to draw frame f of n]. All drawn here, no copied GIFs. */
+const MOVING={
+ chip:["Chip grooving",8,1,(x,f,n)=>{bg(x,"#2f7de0");chip(x,14,14+Math.abs(S(f,n))*-2,S(f,n)*.32,f%4<2)}],
+ tape:["Mixtape",8,1.6,(x,f,n)=>{bg(x,"#0a2a9c");x.fillStyle="#ffd800";x.fillRect(2,6,24,16);x.fillStyle="#fff";x.fillRect(5,8,18,9);x.fillStyle="#c40000";x.fillRect(5,8,18,2);[9,19].forEach(c=>{x.fillStyle="#222";x.beginPath();x.arc(c,14,3,0,7);x.fill();x.strokeStyle="#fff";x.lineWidth=1.2;x.beginPath();const a=Math.PI*f/n;x.moveTo(c-2*Math.cos(a),14-2*Math.sin(a));x.lineTo(c+2*Math.cos(a),14+2*Math.sin(a));x.stroke()});x.fillStyle="#b89a00";x.fillRect(8,19,12,3)}],
+ eq:["Levels",8,.9,(x,f,n)=>{bg(x,"#000");[0,3,1,5,2,6].forEach((o,i)=>{const h=5+Math.round(9*(1+S(f+o,n)))/1;for(let y=0;y<h;y+=3){x.fillStyle=y>15?"#f33":y>9?"#fd0":"#2f5";x.fillRect(2+i*4,24-y,3,2)}})}],
+ disco:["Disco",8,2.4,(x,f,n)=>{bg(x,"#170028");for(let i=0;i<5;i++){x.fillStyle=HUE((f+i*1.6)%n,n);x.beginPath();x.moveTo(14,12);x.lineTo(i*8-4,28);x.lineTo(i*8,28);x.fill()}emo(x,"🪩",14,11,16)}],
+ dig:["Under construction",6,1.2,(x,f,n)=>{bg(x,"#ffd800");x.fillStyle="#111";for(let i=-2;i<5;i++){[0,23].forEach(y=>{x.beginPath();const o=i*8+f*8/n;x.moveTo(o,y);x.lineTo(o+4,y);x.lineTo(o+8,y+5);x.lineTo(o+4,y+5);x.fill()})}emo(x,"👷",14,14,14)}],
+ globe:["World wide web",3,1.2,(x,f)=>{bg(x,"#000033");x.fillStyle="#fff";[[3,4],[24,7],[5,23],[22,24]].forEach(p=>x.fillRect(p[0],p[1],1,1));emo(x,["🌎","🌍","🌏"][f],14,14,20)}],
+ moon:["Moon",8,3.2,(x,f)=>{bg(x,"#0b1030");emo(x,["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][f],14,14,20)}],
+ banana:["Banana dance",6,.9,(x,f,n)=>{bg(x,"#7de3ff");emo(x,"🍌",14+S(f,n)*3,14-Math.abs(S(f,n))*3,19,S(f,n)*.35,f<n/2?1:-1)}],
+ heart:["Heartbreak",8,1.6,(x,f)=>{bg(x,"#ffb3e0");emo(x,f<5?"💖":"💔",14,14,f===1||f===3?20:16)}],
+ ufo:["Abduction",8,2,(x,f,n)=>{bg(x,"#101840");x.fillStyle="rgba(160,255,120,"+(.35+.2*S(f,n))+")";x.beginPath();x.moveTo(11,11);x.lineTo(17,11);x.lineTo(24,28);x.lineTo(4,28);x.fill();emo(x,"🐄",14,24-f*1.4,8,f*.4);emo(x,"🛸",14+S(f,n),8,16)}],
+ skull:["Skull",6,1.2,(x,f,n)=>{bg(x,"#1b1b1b");emo(x,"💀",14,14+(f%2),19,S(f,n)*.12);x.fillStyle=f<3?"#f00":"#700";x.fillRect(9,12,3,3);x.fillRect(16,12,3,3)}],
+ modem:["Dial-up",8,1.6,(x,f)=>{bg(x,"#cfe6ff");x.fillStyle="#777";x.fillRect(3,14,22,9);x.fillStyle="#444";x.fillRect(3,21,22,2);for(let i=0;i<5;i++){x.fillStyle=(f*3+i*5)%4<2?"#2f5":"#063";x.fillRect(6+i*4,17,2,2)}x.strokeStyle="#0a2a9c";x.lineWidth=1.3;for(let i=0;i<f%4;i++){x.beginPath();x.arc(14,14,4+i*4,3.7,5.7);x.stroke()}}],
+ lol:["LOL",8,1.6,(x,f,n)=>{bg(x,"#111");word(x,"LOL",HUE(f,n),14+S(f,n)*2)}],
+ brb:["BRB",4,2,(x,f)=>{bg(x,"#0a2a9c");word(x,"BRB",f<3?"#ffd800":"#5b74c9")}],
+ mail:["Mail",6,1.5,(x,f,n)=>{bg(x,"#2f7de0");emo(x,f<3?"📫":"📬",14,14-Math.abs(S(f,n))*2,19)}],
+ flame:["On fire",6,.8,(x,f,n)=>{bg(x,"#200");emo(x,"🔥",14,15,[20,22,21,23,20,22][f],S(f,n)*.08,f%2?-1:1);emo(x,"🎸",14,14,14)}]
+};
+const drawn={};
+function pixels(k){if(drawn[k])return drawn[k];const mv=k.startsWith("a:")&&MOVING[k.slice(2)],n=mv?mv[1]:1,c=el("canvas"),x=c.getContext("2d");c.width=Q*n;c.height=Q;
+ for(let f=0;f<n;f++){x.save();x.translate(Q*f,0);x.beginPath();x.rect(0,0,Q,Q);x.clip();if(mv)mv[3](x,f,n);else{bg(x,PAPER[Math.max(0,STILL.indexOf(k))&3]);emo(x,k,Q/2,Q/2,20)}x.restore()}
+ return drawn[k]={url:c.toDataURL(),n,s:mv?mv[2]:0}}
+function icon(e,k){k=String(k||"🎸");const st=e.style;e.dataset.k=k;st.animation="";st.backgroundPosition="";
+ if(/^u:[0-9a-f]{32}$/.test(k)){st.background="#fff url(/icon/"+k.slice(2)+") center/cover no-repeat";st.imageRendering="auto";return}
+ const p=pixels(k.startsWith("a:")&&!MOVING[k.slice(2)]?"🎸":k);st.background="url("+p.url+") 0 0/"+p.n*100+"% 100% no-repeat";st.imageRendering="pixelated";if(p.n>1)st.animation="icmove "+p.s+"s steps("+p.n+",jump-none) infinite"}
+const mkicon=(k,c)=>{const v=el("span","ic "+(c||""));icon(v,k);return v};
+let me={name:load("name",""),icon:load("icon","🎸"),away:""};let picked=false;
+ICONS.forEach(k=>{const b=el("button");b.type="button";b.setAttribute("aria-label","Icon "+k);b.append(mkicon(k));b.onclick=()=>{me.icon=k;picked=true;[...$("icons").children].forEach(z=>z.classList.toggle("on",z===b))};if(k===me.icon)b.className="on";$("icons").append(b)});
 $("sn").value=me.name;
 /* ---- sounds, made from scratch ---- */
 let AC,sound=load("sound",true);$("snd").checked=sound;
@@ -236,7 +277,7 @@ function fit(w){if(w.hidden)return;const H=innerHeight;if(small()&&NAMES[w.id]){
  const r=w.getBoundingClientRect();w.style.left=Math.max(0,Math.min(r.left,innerWidth-r.width))+"px";w.style.top=Math.max(0,Math.min(r.top,H-Math.min(r.height,H)))+"px"}
 function put(id,x,y,w,h){Object.assign($(id).style,{left:x+"px",top:y+"px",width:w+"px",height:h?h+"px":""})}
 function layout(){const W=Math.min(innerWidth-24,960),H=Math.min(innerHeight-44,620);
- put("wchat",(innerWidth-W)/2,10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-175),Math.max(4,Math.min(60,innerHeight/2-200)),Math.min(350,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
+ put("wchat",(innerWidth-W)/2,10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);put("wicon",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));put("wpass",Math.max(4,innerWidth/2-150),70,Math.min(300,innerWidth-8));put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-175),Math.max(4,Math.min(60,innerHeight/2-200)),Math.min(350,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
 function view(v){tick();$("wchat").classList.toggle("disc",v==="discord");$("vaj").classList.toggle("on",v!=="discord");$("vdi").classList.toggle("on",v==="discord");["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 $("vaj").onclick=()=>view("ajim");$("vdi").onclick=()=>view("discord");
@@ -280,7 +321,7 @@ const ago=ms=>{const m=Math.round(ms/60000);return m<60?m+" minutes":m<1440?Math
 let isig="";setInterval(()=>{const g=Object.values(B).filter(isIdle).map(b=>b.name).join();if(g!==isig){isig=g;buddies()}},10000);
 function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"],["bot","Imaginary Friends"],["off","Offline"]].filter(([k])=>k!=="bot"||Object.values(B).some(b=>b.src===k)).forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
   if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away||isIdle(b)?"aw":"",b.name+(b.away&&b.on?" (away)":isIdle(b)?" (idle)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
-let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":isIdle(b)?"Idle for "+ago(Date.now()-b.idle):b.on?"Signed on":"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");showProf($("iprof"),b.prof);$("iplab").textContent=b.name+"'s Profile";$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
+let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":isIdle(b)?"Idle for "+ago(Date.now()-b.idle):b.on?"Signed on":"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");showProf($("iprof"),b.prof);$("iplab").textContent=b.name+"'s Profile";$("ichange").hidden=b.name!==me.name;$("ireset").hidden=!(owner&&b.name!==me.name&&/^u:/.test(b.icon));$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
 $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
 let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;if(!net.silent())sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
 /* ---- everything the server will send arrives here ---- */
@@ -294,6 +335,7 @@ function iStop(){clearTimeout(tstop);if(tsent){tsent=0;net.typing(false)}}
 function onEvent(e){
  if(e.t==="typing"){if(B[e.name])typing(e.name,e.on);return}
  if(e.t==="msg")typing(e.from,false);if(e.t==="leave"||e.t==="idle"&&e.on)typing(e.name,false);if(e.t==="rename")typing(e.from,false);
+ if(e.t==="icon"&&B[e.name]){B[e.name].icon=e.icon;if(e.name===me.name){me.icon=e.icon;save("icon",e.icon);icon($("myic"),e.icon);pickUI()}if(!$("winfo").hidden&&cur&&cur.name===e.name)info(B[e.name])}
  if(e.t==="room")setRoom(e.name,e.days);
  if(e.t==="list"){B={};e.buddies.forEach(b=>{b.idle=b.idle>=0?Date.now()-b.idle:0;B[b.name]=b});buddies()}
  if(e.t==="join"){Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===e.buddy.name.toLowerCase())delete B[n]});B[e.buddy.name]=Object.assign({on:true},e.buddy,{idle:0});buddies();if(e.buddy.name===me.name&&net.silent())return;sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
@@ -327,6 +369,18 @@ $("pwhich").onchange=()=>$("plab").textContent=$("pwhich").value==="room"?"New r
 function pmsg(t,good){$("pmsg").textContent=t;$("pmsg").className=good?"good":"";$("pmsg").hidden=false}
 let pnext="";$("pform").onsubmit=e=>{e.preventDefault();if($("pnew").value!==$("pagain").value)return pmsg("The new passwords don't match.");pnext=$("pnew").value;if(net.passwd($("pwhich").value,$("pnow").value,pnext))pmsg("Changing...",true);else pmsg("Not changed. Still redialing...")};
 function passDone(e){if(!e.ok){pnext="";return pmsg(e.why)}if(e.which==="mine")net.newPw(pnext);pnext="";$("pform").reset();pmsg(e.which==="room"?"Room password changed. Friends will need the new one next time they sign on.":"Password changed. Any other device will ask for the new one.",true)}
+/* ---- icon picker ---- */
+const icq=(k,t)=>{const b=el("button");b.type="button";b.title=t||"";b.dataset.k=k;b.setAttribute("aria-label",t||"Icon "+k);b.append(mkicon(k));b.onclick=()=>{if(!net.icon(k))icmsg("Not changed. No connection right now.")};return b};
+function pickUI(){document.querySelectorAll("#iclist button").forEach(b=>b.classList.toggle("on",b.dataset.k===me.icon));if(icwait){icwait=false;icmsg("Looking good. That's your new icon.")}}
+let icwait=false;function icmsg(t){$("icmsg").textContent=t}
+function openIcons(){if(!$("ics").firstChild){Object.keys(MOVING).forEach(n=>$("icm").append(icq("a:"+n,MOVING[n][0])));STILL.forEach(k=>$("ics").append(icq(k)))}pickUI();hide("winfo");show("wicon")}
+$("myic").onclick=openIcons;$("myic").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openIcons()}};$("ichange").onclick=openIcons;$("ireset").onclick=()=>net.iconreset(cur.name);
+$("icup").onclick=()=>$("icfile").click();
+$("icfile").onchange=async()=>{const f=$("icfile").files[0];$("icfile").value="";if(!f)return;try{let b;
+  if(f.type==="image/gif"||/\.gif$/i.test(f.name)){if(f.size>512*1024)return icmsg("That GIF is "+Math.round(f.size/1024)+" KB. It needs to be under 500 KB.");b=await f.arrayBuffer()}
+  else{/* photos are cropped to a small square here, which also removes any hidden location info */
+   icmsg("Getting it ready...");const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(new Error("I can't open that picture."));im.src=u});const n=Math.min(im.naturalWidth,im.naturalHeight),c=el("canvas"),x=c.getContext("2d");c.width=c.height=128;x.imageSmoothingQuality="high";x.drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,128,128);URL.revokeObjectURL(u);b=await(await new Promise(r=>c.toBlob(r,"image/png"))).arrayBuffer()}
+  icwait=true;icmsg("Sending...");if(!net.upload(b)){icwait=false;icmsg("Not sent. No connection right now.")}}catch(x){icwait=false;icmsg(x.message||"That picture won't work.")}};
 $("nform").onsubmit=e=>{e.preventDefault();const n=$("nname").value.replace(/\s+/g," ").trim();if(!n||n===me.name)return;if(net.rename(n))hide("wprof");else sys("Not changed. Still redialing...")};
 /* ---- the live connection ---- */
 const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,alive=0,pend=null,first=true,quietly=false,paused=false,suspect=false,downAt=0,isQuiet=false,qt;
@@ -341,14 +395,14 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
  setInterval(()=>{const long=want&&!pend&&!document.hidden&&(paused||downAt&&Date.now()-downAt>8000);netline(!online||!long?"":paused?"You're using this on another device. Tap to switch here.":"No connection. Your messages will send when it's back.")},1000);
  function dial(){clearTimeout(timer);paused=false;const w=ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");let ok=false,dead=false;
   const giveup=setTimeout(()=>{if(!ok)w.close()},10000);
-  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw:tok?undefined:pw,tok:tok||undefined,keep:keep&&!tok,sid,seen,away:first&&quietly?undefined:me.away}))};
+  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:picked?me.icon:undefined,pw:tok?undefined:pw,tok:tok||undefined,keep:keep&&!tok,sid,seen,away:first&&quietly?undefined:me.away}))};
   w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(suspect){suspect=false;flush()}if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
    if(e.t==="moved"){dead=true;paused=true;return}
    if(e.t==="err"){dead=true;want=false;if(e.tok||e.why.includes("kicked")){tok="";save("tok","")}if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
-   if(e.t==="ok"){ok=true;tries=0;downAt=0;suspect=false;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(e.name!==me.name)mine(e.name);me.icon=e.icon;icon($("myic"),me.icon);me.away=e.away;$("baway").classList.toggle("on",!!e.away);isQuiet=false;if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}out.forEach(x=>x.sent=false);setTimeout(flush,50);return}
+   if(e.t==="ok"){ok=true;tries=0;downAt=0;suspect=false;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(e.name!==me.name)mine(e.name);me.icon=e.icon;picked=false;save("icon",me.icon);icon($("myic"),me.icon);me.away=e.away;$("baway").classList.toggle("on",!!e.away);isQuiet=false;if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}out.forEach(x=>x.sent=false);setTimeout(flush,50);return}
    if(e.t==="you")return mine(e.name);
    if(e.t==="passwd"){passDone(e);return}
-   if(e.t==="note"){got(e.cid);return sys(e.text)}
+   if(e.t==="note"){got(e.cid);if(icwait&&/picture/i.test(e.text)){icwait=false;return icmsg(e.text)}return sys(e.text)}
    if(e.t==="log"){const f=first&&!quietly;e.log.forEach(x=>{got(x.cid);line(x,f?1:2)});if(f)sys("You signed on at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".");if(first)["log","dlog"].forEach(k=>$(k).scrollTop=1e9);return}
    if(e.t==="msg")got(e.cid);
    if(online)onEvent(e);
@@ -362,7 +416,7 @@ const net=(()=>{let ws,want=false,pw="",tok="",keep=false,tries=0,timer,beat,ali
  function touched(){if(isQuiet){isQuiet=false;put({t:"quiet",on:false})}clearTimeout(qt);qt=setTimeout(()=>{if(online&&!document.hidden){isQuiet=true;put({t:"quiet",on:true})}},300000);if(paused&&want)wake()}
  ["pointerdown","keydown","wheel","touchmove"].forEach(t=>addEventListener(t,touched,{passive:true,capture:true}));touched();
  return{silent:()=>quietly,open(c,cb){pw=c.pw||"";tok=c.tok||"";keep=!!c.keep;quietly=!!c.tok;first=true;pend=cb;want=true;tries=0;downAt=0;if(!c.tok)out.length=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
-  send(text,f){if(owner&&text[0]==="/"){if(!put({t:"msg",text}))sys("That command needs a connection. Try again in a second.");return}out.push({cid:(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+String(Math.random()).slice(2)),text,fmt:f});flush()},away(t){put({t:"away",text:t})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},typing(on){put({t:"typing",on})},passwd(which,now,next){return put({t:"passwd",which,now,next,tok:tok||undefined})},newPw(p){if(pw)pw=p},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
+  send(text,f){if(owner&&text[0]==="/"){if(!put({t:"msg",text}))sys("That command needs a connection. Try again in a second.");return}out.push({cid:(self.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+String(Math.random()).slice(2)),text,fmt:f});flush()},away(t){put({t:"away",text:t})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},typing(on){put({t:"typing",on})},icon(k){return put({t:"icon",icon:k})},iconreset(n){put({t:"iconreset",name:n})},upload(b){if(!ws||ws.readyState!==1)return false;ws.send(b);return true},passwd(which,now,next){return put({t:"passwd",which,now,next,tok:tok||undefined})},newPw(p){if(pw)pw=p},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
   close(keepTok){want=false;paused=false;downAt=0;pw="";clearTimeout(timer);clearInterval(beat);if(!keepTok){put({t:"bye",tok:tok||undefined});save("tok","")}tok="";if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
 function kicked(why){signoff();fail(why)}
 function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
@@ -418,7 +472,7 @@ function start(n,cred){me.name=n;me.away="";myNames.clear();myNames.add(n);save(
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
  $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;online=true;
  net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})}
-function signoff(){net.close();online=false;owner=false;me.away="";$("baway").classList.remove("on");unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
+function signoff(){net.close();online=false;owner=false;me.away="";$("baway").classList.remove("on");unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
