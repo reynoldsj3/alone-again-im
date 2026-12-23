@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alone Again IM</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" href="/icon-192.png"><meta name="apple-mobile-web-app-title" content="Alone Again"><meta name="theme-color" content="#2d5fa6">
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
@@ -73,9 +74,10 @@ input.in,select.in{padding:3px;width:100%}
 #rcap button{padding:1px 6px;line-height:0;flex:none}#rcap svg{width:17px;height:17px}#rcap button:disabled{opacity:.45}
 @media(pointer:coarse){#rcap button{padding:4px 11px}#rcap svg{width:20px;height:20px}}
 #split{--z:1}
+#skytop{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2d5fa6;pointer-events:none}
 /* blue and yellow */
 #send{background:#ffd800;border-color:#fff3a0 #8a7000 #8a7000 #fff3a0;font-weight:bold}#send:active{background:#ffe75c}
-#signrow{display:flex;justify-content:space-between;align-items:flex-end}#signrow small{display:block;color:#444;font-size:10px;margin-top:6px}
+#signrow{display:flex;justify-content:space-between;align-items:flex-end}#signrow label{display:block;margin-bottom:2px}#signrow small{display:block;color:#444;font-size:10px;margin-top:6px}
 #go{width:98px;padding:4px;font-weight:bold;font-size:11px;text-align:center}
 #gochip{display:block;height:55px}#gochip svg{width:86px;height:55px;display:block;margin:auto}
 #go:hover .reel,#go:focus-visible .reel{animation-duration:1.2s}#go:active #gochip svg{transform:scale(.92)}
@@ -103,10 +105,10 @@ input.in,select.in{padding:3px;width:100%}
 /* iPhones zoom the whole page in when a text box is smaller than 16px */
 @media(pointer:coarse){input.in,select.in,#atxt,#typebox,.disc #typebox{font-size:16px!important}#split #typebox{font-size:max(16px,14px*var(--z,1))!important}}
 /* small screens: stay clear of the notch, the home bar and the rounded corners */
-@media(max-width:760px){#wchat{position:fixed;left:env(safe-area-inset-left)!important;right:env(safe-area-inset-right);top:env(safe-area-inset-top)!important;bottom:env(safe-area-inset-bottom);width:auto!important;height:auto!important}}
+@media(max-width:760px){html{background:#2d5fa6}#wchat{position:absolute;left:env(safe-area-inset-left)!important;right:env(safe-area-inset-right);top:env(safe-area-inset-top)!important;bottom:env(safe-area-inset-bottom);width:auto!important;height:auto!important}}
 /* phones: the sign on window fills the screen */
 @media(max-width:480px){
- #wsign{position:fixed;left:8px!important;right:8px;top:max(8px,env(safe-area-inset-top))!important;bottom:max(8px,env(safe-area-inset-bottom));width:auto!important;height:auto;max-height:none!important;font-size:16px}
+ #wsign{position:absolute;left:8px!important;right:8px;top:max(8px,env(safe-area-inset-top))!important;bottom:max(8px,env(safe-area-inset-bottom));width:auto!important;height:auto;max-height:none!important;font-size:16px}
  #wsign .bar{padding:7px 8px;font-size:16px}
  #signform{padding:12px;gap:10px;justify-content:space-between}
  #signform #logo{flex:1 1 0;min-height:118px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.25;padding:8px}
@@ -119,7 +121,7 @@ input.in,select.in{padding:3px;width:100%}
  #signing{justify-content:center;font-size:18px}#logo2{width:250px!important;margin:0 auto 10px!important}#steps{padding:10px 20px}
 }
 </style></head><body>
-<div id="desk"></div>
+<div id="desk"></div><div id="skytop" aria-hidden="true"></div>
 
 <form class="win" id="wsign" style="width:232px">
  <div class="bar"><span>Sign On</span></div>
@@ -129,7 +131,7 @@ input.in,select.in{padding:3px;width:100%}
   <label>Password<input class="in" id="pw" type="password" autocomplete="off" required maxlength="200"></label>
   <div>Buddy Icon<div id="icons"></div></div>
   <div id="serr" role="alert" hidden></div>
-  <div id="signrow"><div><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 25</small></div>
+  <div id="signrow"><div><label><input type="checkbox" id="keep"> Stay signed on</label><label><input type="checkbox" id="snd" checked> Play sounds</label><small>AAIM Beta 26</small></div>
    <button id="go" type="submit" aria-label="Sign On"><span id="gochip"></span></button></div>
  </div>
  <div class="body" id="signing" hidden><div id="logo2"></div><ol id="steps"><li>1. Connecting...</li><li>2. Verifying name and password...</li><li>3. Starting services...</li></ol></div>
@@ -137,7 +139,7 @@ input.in,select.in{padding:3px;width:100%}
 
 <section class="win" id="wchat" hidden>
  <div class="bar"><span id="budt"></span></div>
- <div class="menu"><button id="bbud" title="Show or hide the buddy list">Buddies</button><button id="baway">Away</button><button id="bprof">Profile</button><button id="bsnd">Sounds: On</button><button id="bout">Sign Off</button><button id="bhelp">Help</button></div>
+ <div class="menu"><button id="bbud" title="Show or hide the buddy list">Buddies</button><button id="baway">Away</button><button id="bprof">Profile</button><button id="bsnd">Alerts</button><button id="bout">Sign Off</button><button id="bhelp">Help</button></div>
  <div id="split">
   <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div></div>
   <div id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
@@ -164,13 +166,20 @@ input.in,select.in{padding:3px;width:100%}
    <dl><dt>/bots off</dt><dd>Send the imaginary friends home</dd><dt>/bots on</dt><dd>Let them back in</dd><dt>/forget Name</dt><dd>Take someone off the Offline list</dd><dt>Kick someone out</dt><dd>Click their name, then "Kick out for 10 minutes"</dd></dl>
    <p>Type commands in the message box and hit Send. What you type won't show up in the chat.</p></div>
   <h4>For everybody</h4>
-  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>The magnifying glasses above the chat</dd><dt>Your profile</dt><dd>Click Profile. People see it when they click your name</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
+  <dl><dt>Send</dt><dd>Enter. Shift+Enter starts a new line</dd><dt>Buddy info</dt><dd>Click any name in the Buddy List</dd><dt>Imaginary friends</dt><dd>Say their name: chip, dave, tapehiss or sarah</dd><dt>Bigger text</dt><dd>The magnifying glasses above the chat</dd><dt>Alerts</dt><dd>Get notified when the app is minimized. Sign Off stops them</dd><dt>Display name</dt><dd>Change it any time under Profile</dd><dt>Your profile</dt><dd>Click Profile. People see it when they click your name</dd><dt>Smileys</dt><dd>:-) :-( ;-) :-D :-P 8-) :-/ :-O</dd><dt>History</dt><dd>Messages are kept for 7 days, then they're gone</dd></dl>
  </div></div>
+</section>
+
+<section class="win" id="walert" style="width:310px" hidden>
+ <div class="bar"><span>Alerts</span><button type="button" data-min aria-label="Close">x</button></div>
+ <div class="body"><label><input type="checkbox" id="asnd"> Play sounds while it's open</label>
+  <label><input type="checkbox" id="apush"> Alert me when it's minimized</label>
+  <div class="in" id="astat" style="padding:7px;background:#fff;color:#000"></div></div>
 </section>
 
 <section class="win" id="wprof" style="width:350px" hidden>
  <div class="bar"><span>My Profile</span><button type="button" data-min aria-label="Close">x</button></div>
- <div class="body"><div>Select some words, then pick a style. Or pick first, then type.</div>
+ <div class="body"><form id="nform" class="row"><label class="g">Display name<input class="in" id="nname" maxlength="24" autocomplete="off"></label><button>Change</button></form><div>Select some words, then pick a style. Or pick first, then type.</div>
   <div id="pfmt"><button data-x="bold" title="Bold"><b>B</b></button><button data-x="italic" title="Italic"><i>I</i></button><button data-x="underline" title="Underline"><u>U</u></button><button data-size="2" title="Normal size">A</button><button data-size="4" title="Bigger">A+</button><button data-size="6" title="Biggest">A++</button><button id="ptc">Text Color</button><button id="phc">Highlight</button><div class="pop" id="ppop" hidden></div></div>
   <div class="in" id="ped" contenteditable="true" role="textbox" aria-multiline="true" aria-label="My profile" spellcheck="false"></div>
   <div class="row"><small id="pcount" class="g"></small><button id="pclear">Clear</button><button id="psave"><b>Save</b></button></div></div>
@@ -205,8 +214,8 @@ const SND={open(){for(let i=0;i<7;i++)tone(150+i*24,190+i*28,i*.055,.05,"sawtoot
 /* To use your own recordings, put file names here, e.g. open:"media/door-open.mp3". Empty = built-in sound. */
 const SOUND_FILES={open:"",close:"",send:"",recv:""};
 function play(n){if(!sound)return;if(SOUND_FILES[n]){const a=new Audio(SOUND_FILES[n]);a.volume=.6;a.play().catch(()=>{});return}try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();SND[n]()}catch(e){}}
-function setSound(v){sound=v;save("sound",v);$("bsnd").textContent="Sounds: "+(v?"On":"Off");$("snd").checked=v}setSound(sound);
-$("bsnd").onclick=()=>setSound(!sound);$("snd").onchange=e=>setSound(e.target.checked);
+function setSound(v){sound=v;save("sound",v);$("asnd").checked=$("snd").checked=v}setSound(sound);
+$("asnd").onchange=$("snd").onchange=e=>setSound(e.target.checked);
 /* ---- windows ---- */
 let z=10;const small=()=>innerWidth<=760,phone=()=>innerWidth<=480,NAMES={wchat:1};
 function front(w){w.style.zIndex=++z;document.querySelectorAll(".win").forEach(x=>x.classList.toggle("blur",x!==w));if(w.id==="wchat"){unread=0;tasks()}}
@@ -216,7 +225,7 @@ function fit(w){if(w.hidden)return;const H=innerHeight;if(small()&&NAMES[w.id]){
  const r=w.getBoundingClientRect();w.style.left=Math.max(0,Math.min(r.left,innerWidth-r.width))+"px";w.style.top=Math.max(0,Math.min(r.top,H-Math.min(r.height,H)))+"px"}
 function put(id,x,y,w,h){Object.assign($(id).style,{left:x+"px",top:y+"px",width:w+"px",height:h?h+"px":""})}
 function layout(){const W=Math.min(innerWidth-24,960),H=Math.min(innerHeight-44,620);
- put("wchat",(innerWidth-W)/2,10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);put("wprof",Math.max(4,innerWidth/2-175),Math.max(4,Math.min(60,innerHeight/2-200)),Math.min(350,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
+ put("wchat",(innerWidth-W)/2,10,W,H);put("waway",innerWidth/2-150,90,300);put("winfo",innerWidth/2-120,130,270);put("walert",Math.max(4,innerWidth/2-155),90,Math.min(310,innerWidth-8));put("wprof",Math.max(4,innerWidth/2-175),Math.max(4,Math.min(60,innerHeight/2-200)),Math.min(350,innerWidth-8));put("whelp",Math.max(4,innerWidth/2-165),Math.max(4,Math.min(60,innerHeight/2-240)),Math.min(330,innerWidth-8));fit($("wchat"));
  put("wsign",Math.max(0,innerWidth/2-116),Math.max(4,innerHeight/2-230),232);$("wsign").style.maxHeight=innerHeight-8+"px"}
 function view(v){tick();$("wchat").classList.toggle("disc",v==="discord");$("vaj").classList.toggle("on",v!=="discord");$("vdi").classList.toggle("on",v==="discord");["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 $("vaj").onclick=()=>view("ajim");$("vdi").onclick=()=>view("discord");
@@ -247,16 +256,16 @@ $("fcol").onclick=pal("c");$("fbg").onclick=pal("g");
 $("fsm").onclick=()=>pop("sm",p=>Object.keys(SM).forEach(k=>{const b=el("button");b.style.padding="2px 4px";b.append(smiley(k));b.onclick=()=>{const t=$("typebox");t.value+=(t.value&&!/\s$/.test(t.value)?" ":"")+k+" ";p.hidden=true;t.focus()};p.append(b)}));
 function stick(box,node){const near=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.append(node);while(box.children.length>900)box.firstChild.remove();if(near)box.scrollTop=box.scrollHeight}
 function sys(t){stick($("log"),el("p","sys",t));stick($("dlog"),el("div","sys",t))}
-let day="",seen=0;
+let day="",seen=0;const myNames=new Set();
 function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  const d=new Date(m.ts).toDateString();if(d!==day){if(day||old&&d!==new Date().toDateString())sys("--- "+new Date(m.ts).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+" ---");day=d}
- const mine=m.from===me.name,p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
+ const mine=m.src!=="bot"&&myNames.has(m.from),p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
  if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
 function buddies(){budpane(!$("wchat").classList.contains("nobud"));const L=$("blist");L.textContent="";[["web","Online"],["bot","Imaginary Friends"],["off","Offline"]].filter(([k])=>k!=="bot"||Object.values(B).some(b=>b.src===k)).forEach(([k,t])=>{const all=Object.values(B).filter(b=>(b.on?b.src:"off")===k),h=el("h3","",(closed[k]?"+ ":"- ")+t+" ("+all.length+")");h.tabIndex=0;h.onclick=()=>{closed[k]=!closed[k];buddies()};h.onkeydown=e=>{if(e.key==="Enter")h.onclick()};L.append(h);
-  if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away?"aw":"",b.name+(b.away&&b.on?" (away)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
-let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":b.on?(b.src==="web"?"On the website":"On Discord"):"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");showProf($("iprof"),b.prof);$("iplab").textContent=b.name+"'s Profile";$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
+  if(!closed[k])all.forEach(b=>{const d=el("div",k==="off"?"off":b.away||b.idle?"aw":"",b.name+(b.on&&b.idle?" (minimized)":b.away&&b.on?" (away)":""));d.tabIndex=0;d.title="Click for info";d.onclick=()=>info(b);d.onkeydown=e=>{if(e.key==="Enter")info(b)};L.append(d)})})}
+let cur;function info(b){cur=b;icon($("iic"),b.icon);$("iname").textContent=b.name;$("ifrom").textContent=b.src==="bot"?"Bot (not a real person)":b.idle&&b.on?"Signed on, app is minimized":b.on?"Signed on":"Offline";$("iwarn").textContent=warn[b.name]||0;$("iaway").textContent="";rich($("iaway"),b.on?(b.away||"I am available."):b.last?"Last on "+new Date(b.last).toLocaleString([],{weekday:"long",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"Not signed on.");showProf($("iprof"),b.prof);$("iplab").textContent=b.name+"'s Profile";$("ikick").hidden=!(owner&&b.on&&!b.owner&&b.src!=="bot");show("winfo")}
 $("iwarnb").onclick=()=>{warn[cur.name]=Math.min(100,(warn[cur.name]||0)+10);$("iwarn").textContent=warn[cur.name]};
 let room="";function setRoom(n,days){if(n===room)return;room=n;$("room").textContent="Chat Room: "+n;sys("Welcome to "+n+"."+(days?" Messages are kept for "+days+" days.":""))}
 /* ---- everything the server will send arrives here ---- */
@@ -266,22 +275,43 @@ function onEvent(e){
  if(e.t==="room")setRoom(e.name,e.days);
  if(e.t==="list"){B={};e.buddies.forEach(b=>B[b.name]=b);buddies()}
  if(e.t==="join"){Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===e.buddy.name.toLowerCase())delete B[n]});B[e.buddy.name]=Object.assign({on:true},e.buddy);buddies();sys(e.buddy.name+" has entered the room.");if(e.buddy.name!==me.name)play("open");checkAlone()}
- if(e.t==="leave"&&B[e.name]){B[e.name].on=false;B[e.name].away="";B[e.name].last=e.last;buddies();sys(e.name+" has left the room.");play("close");checkAlone()}
+ if(e.t==="idle"&&B[e.name]){B[e.name].idle=e.on;if(!e.on){B[e.name].away=e.away||"";B[e.name].icon=e.icon}buddies()}
+ if(e.t==="rename"){const from=e.from,to=e.buddy.name;delete B[from];Object.keys(B).forEach(n=>{if(!B[n].on&&n.toLowerCase()===to.toLowerCase())delete B[n]});B[to]=e.buddy;buddies();sys(from+" is now called "+to+".")}
+ if(e.t==="leave"&&B[e.name]){B[e.name].idle=false;B[e.name].on=false;B[e.name].away="";B[e.name].last=e.last;buddies();sys(e.name+" has left the room.");play("close");checkAlone()}
  if(e.t==="away"&&B[e.name]){B[e.name].away=e.text;buddies();sys(e.name+(e.text?" is away: "+e.text:" is back."))}
  if(e.t==="profile"&&B[e.name]){B[e.name].prof=e.prof;if(!$("winfo").hidden&&cur&&cur.name===e.name)showProf($("iprof"),e.prof)}
  if(e.t==="msg")line(e)
 }
+/* ---- alerts while minimized ---- */
+let owner=false,vapid="",swReg=null;
+const canPush="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&self===top;
+const swReady="serviceWorker" in navigator&&self===top?navigator.serviceWorker.register("/sw.js").then(()=>navigator.serviceWorker.ready).then(r=>swReg=r).catch(()=>null):Promise.resolve(null);
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent),home=matchMedia("(display-mode:standalone)").matches||navigator.standalone;
+function astat(t){$("astat").textContent=t}
+async function pushUI(){const r=canPush&&await swReady,sub=r&&await r.pushManager.getSubscription().catch(()=>null),on=!!(sub&&Notification.permission==="granted"&&load("push",false));$("apush").checked=on;$("apush").disabled=!canPush;
+ astat(!canPush?(self!==top?"Alerts need the full page. Open alone-again-im.reynoldsj3.workers.dev on its own.":iOS?"On iPhone, alerts only work from the home screen icon. If you added it before today, delete it, open this page in Safari, tap Share, then Add to Home Screen, and turn this on from there.":"This browser can't show alerts."):Notification.permission==="denied"?"Alerts are blocked. Turn them on for Alone Again in your phone or browser settings, then try again.":on?"Alerts are on. Minimize the app and you'll stay signed on for a day. Use Sign Off when you want to be left alone.":"Get a notification when somebody writes or signs on while this is minimized.")}
+const key64=k=>Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function resub(){if(!canPush||!load("push",false)||Notification.permission!=="granted")return;const r=await swReady,s=r&&await r.pushManager.getSubscription().catch(()=>null);if(s)net.push(s.toJSON())}
+$("apush").onchange=async()=>{const want=$("apush").checked;try{
+  if(!want){save("push",false);const r=await swReady,s=r&&await r.pushManager.getSubscription();if(s){net.nopush(s.endpoint);await s.unsubscribe()}return pushUI()}
+  if(await Notification.requestPermission()!=="granted")return pushUI();
+  astat("Turning on alerts...");const r=await swReady;let s=await r.pushManager.getSubscription();
+  if(s&&s.options&&s.options.applicationServerKey&&btoa(String.fromCharCode(...new Uint8Array(s.options.applicationServerKey)))!==btoa(String.fromCharCode(...key64(vapid)))){await s.unsubscribe();s=null}
+  s=s||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key64(vapid)});save("push",true);net.push(s.toJSON(),true);pushUI()
+ }catch(x){await pushUI();$("apush").checked=false;astat("That didn't work: "+x.message)}};
+$("bsnd").onclick=()=>{show("walert");pushUI()};
+$("nform").onsubmit=e=>{e.preventDefault();const n=$("nname").value.replace(/\s+/g," ").trim();if(!n||n===me.name)return;if(net.rename(n))hide("wprof");else sys("Not changed. Still redialing...")};
 /* ---- the live connection ---- */
-let owner=false;
 const net=(()=>{let ws,want=false,pw="",tries=0,timer,beat,alive=0,pend=null,fresh=true;
- const sid=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Math.random()).slice(2);
+ const sid=load("dev","")||(self.crypto&&crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));save("dev",sid);let tok="",keep=false;
  const put=o=>{if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}return false};
  function dial(){clearTimeout(timer);const w=ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws");let ok=false,dead=false;
   const giveup=setTimeout(()=>{if(!ok)w.close()},15000);
-  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw,sid,seen,away:me.away}))};
+  w.onopen=()=>{if(pend)pend.step(1);w.send(JSON.stringify({t:"hello",name:me.name,icon:me.icon,pw:tok?undefined:pw,tok:tok||undefined,keep:keep&&!tok,sid,seen,away:me.away}))};
   w.onmessage=m=>{if(w!==ws)return;alive=Date.now();if(m.data==="pong")return;let e;try{e=JSON.parse(m.data)}catch(x){return}
-   if(e.t==="err"){dead=true;want=false;if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
-   if(e.t==="ok"){ok=true;owner=e.owner;if(pend){pend.done();pend=null}else if(tries)sys("You're back online.");fresh=!seen;tries=0;return}
+   if(e.t==="err"){dead=true;want=false;if(e.tok||e.why.includes("kicked")){tok="";save("tok","")}if(pend){pend.fail(e.why);pend=null}else kicked(e.why);return}
+   if(e.t==="ok"){ok=true;owner=e.owner;vapid=e.vapid;if(e.tok){tok=e.tok;save("tok",tok)}if(document.hidden)put({t:"hide",on:true});resub();if(pend){pend.done();pend=null}else if(tries)sys("You're back online.");fresh=!seen;tries=0;return}
+   if(e.t==="you"){me.name=e.name;myNames.add(e.name);save("name",e.name);$("sn").value=e.name;$("budt").textContent="Alone Again IM - "+e.name;$("nname").value=e.name;return}
    if(e.t==="note")return sys(e.text);
    if(e.t==="log"){const f=fresh;e.log.forEach(x=>line(x,f?1:2));if(!f)return;return sys("You signed on at "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".")}
    if(online)onEvent(e)};
@@ -289,10 +319,10 @@ const net=(()=>{let ws,want=false,pw="",tries=0,timer,beat,alive=0,pend=null,fre
    if(!tries)sys("Connection lost. Redialing...");tries++;timer=setTimeout(dial,Math.min(20000,800*2**Math.min(tries,5)))}}
  /* phones cut the line when you switch apps: redial as soon as you come back */
  function wake(){if(!want||pend)return;if(!ws||ws.readyState>1){clearTimeout(timer);dial()}else if(ws.readyState===1){const t=Date.now();ws.send("ping");setTimeout(()=>{if(want&&ws.readyState===1&&alive<t){const o=ws;o.onclose=null;o.close();if(!tries)sys("Connection lost. Redialing...");tries++;dial()}},4000)}}
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake()});addEventListener("online",wake);
- return{open(p,cb){pw=p;pend=cb;want=true;tries=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
-  send(text,f){return put({t:"msg",text,fmt:f})},away(t){put({t:"away",text:t})},profile(p){return put({t:"profile",prof:p})},kick(n){put({t:"kick",name:n})},
-  close(){want=false;pw="";clearTimeout(timer);clearInterval(beat);put({t:"bye"});if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
+ document.addEventListener("visibilitychange",()=>{put({t:"hide",on:document.hidden});if(!document.hidden){wake();if(swReg&&swReg.getNotifications)swReg.getNotifications().then(l=>l.forEach(n=>n.close())).catch(()=>{})}});addEventListener("online",wake);
+ return{open(c,cb){pw=c.pw||"";tok=c.tok||"";keep=!!c.keep;pend=cb;want=true;tries=0;dial();clearInterval(beat);beat=setInterval(()=>{if(ws&&ws.readyState===1)ws.send("ping")},25000)},
+  send(text,f){return put({t:"msg",text,fmt:f})},away(t){put({t:"away",text:t})},profile(p){return put({t:"profile",prof:p})},rename(n){return put({t:"rename",name:n})},push(sub,test){return put({t:"push",sub,test})},nopush(endpoint){put({t:"nopush",endpoint})},kick(n){put({t:"kick",name:n})},
+  close(keepTok){want=false;pw="";clearTimeout(timer);clearInterval(beat);if(!keepTok){put({t:"bye",tok:tok||undefined});save("tok","")}tok="";if(ws){const w=ws;ws=null;setTimeout(()=>w.close(),300)}}}})();
 function kicked(why){signoff();fail(why)}
 function fail(why){$("signing").hidden=true;$("signform").hidden=false;$("serr").textContent=why;$("serr").hidden=false;layout()}
 /* ---- profiles: styled pieces of text, never raw HTML ---- */
@@ -314,13 +344,13 @@ let pfor="";const ppal=(id,cmd)=>$(id).onclick=()=>{const p=$("ppop");if(!p.hidd
 ppal("ptc","foreColor");ppal("phc","hiliteColor");
 $("ped").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();document.execCommand("insertLineBreak");count()}};$("ped").oninput=count;
 $("ped").addEventListener("paste",e=>{e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain").replace(/\r/g,"").slice(0,1000))});$("ped").addEventListener("drop",e=>e.preventDefault());
-$("bprof").onclick=()=>{const b=B[me.name];$("ppop").hidden=true;sel=null;editProf(b&&b.prof);show("wprof")};
+$("bprof").onclick=()=>{$("nname").value=me.name;const b=B[me.name];$("ppop").hidden=true;sel=null;editProf(b&&b.prof);show("wprof")};
 $("pclear").onclick=()=>{editProf([]);$("ped").focus()};
 $("psave").onclick=()=>{if(plen()>1000){$("pcount").textContent="Too long! Keep it to 1000 letters.";return}if(net.profile(readProf())){hide("wprof");sys("Profile saved. Click your name to see it.")}else sys("Not saved. Still redialing...")};
 $("bhelp").onclick=()=>{$("hown").hidden=!owner;show("whelp")};
 $("ikick").onclick=()=>{net.kick(cur.name);hide("winfo")};
 /* the same message, drawn for Discord View */
-function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web"||m.src==="bot")b.append(el("i","",m.src==="bot"?"BOT":"AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(m.from===me.name)$("dlog").scrollTop=1e9}
+function dmsg(m,old){const d=el("div"),p=el("p"),b=el("b","",m.from);b.append(el("small","",new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})));if(m.src==="web"||m.src==="bot")b.append(el("i","",m.src==="bot"?"BOT":"AAIM"));p.append(b);rich(p,m.text);d.append(mkicon(m.icon),p);if(old===1)d.style.opacity=.65;stick($("dlog"),d);if(myNames.has(m.from))$("dlog").scrollTop=1e9}
 /* ---- sending ---- */
 let lastSent=0;function send(){const t=$("typebox"),v=t.value.trim();if(!v)return;if(Date.now()-lastSent<400)return;if(!net.send(v,Object.assign({},F))){sys("Not sent. Still redialing...");return}lastSent=Date.now();t.value="";$("pop").hidden=true;play("send");if(me.away)back()}
 const touch=matchMedia("(pointer:coarse)").matches;
@@ -340,14 +370,16 @@ function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.
 $("bbud").onclick=()=>budpane($("wchat").classList.contains("nobud"));
 $("grip").onpointerdown=e=>{const g=$("grip"),x=e.clientX,w=$("pbud").offsetWidth;g.setPointerCapture(e.pointerId);g.onpointermove=m=>$("pbud").style.width=Math.max(100,Math.min($("split").offsetWidth-240,w+m.clientX-x))+"px";g.onpointerup=g.onpointercancel=()=>g.onpointermove=null};
 /* ---- sign on and off ---- */
-$("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g," ").trim(),p=$("pw").value;if(!n||!p||!$("signing").hidden)return;
- me.name=n;me.away="";save("name",n);save("icon",me.icon);play("send");$("serr").hidden=true;$("signform").hidden=true;$("signing").hidden=false;if(document.activeElement)document.activeElement.blur();
+$("keep").checked=load("keep",false);
+$("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g," ").trim(),p=$("pw").value;if(!n||!p||!$("signing").hidden)return;save("keep",$("keep").checked);play("send");start(n,{pw:p,keep:$("keep").checked})};
+function start(n,cred){me.name=n;me.away="";myNames.clear();myNames.add(n);save("name",n);save("icon",me.icon);$("serr").hidden=true;$("signform").hidden=true;$("signing").hidden=false;if(document.activeElement)document.activeElement.blur();
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
  $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;online=true;
- net.open(p,{step:i=>li[i].className="go",fail:w=>{online=false;net.close();fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view("ajim");play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})};
-function signoff(){net.close();online=false;owner=false;me.away="";$("baway").classList.remove("on");unread=0;["wchat","waway","winfo","whelp","wprof"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
+ net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;budpane(!phone());icon($("myic"),me.icon);show("wchat");layout();view("ajim");play("open");after()},Math.max(0,(cred.tok?700:1500)-(Date.now()-t0)))}})}
+function signoff(){net.close();online=false;owner=false;me.away="";$("baway").classList.remove("on");unread=0;["wchat","waway","winfo","whelp","wprof","walert"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
+if(load("tok","")&&load("name",""))start(load("name",""),{tok:load("tok","")});
 })();
 </script></body></html>
