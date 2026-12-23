@@ -183,6 +183,7 @@ input.in,select.in{padding:3px;width:100%}
 @keyframes nope{20%,60%{margin-left:-9px}40%,80%{margin-left:9px}}.nope{animation:nope .38s}
 @media(prefers-reduced-motion:reduce){.nope{animation:none}.mac #foot button{transition:none}}
 .mac .win:not(#wsign) .bar{color:var(--t)}.mac .win:not(#wsign) #send,.mac .win:not(#wsign) #psave,.mac #wchat .menu .mn>button[aria-expanded=true]{text-shadow:none}.mac:not(.dark) #foot button.on:after{background:#fff;box-shadow:0 0 6px 3px #2f86ee}.mac:not(.dark) .win.blur:not(#wsign) .bar{color:#747782}
+@media(max-width:760px){.mac:has(#wchat.shade){background:var(--sky)}.mac #wchat.shade{background:none!important}.mac #wchat.shade #split{visibility:hidden}.mac #wchat.shade .bar{border-radius:0 0 8px 8px!important;box-shadow:0 6px 18px rgba(0,0,0,.45)}.mac #wchat.shade #foot{box-shadow:0 60px 0 60px #c9cbd3;clip-path:inset(0 0 -60px 0)}.mac.dark #wchat.shade #foot{background:linear-gradient(#5b5f6e,#25272f);box-shadow:0 60px 0 60px #25272f}}
 .mac:not(.dark) .win:not(#wsign){box-shadow:0 10px 32px rgba(0,20,60,.45)}.mac:not(.dark) #wchat #foot{border-color:#fff}.mac:not(.dark) .win:not(#wsign) .in:not(.ic):not(#ped):not(#iprof){box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
 /* ---- PC in the dark: what a 1999 dark mode might have been. same bevels, lights off. ---- */
 .pcd{background:#0a0c22;--g:#34343f}.pcd #skytop{background:#0a0c22}
@@ -221,7 +222,7 @@ input.in,select.in{padding:3px;width:100%}
 
 <section class="win" id="wchat" hidden>
  <div class="bar"><span id="budt"></span><div class="lights"><button type="button" id="lred" aria-label="Close (it won't)" title="Nice try"></button><button type="button" id="lyel" aria-label="Roll up the window" title="Roll up"></button><button type="button" id="lgrn" aria-label="Fill the screen" title="Fill the screen"></button></div></div>
- <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="opc">PC</button><button type="button" role="menuitemradio" id="omac">Mac</button><hr><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><button type="button" role="menuitem" id="zin">Bigger Text</button><button type="button" role="menuitem" id="zout">Smaller Text</button></div></div><button type="button" id="bhelp">Help</button><button type="button" id="bout">Sign Off</button></div>
+ <div class="menu" id="menu"><div class="mn"><button type="button" id="mvis" aria-haspopup="menu" aria-expanded="false">My AAIM</button><div class="dd" role="menu" aria-label="My AAIM" hidden><button type="button" role="menuitem" id="bsnd">Alerts...</button><button type="button" role="menuitem" id="bprof">Profile...</button><button type="button" role="menuitem" id="bicon">Buddy Icon...</button><button type="button" role="menuitem" id="baway">Away...</button><hr><button type="button" role="menuitem" id="bout">Sign Off</button></div></div><div class="mn"><button type="button" id="mdis" aria-haspopup="menu" aria-expanded="false">Display</button><div class="dd" role="menu" aria-label="Display" hidden><button type="button" role="menuitemradio" id="opc">PC</button><button type="button" role="menuitemradio" id="omac">Mac</button><hr><button type="button" role="menuitemradio" id="vaj">Classic</button><button type="button" role="menuitemradio" id="vdi">Dark</button><hr><button type="button" role="menuitem" id="zin">Bigger Text</button><button type="button" role="menuitem" id="zout">Smaller Text</button></div></div><button type="button" id="bhelp">Help</button></div>
  <div id="split">
   <div id="pbud"><div class="cap">Buddy List</div><div class="in" id="blist"></div></div>
   <div id="grip" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
@@ -293,7 +294,7 @@ input.in,select.in{padding:3px;width:100%}
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 38";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 39";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -360,9 +361,9 @@ function layout(){const M=mac()&&!small(),W=Math.min(innerWidth-24,M&&big?9999:9
 let big=false,os="pc",lights="light";
 /* four looks. the sign on window always stays PC Classic. */
 function dress(m,d){const c=document.body.classList;c.toggle("mac",m);c.toggle("dark",d);c.toggle("pcd",d&&!m);$(m?"menu":"foot").append($("clock"));document.querySelector("meta[name=theme-color]").content=m?(d?"#4b4e59":"#f4f4f6"):d?"#0a0c22":"#2d5fa6"}
-function view(){const was=mac(),m=os==="mac",d=lights==="dark";$("wchat").classList.toggle("disc",m);dress(m,d);tick();if(was!==m){big=false;$("wchat").classList.remove("shade");layout()}[["opc",!m],["omac",m],["vaj",!d],["vdi",d]].forEach(([k,on])=>{$(k).classList.toggle("on",on);$(k).setAttribute("aria-checked",on)});["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
+function view(){const was=mac(),m=os==="mac",d=lights==="dark";$("wchat").classList.toggle("disc",m);dress(m,d);tick();if(was!==m){big=false;if(rolled())roll(false);layout()}[["opc",!m],["omac",m],["vaj",!d],["vdi",d]].forEach(([k,on])=>{$(k).classList.toggle("on",on);$(k).setAttribute("aria-checked",on)});["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
 const nope=()=>{const w=$("wchat");w.classList.remove("nope");void w.offsetWidth;w.classList.add("nope")};$("wchat").addEventListener("animationend",e=>{if(e.animationName==="nope")e.target.classList.remove("nope")});
-$("lred").onclick=nope;$("lyel").onclick=()=>small()?nope():$("wchat").classList.toggle("shade");$("lgrn").onclick=()=>{if(small())return nope();$("wchat").classList.remove("shade");big=!big;layout()};
+$("lred").onclick=nope;$("lyel").onclick=()=>roll(!rolled());$("lgrn").onclick=()=>{if(rolled())return roll(false);if(small())return nope();big=!big;layout()};
 const pick=(o,t)=>{os=o||os;lights=t||lights;save("os",os);save("tone",lights);view()};
 $("opc").onclick=()=>pick("pc");$("omac").onclick=()=>pick("mac");$("vaj").onclick=()=>pick(0,"light");$("vdi").onclick=()=>pick(0,"dark");
 document.querySelectorAll(".win").forEach(w=>{w.addEventListener("pointerdown",()=>front(w));const b=w.querySelector(".bar");
@@ -400,7 +401,7 @@ let day="",seen=0;const myNames=new Set();
 function line(m,old){if(m.id){if(m.id<=seen)return;seen=m.id}
  const d=new Date(m.ts).toDateString();if(d!==day){if(day||old&&d!==new Date().toDateString())sys("--- "+new Date(m.ts).toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"})+" ---");day=d}
  const mine=m.src!=="bot"&&myNames.has(m.from),p=el("p",mine?"me":"them"),b=el("b","",m.from),s=el("span");b.append(el("small",""," ("+new Date(m.ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"})+")"),": ");s.style.cssText=css(m.fmt||{});nite(s,m.fmt||{});rich(s,m.text);p.append(b,s);if(old===1)p.style.opacity=.65;stick($("log"),p);dmsg(m,old);
- if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(!chatShown()){missed++;budpane(true)}if(document.hidden){unread++;tasks()}}}
+ if(mine)$("log").scrollTop=1e9;else if(!old){play("recv");if(!chatShown()){missed++;budpane(!$("wchat").classList.contains("nobud"))}if(document.hidden){unread++;tasks()}}}
 /* ---- buddies ---- */
 let B={},warn={};const closed={};
 /* idle: 5 minutes without touching the app, or since it was minimized */
@@ -564,10 +565,11 @@ const awayOn=v=>{$("baway").classList.toggle("on",v);$("mvis").classList.toggle(
 function back(){if(!me.away)return;me.away="";net.away("");awayOn(false)}
 $("baway").onclick=()=>show("waway");$("aset").onclick=()=>{me.away=$("atxt").value.trim()||AW[0];net.away(me.away);awayOn(true);hide("waway")};$("aback").onclick=()=>{back();hide("waway")};
 /* the bottom buttons light up for whatever is showing. a phone shows one at a time, a computer can show both. */
-let missed=0;const chatShown=()=>!phone()||$("wchat").classList.contains("nobud");
-function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v);$("bbud").textContent="Buddies ("+Object.values(B).filter(b=>b.on&&b.src!=="bot").length+")";const c=chatShown();if(c)missed=0;$("bchat").classList.toggle("on",c);$("bchat").textContent="Chat"+(missed?" ("+missed+" new)":"")}
-$("bbud").onclick=()=>budpane(phone()||$("wchat").classList.contains("nobud"));
-$("bchat").onclick=()=>{const was=chatShown();budpane(false);if(!was)["log","dlog"].forEach(k=>$(k).scrollTop=1e9);if(!touch)$("typebox").focus()};
+let missed=0;const rolled=()=>$("wchat").classList.contains("shade"),chatShown=()=>!rolled()&&(!phone()||$("wchat").classList.contains("nobud"));
+function roll(on){$("wchat").classList.toggle("shade",on);if(on)$("typebox").blur();budpane(!$("wchat").classList.contains("nobud"));if(!on)["log","dlog"].forEach(k=>$(k).scrollTop=1e9)}
+function budpane(v){$("wchat").classList.toggle("nobud",!v);$("bbud").classList.toggle("on",v&&!rolled());$("bbud").textContent="Buddies ("+Object.values(B).filter(b=>b.on&&b.src!=="bot").length+")";const c=chatShown();if(c)missed=0;$("bchat").classList.toggle("on",c);$("bchat").textContent="Chat"+(missed?" ("+missed+" new)":"")}
+$("bbud").onclick=()=>{if(rolled()){roll(false);budpane(true);return}budpane(phone()||$("wchat").classList.contains("nobud"))};
+$("bchat").onclick=()=>{if(rolled()){roll(false);if(phone())budpane(false);return}const was=chatShown();budpane(false);if(!was)["log","dlog"].forEach(k=>$(k).scrollTop=1e9);if(!touch)$("typebox").focus()};
 /* ---- drop down menus ---- */
 const MN=[...document.querySelectorAll(".mn")].map(m=>({b:m.firstElementChild,d:m.lastElementChild}));
 function menu(x,key){MN.forEach(m=>{const o=m===x;m.d.hidden=!o;m.b.setAttribute("aria-expanded",o)});if(x&&key)x.d.firstElementChild.focus()}
@@ -583,7 +585,7 @@ function start(n,cred){me.name=n;me.away="";myNames.clear();myNames.add(n);save(
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
  $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;online=true;
  net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})}
-function signoff(){missed=0;menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
+function signoff(){missed=0;$("wchat").classList.remove("shade");menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon"].forEach(i=>$(i).hidden=true);$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
