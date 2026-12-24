@@ -40,6 +40,7 @@ const plain = t => t.replace(/\[([^\][\n]{1,80})\]\(https?:\/\/[^\s<>()]+\)/g, "
 // An away message: 200 letters, plus whatever its links need. Too much of that, and just the words are kept.
 const awayText = v => { const t = clean(v, 1000), w = plain(t); return w.length > 200 || String(v ?? "").length > 1000 || new TextEncoder().encode(t).length > 1000 ? clean(w, 200) : t; };
 const web = v => { try { return typeof v === "string" && v.length <= 420 && /^https?:\/\/[^\s<>()"]+$/i.test(v) && new URL(v).hostname.includes(".") ? v : undefined; } catch { return undefined; } };
+const peek = t => { const p = [...plain(t)]; return p.length > 180 ? p.slice(0, 180).join("") + "..." : p.join(""); };
 const botId = b => "bot:" + b.name.toLowerCase();
 const MAX_AWAYS = 20, IM_DAYS = 7;
 const pick = l => l[Math.floor(Math.random() * l.length)];
@@ -306,8 +307,8 @@ export class Room extends DurableObject {
     if (bot) { if (!bot.away || this.sql.exec("SELECT 1 FROM ims WHERE frm = ? AND dst = ? AND auto = 1 AND ts > ?", to, me, now - 30 * MIN).toArray().length) return this.botIM(bot, me, text, a.name); }
     // Away? Their message answers for them, but not over and over.
     if (who?.away && !this.sql.exec("SELECT 1 FROM ims WHERE frm = ? AND dst = ? AND auto = 1 AND text = ? AND ts > ?", to, me, who.away, now - 30 * MIN).toArray().length) this.imAdd(to, me, who.away, {}, 1, "");
-    // The alert says who, never what.
-    this.alert(this.asleep(me).filter(p => this.mine(p) === to).map(p => key(p.name)), { title: "Alone Again IM", body: "New IM from " + a.name, tag: "im-" + me, im: me, n: 1 });
+    // The alert shows who and what. Phones can hide the words on the lock screen in their own settings.
+    this.alert(this.asleep(me).filter(p => this.mine(p) === to).map(p => key(p.name)), { title: a.name + " (IM)", body: peek(text), tag: "im-" + me + "-" + now, im: me, n: 1 });
   }
   imList(ws, a, after) {
     const me = this.mine(a), by = new Map(), id = Number.isSafeInteger(after) && after > 0 ? after : 0;
@@ -446,7 +447,7 @@ export class Room extends DurableObject {
       if (HISTORY_DAYS) e.id = this.sql.exec("INSERT INTO log (ts, msg) VALUES (?, ?) RETURNING id", now, JSON.stringify(e)).one().id;
       this.all(e);
       this.botHear(text, a.name);
-      this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name, body: plain(text).length > 180 ? plain(text).slice(0, 180) + "..." : plain(text), tag: "msg-" + e.id, n: 1 });
+      this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name + " (Chat Room)", body: peek(text), tag: "msg-" + e.id, n: 1 });
     } else if (m.t === "away") {
       a.away = awayText(m.text); ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
