@@ -51,7 +51,7 @@ export const BOTS = [
     im: { on: [[/\b(drum|drums|drummer)\b/i, ["wait. do u play drums. do u have a ride", "last drummer left 2 go 2 dentist school"]], [/\b(hi|hey|hello|yo|sup)\b/i, ["sup {n}. im technically away", "hey. cant talk. (talks)"]]],
       say: ["ok im back but only 4 a sec", "we r called something else now. dont ask", "our demo is just hiss. ppl r calling it brave", "i recorded this IM. 4 track. its on side b", "gotta go. (stays)"] } },
 
-  { name: "SideBSarah", icon: "a:heart", away: "", call: /\b(side\s*b\s*sarah|sarah)\b/i, fmt: { b: 1, c: "#d6007f" },
+  { name: "SideBSarah", icon: "a:heart", away: "", call: /\b(side\s*b\s*sarah|sarah)\b/i, fmt: { b: 1, c: "#d6007f", t: 2 },
     profile: [{ x: "* * side b 4 life * *\n", b: 1, c: "#d6007f", g: "#ffb3e0", s: 1 }, { x: "\nsome ppl r like track 9. u have 2 wait 4 them.\n\n", i: 1, c: "#6a0dad" }, { x: "if ur reading this its prob about u" }],
     on: [
       [/\b(love|crush|heart|date|ex)\b/i, ["i made him a mixtape and he only listened 2 side a. so.", "love is just a song that skips"]],

@@ -32,7 +32,7 @@ async function same(a, b) {
 const hash = async x => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(x)))].map(b => b.toString(16).padStart(2, "0")).join("");
 function fmt(f) {
   const hex = v => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined;
-  return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, c: hex(f.c), g: hex(f.g) } : {};
+  return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, t: Number.isInteger(f.t) && f.t > 0 && f.t < 20 ? f.t : undefined, c: hex(f.c), g: hex(f.g) } : {};
 }
 
 const botId = b => "bot:" + b.name.toLowerCase();
@@ -47,6 +47,18 @@ function profile(p) {
     left -= x.length; out.push({ x, ...fmt(r) });
   }
   return out.some(r => r.x.trim()) ? out : [];
+}
+
+// Somebody's own Buddy List groups, who is in them, and which old IMs they've put away. Rebuilt piece by piece, never trusted.
+function prefs(p) {
+  const g = [], of = {}, shut = {}, ids = new Set(), ent = o => Object.entries(o && typeof o === "object" && !Array.isArray(o) ? o : {}).slice(0, 300).filter(([k]) => k.length <= 60 && k !== "__proto__");
+  for (const x of Array.isArray(p?.g) ? p.g.slice(0, 12) : []) {
+    const id = String(x?.id ?? "").replace(/[^a-z0-9]/g, "").slice(0, 12), n = clean(x?.n, 24); if (!id || !n || ids.has(id)) continue;
+    ids.add(id); g.push({ id, n });
+  }
+  for (const [k, v] of ent(p?.of)) if (ids.has(v)) of[k] = v;
+  for (const [k, v] of ent(p?.shut)) if (Number.isSafeInteger(v) && v > 0) shut[k] = v;
+  return { g, of, shut };
 }
 
 export class Room extends DurableObject {
@@ -68,6 +80,8 @@ export class Room extends DurableObject {
     try { this.sql.exec("ALTER TABLE profiles ADD COLUMN bg TEXT NOT NULL DEFAULT ''"); } catch {}
     // blocks: me doesn't want to hear from peer. Only me is ever told.
     this.sql.exec("CREATE TABLE IF NOT EXISTS blocks (me TEXT NOT NULL, peer TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (me, peer))");
+    // prefs: a person's own buddy groups. Only ever sent to that person.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS prefs (me TEXT PRIMARY KEY, body TEXT NOT NULL)");
     // here: who is signed on, including people whose app is minimized. subs: where to send alerts. tokens: "stay signed on".
     this.sql.exec("CREATE TABLE IF NOT EXISTS here (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, owner TEXT NOT NULL, away TEXT NOT NULL, live INTEGER NOT NULL, ts INTEGER NOT NULL)");
     // since: when they signed on, for "Online for...". Added later, so older rooms need the column.
@@ -233,6 +247,16 @@ export class Room extends DurableObject {
   mine(a) { return a.owner ? "@" + a.owner : key(a.name); }
   bot(p) { return BOTS.find(b => botId(b) === p); }
   blocked(me, peer) { return this.sql.exec("SELECT 1 FROM blocks WHERE me = ? AND peer = ?", me, peer).toArray().length > 0; }
+  prefsOf(me) { const r = this.sql.exec("SELECT body FROM prefs WHERE me = ?", me).toArray()[0]; return prefs(r ? JSON.parse(r.body) : {}); }
+  // A friend changed their screen name: keep them in the groups they were in.
+  prefsMove(old, k) {
+    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("UPDATE prefs SET me = ? WHERE me = ?", k, old);
+    for (const r of this.sql.exec("SELECT me, body FROM prefs").toArray()) {
+      const p = prefs(JSON.parse(r.body)); let hit = false;
+      for (const o of [p.of, p.shut]) { if (k in o) { delete o[k]; hit = true; } if (old in o) { o[k] = o[old]; delete o[old]; hit = true; } }
+      if (hit) this.sql.exec("UPDATE prefs SET body = ? WHERE me = ?", JSON.stringify(p), r.me);
+    }
+  }
   blocks(ws, a) { this.send(ws, { t: "blocks", list: this.sql.exec("SELECT peer, name FROM blocks WHERE me = ?", this.mine(a)).toArray() }); }
   // Everybody whose app is minimized or closed, minus this person and anyone who blocked them.
   asleep(from) { return [...this.parked(), ...this.people().map(w => this.at(w)).filter(p => p.hidden)].filter(p => { const id = this.mine(p); return id !== from && !this.blocked(id, from); }); }
@@ -290,7 +314,7 @@ export class Room extends DurableObject {
   // A name that isn't locked anymore could be picked up by somebody else, so its private messages go too.
   imWipe(k, locking) {
     // Locking a name for the first time doesn't get anybody out of being blocked.
-    this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) this.sql.exec("DELETE FROM blocks WHERE peer = ?", k);
+    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) this.sql.exec("DELETE FROM blocks WHERE peer = ?", k);
     this.sql.exec("DELETE FROM ims WHERE frm = ? OR dst = ?", k, k); this.sql.exec("DELETE FROM imread WHERE me = ? OR peer = ?", k, k);
     for (const w of this.people()) this.send(w, this.mine(this.at(w)) === k ? { t: "lock", on: false } : { t: "imgone", peer: k });
   }
@@ -420,6 +444,10 @@ export class Room extends DurableObject {
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
+    } else if (m.t === "prefs") {
+      const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, Profile. Then you can make groups." });
+      const p = prefs(m.p); this.sql.exec("INSERT OR REPLACE INTO prefs (me, body) VALUES (?, ?)", me, JSON.stringify(p));
+      for (const w of this.people()) if (w !== ws && this.mine(this.at(w)) === me) this.send(w, { t: "prefs", p });
     } else if (m.t === "block") {
       const me = this.mine(a), peer = String(m.to ?? "").slice(0, 60), who = this.face(peer);
       if (!m.on) this.sql.exec("DELETE FROM blocks WHERE me = ? AND peer = ?", me, peer);
@@ -446,7 +474,7 @@ export class Room extends DurableObject {
         this.sql.exec("DELETE FROM here WHERE k = ?", old); this.sql.exec("DELETE FROM seen WHERE k = ?", old);
         this.sql.exec("UPDATE subs SET k = ? WHERE k = ?", k, old); this.sql.exec("UPDATE tokens SET k = ? WHERE k = ?", k, old);
         if (this.profileOf(from).length || this.bgOf(from)) this.sql.exec("UPDATE OR REPLACE profiles SET k = ? WHERE k = ?", k, old);
-        if (!a.owner) { this.sql.exec("DELETE FROM blocks WHERE me = ?1 OR peer = ?1", k); this.sql.exec("UPDATE blocks SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE blocks SET peer = ? WHERE peer = ?", k, old); }
+        if (!a.owner) { this.prefsMove(old, k); this.sql.exec("DELETE FROM blocks WHERE me = ?1 OR peer = ?1", k); this.sql.exec("UPDATE blocks SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE blocks SET peer = ? WHERE peer = ?", k, old); }
         if (!a.owner && this.guest(old)) {
           this.sql.exec("DELETE FROM ims WHERE frm = ?1 OR dst = ?1", k); this.sql.exec("DELETE FROM imread WHERE me = ?1 OR peer = ?1", k);
           this.sql.exec("UPDATE ims SET frm = ? WHERE frm = ?", k, old); this.sql.exec("UPDATE ims SET dst = ? WHERE dst = ?", k, old);
@@ -558,7 +586,7 @@ export class Room extends DurableObject {
     this.send(ws, { t: "list", buddies: this.list() });
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
-    this.blocks(ws, a); this.imList(ws, a, m.im);
+    this.send(ws, { t: "prefs", p: this.prefsOf(this.mine(a)) }); this.blocks(ws, a); this.imList(ws, a, m.im);
     if (HISTORY_DAYS) { const log = this.history(now, seen); if (log.length) this.send(ws, { t: "log", log }); }
     this.send(ws, { t: "room", name: this.room, days: HISTORY_DAYS });
     if (back) this.all({ t: "idle", name, on: false, away: a.away, icon: a.icon });
