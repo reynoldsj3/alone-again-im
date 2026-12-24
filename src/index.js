@@ -35,6 +35,8 @@ function fmt(f) {
   return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, t: Number.isInteger(f.t) && f.t > 0 && f.t < 20 ? f.t : undefined, c: hex(f.c), g: hex(f.g) } : {};
 }
 
+// [words](https://address) reads as just the words in an alert.
+const plain = t => t.replace(/\[([^\][\n]{1,80})\]\(https?:\/\/[^\s<>()]+\)/g, "$1");
 const botId = b => "bot:" + b.name.toLowerCase();
 const MAX_AWAYS = 20, IM_DAYS = 7;
 const pick = l => l[Math.floor(Math.random() * l.length)];
@@ -283,7 +285,7 @@ export class Room extends DurableObject {
     return x;
   }
   im(ws, a, m, now) {
-    const me = this.mine(a), to = String(m.to ?? "").slice(0, 60), text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 600);
+    const me = this.mine(a), to = String(m.to ?? "").slice(0, 60), text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 1100);
     const cid = /^[\w-]{8,40}$/.test(m.cid) ? m.cid : "", no = why => this.send(ws, { t: "imno", to, why, cid: m.cid });
     if (!text) return;
     if (!this.canIM(me)) return no("You need your own password before you can send IMs. Pick one under My AAIM, Profile.");
@@ -414,7 +416,7 @@ export class Room extends DurableObject {
 
     if (m.t === "im") return this.im(ws, a, m, now);
     if (m.t === "msg") {
-      const text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 600);
+      const text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 1100);
       if (!text) return;
       // Each message has its own id, so one resent after a dropped line never shows up twice.
       const cid = /^[\w-]{8,40}$/.test(m.cid) ? m.cid : "";
@@ -440,7 +442,7 @@ export class Room extends DurableObject {
       if (HISTORY_DAYS) e.id = this.sql.exec("INSERT INTO log (ts, msg) VALUES (?, ?) RETURNING id", now, JSON.stringify(e)).one().id;
       this.all(e);
       this.botHear(text, a.name);
-      this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name, body: text.length > 180 ? text.slice(0, 180) + "..." : text, tag: "msg-" + e.id, n: 1 });
+      this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name, body: plain(text).length > 180 ? plain(text).slice(0, 180) + "..." : plain(text), tag: "msg-" + e.id, n: 1 });
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
