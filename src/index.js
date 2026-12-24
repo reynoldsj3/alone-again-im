@@ -37,16 +37,20 @@ function fmt(f) {
 
 // [words](https://address) reads as just the words in an alert.
 const plain = t => t.replace(/\[([^\][\n]{1,80})\]\(https?:\/\/[^\s<>()]+\)/g, "$1");
+// An away message: 200 letters, plus whatever its links need. Too much of that, and just the words are kept.
+const awayText = v => { const t = clean(v, 1000), w = plain(t); return w.length > 200 || String(v ?? "").length > 1000 || new TextEncoder().encode(t).length > 1000 ? clean(w, 200) : t; };
+const web = v => { try { return typeof v === "string" && v.length <= 420 && /^https?:\/\/[^\s<>()"]+$/i.test(v) && new URL(v).hostname.includes(".") ? v : undefined; } catch { return undefined; } };
 const botId = b => "bot:" + b.name.toLowerCase();
 const MAX_AWAYS = 20, IM_DAYS = 7;
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
 // A profile is a list of styled pieces of text. Anything unexpected is thrown away.
 function profile(p) {
-  const out = []; let left = 1000;
+  const out = []; let left = 1000, links = 0;
   for (const r of Array.isArray(p) ? p.slice(0, 120) : []) {
     const x = String(r?.x ?? "").replace(/[^\P{C}\n]/gu, "").slice(0, left); if (!x) continue;
-    left -= x.length; out.push({ x, ...fmt(r) });
+    left -= x.length; const h = links < 30 ? web(r.h) : undefined; if (h) links++;
+    out.push({ x, ...fmt(r), h });
   }
   return out.some(r => r.x.trim()) ? out : [];
 }
@@ -444,7 +448,7 @@ export class Room extends DurableObject {
       this.botHear(text, a.name);
       this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name, body: plain(text).length > 180 ? plain(text).slice(0, 180) + "..." : plain(text), tag: "msg-" + e.id, n: 1 });
     } else if (m.t === "away") {
-      a.away = clean(m.text, 200); ws.serializeAttachment(a); this.mark(a, 1);
+      a.away = awayText(m.text); ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
     } else if (m.t === "prefs") {
       const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, Profile. Then you can make groups." });
@@ -457,7 +461,7 @@ export class Room extends DurableObject {
       else if (who && peer !== me && !this.bot(peer) && this.sql.exec("SELECT COUNT(*) AS n FROM blocks WHERE me = ?", me).one().n < 200) this.sql.exec("INSERT OR REPLACE INTO blocks (me, peer, name) VALUES (?, ?, ?)", me, peer, who.name);
       this.blocks(ws, a);
     } else if (m.t === "awaysave" || m.t === "awaydel") {
-      const text = clean(m.text, 200), list = this.awaysOf(a.name).filter(x => x !== text);
+      const text = awayText(m.text), list = this.awaysOf(a.name).filter(x => x !== text);
       if (!text) return;
       if (m.t === "awaysave") {
         if (list.length >= MAX_AWAYS) return this.send(ws, { t: "aways", list: this.awaysOf(a.name), why: "You have " + MAX_AWAYS + " saved. Delete one first." });
@@ -580,7 +584,7 @@ export class Room extends DurableObject {
     if (!this.room) { const last = st.kv.get("room"), o = ROOMS.filter(r => r !== last); this.room = o[Math.floor(Math.random() * o.length)] || last || "The Basement"; st.kv.put("room", this.room); }
     st.kv.put("roomTs", now);
 
-    a = { ip: a.ip, since: a.since, on: (back && old.since) || now, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : clean(m.away, 200) };
+    a = { ip: a.ip, since: a.since, on: (back && old.since) || now, sid, name, owner, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : awayText(m.away) };
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
