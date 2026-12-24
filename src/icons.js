@@ -1,6 +1,6 @@
 // Buddy icons people can pick from. The same lists are in public/index.html.
 export const STILL = [..."🎸🥁📼💾💀👽🔥💔🐸🎧🍕🌽🎹🎤🎷🎺📻💿📟📞🎮🕹️👾🤖😎😈🤡🤠🥸🤓😴🙃👻🎃🐱🐶🐺🦄🐢🦖🦈🐝🍔🌮🍩🍪🥤☕🍌🏀⚾🏈🛹🚗🚀🛸⭐🌈⚡❄️🌙🌵🌹🖤💖💋👑💎🎄☠️☯️🎱🎲✌️🤘".matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)].map(m => m[0]);
-export const MOVING = ["chip", "tape", "eq", "disco", "dig", "globe", "moon", "banana", "heart", "ufo", "skull", "modem", "lol", "brb", "mail", "flame"];
+export const MOVING = ["chip", "tape", "eq", "disco", "dig", "globe", "moon", "banana", "heart", "ufo", "skull", "modem", "lol", "brb", "mail", "flame", "crt"];
 
 // An uploaded picture has to really be a GIF or PNG, and not huge.
 export function picture(b) {

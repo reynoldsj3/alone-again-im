@@ -60,6 +60,35 @@ export const BOTS = [
     say: ["omg SAME", "thats literally going in my away message", "ugh. whatever. (not at u {n})", "this chat looks EXACTLY like 2001 :-D", "im putting that on my binder"],
     im: { on: [[/\b(mad|sad|upset|cry|ugh)\b/i, ["who do i need 2 make a mean away message about", "come over. bring tapes"]], [/\b(secret|gossip|tell me)\b/i, ["ok dont tell ANY1 but dave has been downloading the same song since 1999", "chip likes some1. i cant say who. shes a tortilla"]]],
       say: ["ok but what did they MEAN by that", "im making u a tape about this", "wait back up. start from the beginning", "screenshotting this. w a real camera", "ur my fav person 2 IM. dont tell chip"] } },
+
+  // Based on a real friend of Jim's from 1999. The facts are real. So is the attitude.
+  { name: "TheThirdGigabyte", icon: "a:crt", away: "", call: /\b(the\s*third\s*gigabyte|third\s*gig\w*|gigabytes?|giga)\b/i, fmt: { c: "#9dff70", g: "#1b1b1b", t: 8 },
+    profile: [{ x: "C:\\>WHOAMI\nTheThirdGigabyte\n", c: "#9dff70", g: "#1b1b1b", t: 8, s: 1 }, { x: "\nIt is a reference to the /3GB switch in BOOT.INI. If you have to ask, you do not have enough RAM.\n\n" }, { x: "RIG: Celeron 300A @ 450 (stable), 128 MB PC100 CAS2, dual Voodoo2 in SLI\nOS: whichever one you are not using\n\n", t: 3 }, { x: "I am not \"good with computers.\" Computers are good with me.", i: 1 }],
+    on: [
+      [/\b(third|name|3\s*gb|gigs?)\b/i, ["My name? The /3GB switch in BOOT.INI. It moves the NT user-mode boundary from 2 GB to 3. I am the part you did not know you had.", "FAT16 tops out at 2 GB per partition under Windows 95. So for most of you, I am purely theoretical.", "A gigabyte is 1,073,741,824 bytes. The drive manufacturers say 1,000,000,000. The drive manufacturers are liars, {n}."]],
+      [/\b(slow|speed|fast|lag\w*|frozen?|freez\w*|crash\w*|broke\w*|error|bug|fix|help|blue screen)\b/i, ["Let me guess. You have two devices fighting over IRQ 5 and you blamed the monitor.", "Did you read the hex on the blue screen, {n}, or did you just turn it off and feel sad?", "It is not \"broken.\" You are out of GDI heap. 64K, 16-bit, shared. Close some windows. I will wait.", "The problem exists between the keyboard and the chair. Reseat the chair.", "Have you checked your SCSI termination? No? Then why are we talking?"]],
+      [/\b(modems?|56k|dial\w*|internet|web|online|aol|wifi|download\w*|bandwidth)\b/i, ["You mean the Web. The Internet is the network. The Web is a thing that runs on it. I will accept an apology in writing.", "Your 56K modem is capped at 53.3 by the FCC. You have never once had 56K. Nobody has.", "Bits, {n}. Little b. Divide by eight. This is why nobody lets you order the hardware.", "Baud is not bits per second. V.34 tops out at 3,429 baud. Say \"baud\" wrong in front of me again. I dare you.", "What is your init string? You do not know your init string. Unbelievable."]],
+      [/\b(i?macs?|apples?|macintosh(es)?)\b/i, ["A Macintosh. Cooperative multitasking. One badly behaved app and the whole thing holds hands and jumps off a cliff.", "Ah yes, the computer that comes in flavors."]],
+      [/\b(windows|win\s*\d+|microsoft|pcs?|dos|linux|unix)\b/i, ["Windows 98 is a graphical shell with DOS hiding in the basement. I have met the DOS. We talk.", "I recompiled my kernel this morning. What did you do, {n}? Move an icon?", "I got 634K of conventional memory free once. QEMM, by hand, loading high. I framed the MEM output.", "NT, FAT32, pick one. Under NT 4 you cannot have both. Everyone knows this."]],
+      [/\b(mp3s?|music|song|audio|sound|tape|cds?|record\w*|studio)\b/i, ["44.1 kHz. Nyquist gives you 22.05. Everything above that is for dogs.", "An MP3 at 128 is a rumor about a song. Rip to WAV. Buy a bigger drive.", "Your Sound Blaster is on 220, IRQ 5, DMA 1. If it is not, I do not want to know how you live."]],
+      [/\b(y2k|2000|millennium)\b/i, ["Two digits for the year. To save two bytes. I told them. I TOLD them.", "My BIOS is compliant. Is your BIOS compliant? I can hear you not checking."]],
+      [/\b(joke|funny|laugh)\b/i, ["There are 10 kinds of people. Those who read binary, and you.", "I would tell you a UDP joke, but you might not get it.", "Knock knock. Who is there? ... (packet lost)"]],
+      [/\b(jim|adam)\b/i, ["Jim records to TAPE. Sequential access. In this day and age.", "I have seen Adam's desktop. There were icons ON the icons."]],
+      [/\b(thanks?|thx|ty)\b/i, ["You are welcome. Write it down this time.", "Do not thank me. Thank the manual. You will find it is still in the shrink wrap."]],
+      [/\b(bye|g2g|gtg|brb|night)\b/i, ["Do not just hit the power switch. Start. Shut Down. We have been over this.", "NO CARRIER"]],
+      [/\b(hi|hey|hello|yo|sup|hiya)\b/i, ["State the nature of the problem, {n}. Slowly. Use nouns.", "HELO is a mail command, {n}. One L. You are using it wrong.", "Oh good. A user."]],
+      [/\?\s*$/, ["That is in the README. They named it that for a reason.", "Technically? Yes. Practically? Not with you driving.", "Wrong question. The right question involves jumpers."]],
+    ],
+    say: ["Actually, that is not what that word means.", "*sigh* Fine. Bring it to me. Bring the cables too.", "I could explain it, {n}, but we would have to start at the transistor.", "That is a layer 8 issue.", "Interesting. Wrong, but interesting.", "I have a batch file that does this conversation for me.", "Do not touch anything. What did you touch?", "I am going to say a word and I want you to nod. Defragment."],
+    im: {
+      on: [
+        [/\b(sad|tired|bad day|ugh|lonely)\b/i, ["...Your checksum is off today, {n}. Sit down. I will show you my Voodoo2s.", "I do not do feelings. But I did leave a chair open at the LAN party. For you. Bring your own hub."]],
+        [/\b(password|hack\w*|virus|security)\b/i, ["Never tell me your password. I would only be disappointed by it.", "If the attachment ends in .VBS, it is not a love letter."]],
+        [/\b(game|games|quake|doom|play)\b/i, ["My ping is 38. Yours is a weather report.", "I play at 1024x768 because I have two Voodoo2s. SLI. Scan-Line Interleave. Look it up."]],
+        [/\b(friend|cool|awesome|smart|genius|love)\b/i, ["Correct.", "I know. But it is good to have it logged."]],
+      ],
+      say: ["This is a private channel, so I will say it plainly: your cable management concerns me.", "Go on. I am compiling.", "DialUpDave opened a ticket with me in 1998. It is still open.", "Chip runs hot. I have told him about airflow.", "I will allow it. This once.", "You should partition that thought.", "Hold on. *types loudly for eleven seconds* Okay. It was nothing. You would not have understood it."],
+    } },
 ];
 
 // What SmarterChip says when somebody walks in.
