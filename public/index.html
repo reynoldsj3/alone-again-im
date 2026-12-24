@@ -394,7 +394,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
  <div class="bar"><span>My Buddy Icon</span><button type="button" data-min aria-label="Close">x</button></div>
  <div class="body"><div class="in" id="iclist"><h4>Moving</h4><div class="icg" id="icm"></div><h4>Still</h4><div class="icg" id="ics"></div></div>
   <button id="icup">Use my own picture or GIF...</button><input type="file" id="icfile" accept="image/gif,image/png,image/jpeg,image/webp,image/*" hidden>
-  <div id="icmsg">GIFs can be up to 500 KB. Find old ones at <a href="https://gifcities.org/" target="_blank" rel="noopener">GifCities</a>.</div></div>
+  <div id="icmsg">GIFs can be up to 500 KB. Find old ones at <a href="https://gifcities.org/" target="_blank" rel="noopener noreferrer">GifCities</a>.</div></div>
 </section>
 
 <section class="win" id="walert" style="width:310px" hidden>
@@ -431,7 +431,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 59";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 60";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -744,6 +744,12 @@ $("apush").onchange=async()=>{const want=$("apush").checked;try{
  }catch(x){await pushUI();$("apush").checked=false;astat("That didn't work: "+x.message)}};
 $("aio").onchange=()=>{save("io",$("aio").checked);resub()};
 $("bsnd").onclick=()=>{$("aio").checked=wantIO();show("walert");pushUI()};
+/* links leave the app. browsers already do that with a new tab, but an iPhone home screen app opens a little window of its own, so hand the address to Safari instead.
+   Apple doesn't document x-safari-, so if nothing happens, open it the ordinary way. */
+const toSafari=navigator.standalone===true&&self===top&&+(/(?:OS |Version\/)(\d+)/.exec(navigator.userAgent)||[])[1]>=17;
+if(toSafari)document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented||a.closest("[contenteditable]")||!/^https?:$/.test(a.protocol)||a.origin===location.origin)return;e.preventDefault();
+ const url=a.href,evs=["blur","pagehide"];let left=false;const gone=()=>{left=true};evs.forEach(t=>addEventListener(t,gone));document.addEventListener("visibilitychange",gone);location.href="x-safari-"+url;
+ setTimeout(()=>{evs.forEach(t=>removeEventListener(t,gone));document.removeEventListener("visibilitychange",gone);if(!left&&!document.hidden)window.open(url,"_blank","noopener")},900)});
 let locked=false; /* does my screen name have its own password? always true for Jim and Adam */
 function openPass(){const first=!owner&&!locked;$("pform").reset();$("pmsg").hidden=true;$("plab").textContent=first?"Your password":"New password";$("pagain").previousSibling.textContent=first?"Type it again":"New password again";
  $("pwhy").hidden=!first;$("pwl").hidden=!owner;$("pgl").hidden=true;$("pnl").hidden=first;$("pnow").required=!first;$("pgo").textContent=first?"Lock My Name":"Change It";$("wpass").querySelector(".bar span").textContent=first?"Pick a Password":"Change Password";hide("wadmin");show("wpass");fit($("wpass"))}
