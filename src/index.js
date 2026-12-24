@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { ROOMS, HISTORY_DAYS, HISTORY_MAX, RESERVED, MAX_PEOPLE, OFFLINE_DAYS } from "./config.js";
-import { BOTS, HELLO } from "./bots.js";
+import { BOTS, HELLO, HELP_FIRST } from "./bots.js";
 import { STILL, MOVING, picture } from "./icons.js";
 import { goodSub, makeKeys, send as sendPush } from "./push.js";
 
@@ -35,6 +35,7 @@ function fmt(f) {
   return f && typeof f === "object" ? { b: f.b ? 1 : 0, i: f.i ? 1 : 0, u: f.u ? 1 : 0, s: [0, 1, 2].includes(f.s) ? f.s : 0, c: hex(f.c), g: hex(f.g) } : {};
 }
 
+const botId = b => "bot:" + b.name.toLowerCase();
 const MAX_AWAYS = 20, IM_DAYS = 7;
 const pick = l => l[Math.floor(Math.random() * l.length)];
 
@@ -65,11 +66,15 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE INDEX IF NOT EXISTS ims_frm ON ims (frm, dst)"); this.sql.exec("CREATE INDEX IF NOT EXISTS ims_dst ON ims (dst, frm)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS imread (me TEXT NOT NULL, peer TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (me, peer))");
     try { this.sql.exec("ALTER TABLE profiles ADD COLUMN bg TEXT NOT NULL DEFAULT ''"); } catch {}
+    // blocks: me doesn't want to hear from peer. Only me is ever told.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS blocks (me TEXT NOT NULL, peer TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (me, peer))");
     // here: who is signed on, including people whose app is minimized. subs: where to send alerts. tokens: "stay signed on".
     this.sql.exec("CREATE TABLE IF NOT EXISTS here (k TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL, owner TEXT NOT NULL, away TEXT NOT NULL, live INTEGER NOT NULL, ts INTEGER NOT NULL)");
     // since: when they signed on, for "Online for...". Added later, so older rooms need the column.
     try { this.sql.exec("ALTER TABLE here ADD COLUMN since INTEGER NOT NULL DEFAULT 0"); } catch {}
     this.sql.exec("CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, k TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)");
+    // io: does this device want to hear about friends signing on and off?
+    try { this.sql.exec("ALTER TABLE subs ADD COLUMN io INTEGER NOT NULL DEFAULT 1"); } catch {}
     this.sql.exec("CREATE TABLE IF NOT EXISTS tokens (h TEXT PRIMARY KEY, k TEXT NOT NULL, owner TEXT NOT NULL, fp TEXT NOT NULL, ts INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS icons (id TEXT PRIMARY KEY, type TEXT NOT NULL, body BLOB NOT NULL, ts INTEGER NOT NULL)");
   }
@@ -115,7 +120,7 @@ export class Room extends DurableObject {
     const here = new Set([...this.people().map(w => key(this.at(w).name)), ...this.parked().map(p => p.k)]);
     return this.sql.exec("SELECT * FROM seen ORDER BY ts DESC LIMIT 50").toArray().filter(r => !here.has(r.k)).map(r => ({ name: r.name, icon: r.icon, away: "", src: "web", on: false, last: r.ts, pid: this.pid(r.name), bg: this.bgOf(r.name), prof: this.profileOf(r.name) }));
   }
-  list() { return [...this.people().map(w => this.buddy(this.at(w))), ...this.parked().map(p => ({ ...this.buddy(p), idle: Math.max(0, Date.now() - p.ts) })), ...this.offline(), ...(this.botsOn() ? BOTS.map(b => ({ name: b.name, icon: b.icon, away: b.away, src: "bot", on: true, prof: b.profile })) : [])]; }
+  list() { return [...this.people().map(w => this.buddy(this.at(w))), ...this.parked().map(p => ({ ...this.buddy(p), idle: Math.max(0, Date.now() - p.ts) })), ...this.offline(), ...(this.botsOn() ? BOTS.map(b => ({ name: b.name, icon: b.icon, away: b.away, src: "bot", on: true, pid: botId(b), prof: b.profile })) : [])]; }
   // Bot lines are never saved, and bots only ever answer people, never each other.
   botSay(bot, text, name, wait) {
     this.botNext = Date.now() + wait + 1200;
@@ -128,9 +133,25 @@ export class Room extends DurableObject {
     let bot = BOTS.find(b => b.call.test(text));
     if (!bot && this.people().filter(w => !this.at(w).hidden).length + this.parked().filter(p => Date.now() - p.ts < QUIET).length === 1) bot = Math.random() < 0.7 ? BOTS[0] : pick(BOTS.filter(b => !b.away));
     if (!bot) return;
-    const rest = text.replace(bot.call, " "), hit = bot.on.find(([r]) => r.test(rest));
-    let o = hit ? hit[1] : bot.say; const fresh = o.filter(l => l !== this.botLast); if (fresh.length) o = fresh;
-    this.botSay(bot, this.botLast = pick(o), name, 900 + Math.random() * 1500);
+    this.botSay(bot, this.botLast = this.botLine(bot, text, this.botLast ? [this.botLast] : []), name, 900 + Math.random() * 1500);
+  }
+  // What a bot says back. In an IM it has a few more lines. recent: lines to skip, so it doesn't repeat itself.
+  botLine(bot, text, recent, im) {
+    // Somebody having a truly bad time gets a straight answer, not a joke.
+    if (HELP_FIRST.test.test(text)) return HELP_FIRST.say;
+    const rest = im ? text : text.replace(bot.call, " "), hit = [...(im && bot.im?.on || []), ...bot.on].find(([r]) => r.test(rest));
+    const all = hit ? hit[1] : [...(im && bot.im?.say || []), ...(im ? bot.say.filter(l => !l.startsWith("(away)")) : bot.say)];
+    const fresh = all.filter(l => !recent.includes(l)); return pick(fresh.length ? fresh : all);
+  }
+  // A bot answers an IM. Each bot finishes one thought at a time per person.
+  botIM(bot, me, text, name) {
+    const id = botId(bot), wait = 1100 + Math.random() * 1600, slot = id + ">" + me; this.busy = this.busy || {};
+    if (this.busy[slot] > Date.now()) return; this.busy[slot] = Date.now() + wait;
+    const said = this.sql.exec("SELECT text FROM ims WHERE frm = ? AND dst = ? ORDER BY id DESC LIMIT 4", id, me).toArray().map(x => x.text);
+    const raw = this.botLine(bot, text, (this.saidRaw ||= {})[slot] || [], true); this.saidRaw[slot] = [raw, ...(this.saidRaw[slot] || [])].slice(0, 5);
+    let say = raw.replaceAll("{n}", name); if (said[0] === say) say = pick(bot.im?.say || bot.say).replaceAll("{n}", name);
+    setTimeout(() => { for (const w of this.people()) if (this.mine(this.at(w)) === me) this.send(w, { t: "typing", name: bot.name, on: true, im: id }); }, Math.max(0, wait - 1300));
+    setTimeout(() => { if (this.botsOn()) this.imAdd(id, me, say, HELP_FIRST.say === raw ? {} : bot.fmt, 0, ""); }, wait);
   }
   // a.on is on open connections; saved seats (they have a k) keep it in since.
   buddy(a) { const from = a.on || (a.k && a.since) || 0; return { up: from ? Math.max(0, Date.now() - from) : -1, pid: this.mine(a), bg: this.bgOf(a.name), name: a.name, icon: a.icon, away: a.away || "", src: "web", on: true, owner: !!a.owner, idle: a.idle ? Math.max(0, Date.now() - a.idle) : -1, prof: this.profileOf(a.name) }; }
@@ -163,7 +184,7 @@ export class Room extends DurableObject {
     const a = this.at(ws); if (!a.name || a.gone) return;
     ws.serializeAttachment({ ...a, gone: true }); this.gone(a, Date.now());
   }
-  gone(a, ts, quiet) { this.sql.exec("DELETE FROM here WHERE k = ?", key(a.name)); this.saw(a, ts); this.all({ t: "leave", name: a.name, last: ts, quiet }); }
+  gone(a, ts, quiet) { this.sql.exec("DELETE FROM here WHERE k = ?", key(a.name)); this.saw(a, ts); this.all({ t: "leave", name: a.name, last: ts, quiet }); if (!quiet) this.comeGo(a, false); }
   // The connection went quiet without signing off. Keep their seat.
   park(ws) {
     const a = this.at(ws); if (!a.name || a.gone) return;
@@ -181,9 +202,9 @@ export class Room extends DurableObject {
     return n;
   }
   // ---- alerts ----
-  alert(keys, data) {
+  alert(keys, data, io) {
     const v = this.ctx.storage.kv.get("vapid"), site = this.ctx.storage.kv.get("site"); if (!v) return;
-    for (const k of new Set(keys)) for (const s of this.sql.exec("SELECT * FROM subs WHERE k = ?", k).toArray())
+    for (const k of new Set(keys)) for (const s of this.sql.exec("SELECT * FROM subs WHERE k = ?", k).toArray().filter(s => !io || s.io))
       this.ctx.waitUntil(sendPush(s, data, v, site).then(code => {
         if (code === 404 || code === 410) this.sql.exec("DELETE FROM subs WHERE endpoint = ?", s.endpoint);
         else if (code >= 300) console.log("alert refused", new URL(s.endpoint).host, code);
@@ -210,9 +231,21 @@ export class Room extends DurableObject {
   // Who a conversation belongs to. Jim and Adam are always themselves, whatever name they use. A guest is their locked name.
   pid(name) { const k = key(name), n = this.ctx.storage.kv.get("names") || {}; return Object.hasOwn(n, k) ? "@" + n[k] : k; }
   mine(a) { return a.owner ? "@" + a.owner : key(a.name); }
-  canIM(p) { return p === "@jim" || p === "@adam" || !!this.guest(p); }
+  bot(p) { return BOTS.find(b => botId(b) === p); }
+  blocked(me, peer) { return this.sql.exec("SELECT 1 FROM blocks WHERE me = ? AND peer = ?", me, peer).toArray().length > 0; }
+  blocks(ws, a) { this.send(ws, { t: "blocks", list: this.sql.exec("SELECT peer, name FROM blocks WHERE me = ?", this.mine(a)).toArray() }); }
+  // Everybody whose app is minimized or closed, minus this person and anyone who blocked them.
+  asleep(from) { return [...this.parked(), ...this.people().map(w => this.at(w)).filter(p => p.hidden)].filter(p => { const id = this.mine(p); return id !== from && !this.blocked(id, from); }); }
+  // "BigSis just signed on." Not more than once every couple of minutes for the same person.
+  comeGo(a, on) {
+    const from = this.mine(a), k = from + on, now = Date.now(); this.told = this.told || {};
+    if (this.told[k] > now - 2 * MIN) return; this.told[k] = now;
+    this.alert(this.asleep(from).map(p => key(p.name)), { title: "Alone Again IM", body: a.name + (on ? " just signed on." : " just signed off."), tag: "io-" + from }, true);
+  }
+  canIM(p) { return !!this.bot(p) || p === "@jim" || p === "@adam" || !!this.guest(p); }
   // The name and icon to show for one side: signed on first, then whoever was here last.
   face(p) {
+    const bot = this.bot(p); if (bot) return { name: bot.name, icon: bot.icon, away: bot.away };
     const on = this.people().map(w => this.at(w)).find(a => this.mine(a) === p) || this.parked().find(a => this.mine(a) === p);
     if (on) return { name: on.name, icon: on.icon, away: on.away || "" };
     const was = this.sql.exec("SELECT name, icon FROM seen ORDER BY ts DESC").toArray().find(x => this.pid(x.name) === p);
@@ -233,13 +266,18 @@ export class Room extends DurableObject {
     if (to === me) return no("That's you.");
     const who = this.face(to);
     if (!this.canIM(to)) return no(who ? who.name + " can't get IMs yet. They have to pick their own password first." : "That person isn't around anymore.");
+    const bot = this.bot(to);
+    if (bot && !this.botsOn()) return no(bot.name + " went home. Jim or Adam can bring the bots back.");
+    if (this.blocked(me, to)) return no("You blocked " + who.name + ". Unblock them first, under Info.");
+    // Being blocked isn't announced, but nobody is left thinking it went through either.
+    if (this.blocked(to, me)) return no("That IM couldn't be delivered.");
     if (cid) { const dup = this.sql.exec("SELECT * FROM ims WHERE frm = ? AND dst = ? AND cid = ?", me, to, cid).toArray()[0]; if (dup) return this.send(ws, { t: "im", peer: to, name: who?.name, icon: who?.icon, m: this.imLine(dup, me) }); }
     this.imAdd(me, to, text, fmt(m.fmt), 0, cid);
+    if (bot) { if (!bot.away || this.sql.exec("SELECT 1 FROM ims WHERE frm = ? AND dst = ? AND auto = 1 AND ts > ?", to, me, now - 30 * MIN).toArray().length) return this.botIM(bot, me, text, a.name); }
     // Away? Their message answers for them, but not over and over.
     if (who?.away && !this.sql.exec("SELECT 1 FROM ims WHERE frm = ? AND dst = ? AND auto = 1 AND text = ? AND ts > ?", to, me, who.away, now - 30 * MIN).toArray().length) this.imAdd(to, me, who.away, {}, 1, "");
     // The alert says who, never what.
-    const asleep = [...this.parked(), ...this.people().map(w => this.at(w)).filter(p => p.hidden)].filter(p => this.mine(p) === to).map(p => key(p.name));
-    this.alert(asleep, { title: "Alone Again IM", body: "New IM from " + a.name, tag: "im-" + me, im: me });
+    this.alert(this.asleep(me).filter(p => this.mine(p) === to).map(p => key(p.name)), { title: "Alone Again IM", body: "New IM from " + a.name, tag: "im-" + me, im: me });
   }
   imList(ws, a, after) {
     const me = this.mine(a), by = new Map(), id = Number.isSafeInteger(after) && after > 0 ? after : 0;
@@ -250,7 +288,9 @@ export class Room extends DurableObject {
     this.send(ws, { t: "ims", read, list: [...by].map(([peer, msgs]) => ({ peer, msgs, ...(f => ({ name: f?.name, icon: f?.icon }))(this.face(peer)) })) });
   }
   // A name that isn't locked anymore could be picked up by somebody else, so its private messages go too.
-  imWipe(k) {
+  imWipe(k, locking) {
+    // Locking a name for the first time doesn't get anybody out of being blocked.
+    this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) this.sql.exec("DELETE FROM blocks WHERE peer = ?", k);
     this.sql.exec("DELETE FROM ims WHERE frm = ? OR dst = ?", k, k); this.sql.exec("DELETE FROM imread WHERE me = ? OR peer = ?", k, k);
     for (const w of this.people()) this.send(w, this.mine(this.at(w)) === k ? { t: "lock", on: false } : { t: "imgone", peer: k });
   }
@@ -269,7 +309,7 @@ export class Room extends DurableObject {
     // No awaits from here down. Make sure nothing changed while we were scrambling.
     const b = this.at(ws), g2 = this.guest(k);
     if (b.gone || key(b.name) !== k || g2?.hash !== g?.hash) return no("That didn't go through. Try again.");
-    if (!g) this.imWipe(k);
+    if (!g) this.imWipe(k, true);
     this.sql.exec("INSERT OR REPLACE INTO guests (k, salt, hash, ts) VALUES (?, ?, ?, ?)", k, salt, h, Date.now());
     this.sql.exec("DELETE FROM tokens WHERE k = ? AND h <> ?", k, mine);
     this.send(ws, { t: "passwd", ok: true, which: "mine" });
@@ -338,7 +378,7 @@ export class Room extends DurableObject {
       const now = Date.now(); if (m.on && now - (a.typed || 0) < 700) return;
       a.typed = m.on ? now : 0; ws.serializeAttachment(a);
       const to = m.to ? String(m.to) : "", s = JSON.stringify({ t: "typing", name: a.name, on: !!m.on, im: to ? this.mine(a) : undefined });
-      if (to && (!this.canIM(this.mine(a)) || !this.canIM(to))) return;
+      if (to && (!this.canIM(this.mine(a)) || !this.canIM(to) || this.blocked(to, this.mine(a)))) return;
       for (const w of this.people()) if (w !== ws && (!to || this.mine(this.at(w)) === to)) try { w.send(s); } catch {}
       return;
     }
@@ -372,15 +412,20 @@ export class Room extends DurableObject {
         return this.all({ t: "note", text: a.name + (on ? " let the bots back in." : " sent the bots home.") });
       }
       if (a.owner && /^\/[a-z]/i.test(text)) return this.send(ws, { t: "note", text: "That's not a command I know, so it wasn't sent. Click Help for the list." });
-      const e = { t: "msg", from: a.name, icon: a.icon, src: "web", text, fmt: fmt(m.fmt), ts: now, cid: cid || undefined };
+      const e = { t: "msg", from: a.name, pid: this.mine(a), icon: a.icon, src: "web", text, fmt: fmt(m.fmt), ts: now, cid: cid || undefined };
       if (HISTORY_DAYS) e.id = this.sql.exec("INSERT INTO log (ts, msg) VALUES (?, ?) RETURNING id", now, JSON.stringify(e)).one().id;
       this.all(e);
       this.botHear(text, a.name);
-      const me = key(a.name), asleep = [...this.parked().map(p => p.k), ...this.people().map(w => this.at(w)).filter(p => p.hidden).map(p => key(p.name))].filter(k => k !== me);
-      this.alert(asleep, { title: a.name, body: text.length > 180 ? text.slice(0, 180) + "..." : text, tag: "msg-" + e.id });
+      this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name, body: text.length > 180 ? text.slice(0, 180) + "..." : text, tag: "msg-" + e.id });
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
+    } else if (m.t === "block") {
+      const me = this.mine(a), peer = String(m.to ?? "").slice(0, 60), who = this.face(peer);
+      if (!m.on) this.sql.exec("DELETE FROM blocks WHERE me = ? AND peer = ?", me, peer);
+      else if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, Profile. Then you can block people." });
+      else if (who && peer !== me && !this.bot(peer) && this.sql.exec("SELECT COUNT(*) AS n FROM blocks WHERE me = ?", me).one().n < 200) this.sql.exec("INSERT OR REPLACE INTO blocks (me, peer, name) VALUES (?, ?, ?)", me, peer, who.name);
+      this.blocks(ws, a);
     } else if (m.t === "awaysave" || m.t === "awaydel") {
       const text = clean(m.text, 200), list = this.awaysOf(a.name).filter(x => x !== text);
       if (!text) return;
@@ -401,6 +446,7 @@ export class Room extends DurableObject {
         this.sql.exec("DELETE FROM here WHERE k = ?", old); this.sql.exec("DELETE FROM seen WHERE k = ?", old);
         this.sql.exec("UPDATE subs SET k = ? WHERE k = ?", k, old); this.sql.exec("UPDATE tokens SET k = ? WHERE k = ?", k, old);
         if (this.profileOf(from).length || this.bgOf(from)) this.sql.exec("UPDATE OR REPLACE profiles SET k = ? WHERE k = ?", k, old);
+        if (!a.owner) { this.sql.exec("DELETE FROM blocks WHERE me = ?1 OR peer = ?1", k); this.sql.exec("UPDATE blocks SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE blocks SET peer = ? WHERE peer = ?", k, old); }
         if (!a.owner && this.guest(old)) {
           this.sql.exec("DELETE FROM ims WHERE frm = ?1 OR dst = ?1", k); this.sql.exec("DELETE FROM imread WHERE me = ?1 OR peer = ?1", k);
           this.sql.exec("UPDATE ims SET frm = ? WHERE frm = ?", k, old); this.sql.exec("UPDATE ims SET dst = ? WHERE dst = ?", k, old);
@@ -431,7 +477,7 @@ export class Room extends DurableObject {
     } else if (m.t === "push") {
       const sub = goodSub(m.sub, this.env.PUSH_TEST_HOST), k = key(a.name);
       if (!sub) return this.send(ws, { t: "note", text: "Alerts didn't work on this device." });
-      this.sql.exec("INSERT OR REPLACE INTO subs (endpoint, k, p256dh, auth) VALUES (?, ?, ?, ?)", sub.endpoint, k, sub.p256dh, sub.auth);
+      this.sql.exec("INSERT OR REPLACE INTO subs (endpoint, k, p256dh, auth, io) VALUES (?, ?, ?, ?, ?)", sub.endpoint, k, sub.p256dh, sub.auth, m.io === false ? 0 : 1);
       this.sql.exec("DELETE FROM subs WHERE k = ? AND rowid NOT IN (SELECT rowid FROM subs WHERE k = ? ORDER BY rowid DESC LIMIT 4)", k, k);
       if (m.test) this.alert([k], { title: "Alone Again IM", body: "Alerts are on. You are never alone... again, baby.", tag: "test" });
     } else if (m.t === "nopush") {
@@ -512,12 +558,12 @@ export class Room extends DurableObject {
     this.send(ws, { t: "list", buddies: this.list() });
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
-    this.imList(ws, a, m.im);
+    this.blocks(ws, a); this.imList(ws, a, m.im);
     if (HISTORY_DAYS) { const log = this.history(now, seen); if (log.length) this.send(ws, { t: "log", log }); }
     this.send(ws, { t: "room", name: this.room, days: HISTORY_DAYS });
     if (back) this.all({ t: "idle", name, on: false, away: a.away, icon: a.icon });
     else {
-      this.alert(this.parked().map(p => p.k), { title: "Alone Again IM", body: name + " just signed on.", tag: "join-" + k });
+      this.comeGo(a, true);
       this.all({ t: "join", buddy: this.buddy(a) });
       // SmarterChip says hi, but not to the same person more than once every 10 minutes.
       this.met = this.met || {};
