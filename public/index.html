@@ -265,12 +265,15 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 .mac .ts{background:var(--drop);color:var(--t);border:1px solid var(--bd);border-radius:10px;font-family:"Lucida Grande","Lucida Sans",Verdana,sans-serif;animation-name:tsmac}@keyframes tsmac{from{transform:translateX(40px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ts{animation:none}}
 /* keyboard up on a phone that shrinks the page: the bottom buttons step aside until it closes */
+/* phones that lay the keyboard over the page: fit the window into the part you can still see (see keys) */
+.kb #wchat{top:calc(var(--kt) + env(safe-area-inset-top))!important;bottom:auto!important;height:calc(var(--kh) - env(safe-area-inset-top))!important}
+.kb #wchat #foot{display:none}.kb :is(#log,#ilog,#dlog,#idlog){min-height:40px}.kb #skytop{top:var(--kt)}
 @media(max-height:470px) and (max-width:480px){#wchat:has(#typebox:focus) #foot{display:none}:is(#log,#ilog,#dlog,#idlog){min-height:50px}}
 /* the color, highlight and smiley buttons */
 #fmt button:has(svg),#pfmt button:has(svg){display:inline-flex;align-items:center;justify-content:center;align-self:stretch;min-width:30px}
 .ti{width:19px;height:18px;display:block}#fsm .sm{width:18px;height:18px;display:block}#pop .sm{display:block;width:20px;height:20px}
-.ia{fill:#0000c8}.ibar{fill:#c40000;stroke:#777;stroke-width:.7}.ibg{fill:#0000c8;stroke:#777;stroke-width:.7}.hi .ia{fill:#fff}
-:is(.pcd,.dark) .ti:not(.hi) .ia{fill:#b9d0ff}.pcd .ibg{fill:var(--sel)}.mac .ibg{fill:#2f6fd0}
+.ia{fill:var(--d,#0000c8)}.ibg{fill:#0000c8;stroke:#777;stroke-width:.7}.hi .ia{fill:#fff}
+:is(.pcd,.dark) .ti:not(.hi) .ia{fill:var(--n,#b9d0ff)}.pcd .ibg{fill:var(--sel)}.mac .ibg{fill:#2f6fd0}
 #fmt{align-items:stretch}#fmt>.pop{bottom:calc(100% + 3px)}
 @media(pointer:coarse){#fmt>button{min-height:30px;min-width:31px}#fmt>button:has(svg),#pfmt button:has(svg){min-width:38px;min-height:30px}}
 /* size rows in the Display menu */
@@ -307,7 +310,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
   <div id="pchat"><div id="imtabs" role="tablist"></div><div class="cap" id="rcap"><span id="room">Chat Room</span></div><div class="cap" id="imcap"><span id="imwho"></span><button type="button" id="iminfo">Info</button></div>
    <div class="in" id="log" role="log" aria-live="polite"></div><div id="dlog"></div><div class="in" id="ilog" role="log" aria-live="polite"></div><div id="idlog"></div><div class="in" id="imhome"></div><div id="dwrap"><button type="button" id="down" aria-label="Go to the newest message" hidden><svg viewBox="0 0 14 14" width="13" height="13" aria-hidden="true"><path d="M7 1.5v10M2.5 7.5 7 12l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button></div><div id="typing" aria-live="off"></div>
    <div id="fmt"><button data-f="b" title="Bold"><b>B</b></button><button data-f="i" title="Italic"><i>I</i></button><button data-f="u" title="Underline"><u>U</u></button>
-    <button id="fsize" title="Text size">A</button><button id="fcol" title="Text color" aria-label="Text color"><svg class="ti" viewBox="0 0 19 18" aria-hidden="true"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/><path class="ibar" d="M2 14.5h15v3H2Z"/></svg></button><button id="fbg" title="Highlight" aria-label="Highlight"><svg class="ti hi" viewBox="0 0 19 18" aria-hidden="true"><path class="ibg" d="M1 .5h17v17H1Z"/><g transform="translate(0 1.7)"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/></g></svg></button><button id="fsm" title="Smileys" aria-label="Smileys"></button><div class="pop" id="pop" hidden></div></div>
+    <button id="fsize" title="Text size">A</button><button id="fcol" title="Text color" aria-label="Text color"><svg class="ti" viewBox="2 0 15 14.5" aria-hidden="true"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/></svg></button><button id="fbg" title="Highlight" aria-label="Highlight"><svg class="ti hi" viewBox="0 0 19 18" aria-hidden="true"><path class="ibg" d="M1 .5h17v17H1Z"/><g transform="translate(0 1.7)"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/></g></svg></button><button id="fsm" title="Smileys" aria-label="Smileys"></button><div class="pop" id="pop" hidden></div></div>
    <div class="row"><span class="ic big in" id="myic" role="button" tabindex="0" title="Change my buddy icon" aria-label="Change my buddy icon"></span><textarea class="in g" id="typebox" maxlength="600" aria-label="Message"></textarea><button id="send" style="height:58px"><b>Send</b></button></div>
   </div>
  </div>
@@ -366,7 +369,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 <section class="win" id="wprof" style="width:350px" hidden>
  <div class="bar"><span>My Profile</span><button type="button" data-min aria-label="Close">x</button></div>
  <div class="body"><form id="nform" class="row"><label class="g">Display name<input class="in" id="nname" maxlength="24" autocomplete="off"></label><button>Change</button></form><button type="button" id="pwopen">Change Password...</button><div>Select some words, or tap a line and hit <b>Whole Line</b>. Then pick a size, style or color.</div>
-  <div id="pfmt"><button id="pline">Whole Line</button><span class="gap"></span><button data-size="2" title="Normal size">A</button><button data-size="4" title="Bigger">A+</button><button data-size="6" title="Biggest">A++</button><span class="gap"></span><button data-x="bold" title="Bold"><b>B</b></button><button data-x="italic" title="Italic"><i>I</i></button><button data-x="underline" title="Underline"><u>U</u></button><span class="brk"></span><button id="ptc" title="Text color" aria-label="Text color"><svg class="ti" viewBox="0 0 19 18" aria-hidden="true"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/><path class="ibar" d="M2 14.5h15v3H2Z"/></svg></button><button id="phc" title="Highlight" aria-label="Highlight"><svg class="ti hi" viewBox="0 0 19 18" aria-hidden="true"><path class="ibg" d="M1 .5h17v17H1Z"/><g transform="translate(0 1.7)"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/></g></svg></button><button id="pbg">Background</button><div class="pop" id="ppop" hidden></div></div>
+  <div id="pfmt"><button id="pline">Whole Line</button><span class="gap"></span><button data-size="2" title="Normal size">A</button><button data-size="4" title="Bigger">A+</button><button data-size="6" title="Biggest">A++</button><span class="gap"></span><button data-x="bold" title="Bold"><b>B</b></button><button data-x="italic" title="Italic"><i>I</i></button><button data-x="underline" title="Underline"><u>U</u></button><span class="brk"></span><button id="ptc" title="Text color" aria-label="Text color"><svg class="ti" viewBox="2 0 15 14.5" aria-hidden="true"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/></svg></button><button id="phc" title="Highlight" aria-label="Highlight"><svg class="ti hi" viewBox="0 0 19 18" aria-hidden="true"><path class="ibg" d="M1 .5h17v17H1Z"/><g transform="translate(0 1.7)"><path class="ia" fill-rule="evenodd" d="M8.2 1.5h2.6L15.5 13h-2.9l-1-2.6H7.3L6.3 13H3.5ZM8.1 8.3h2.7L9.450 4.7Z"/></g></svg></button><button id="pbg">Background</button><div class="pop" id="ppop" hidden></div></div>
   <div class="in" id="ped" contenteditable="true" role="textbox" aria-multiline="true" aria-label="My profile" spellcheck="false"></div>
   <div class="row"><small id="pcount" class="g"></small><button id="pclear">Clear</button><button id="psave"><b>Save</b></button></div></div>
 </section>
@@ -381,7 +384,7 @@ body:not(.dark) #typebox[style*="--d"],body:not(.dark) #iprof span[style*="--d"]
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 52";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 53";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -484,7 +487,7 @@ const nite=(e,f)=>{if(!/^#[0-9a-f]{6}$/i.test(f.g||"")||f.g==="#ffffff"){e.style
 function daylit(c){if(!/^#[0-9a-f]{6}$/i.test(c||""))return "#000000";const v=[1,3,5].map(i=>parseInt(c.substr(i,2),16)/255);if(v[0]*.3+v[1]*.59+v[2]*.11<.7)return c;const mx=Math.max(...v),mn=Math.min(...v);return mx-mn<.08?"#70707c":"#"+v.map(x=>Math.round(255*((x-mn)/(mx-mn)*.48)).toString(16).padStart(2,"0")).join("")}
 function fmtUI(){$("typebox").style.cssText=css(F);nite($("typebox"),F);document.querySelectorAll("[data-f]").forEach(b=>b.classList.toggle("on",!!F[b.dataset.f]));$("fsize").textContent=["A","A+","A++"][F.s];tools();save("fmt",F)}
 /* the color buttons wear the colors you picked */
-function tools(){const g=F.g&&F.g!=="#ffffff"?F.g:"";$("fcol").querySelector(".ibar").style.fill=F.c;$("fbg").querySelector(".ibg").style.fill=g;$("fbg").querySelector(".ia").style.fill=g?inkOn(g):""}
+function tools(){const g=F.g&&F.g!=="#ffffff"?F.g:"";const A=$("fcol").style;if(F.c==="#000000"){A.removeProperty("--d");A.removeProperty("--n")}else{A.setProperty("--d",daylit(F.c));A.setProperty("--n",night(F.c))}$("fbg").querySelector(".ibg").style.fill=g;$("fbg").querySelector(".ia").style.fill=g?inkOn(g):""}
 $("fsm").append(smiley("8-)"));
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{F[b.dataset.f]^=1;fmtUI();$("typebox").focus()});
 $("fsize").onclick=()=>{F.s=(F.s+1)%3;fmtUI()};
@@ -714,7 +717,7 @@ document.addEventListener("selectionchange",()=>{const g=inPed();if(!g)return;if
 function resel(){const d=$("ped"),s=getSelection(),on=document.activeElement===d&&inPed();if(on&&(!on.collapsed||!sel||sel.collapsed))return;d.focus();if(sel&&d.contains(sel.startContainer)){s.removeAllRanges();s.addRange(sel)}}
 function style(cmd,v){resel();document.execCommand("styleWithCSS",false,true);if(!document.execCommand(cmd,false,v)&&cmd==="hiliteColor")document.execCommand("backColor",false,v);const g=inPed();if(g)sel=g.cloneRange();moved=false;count()}
 /* tapping these never takes the typing spot (or the keyboard) away, so nothing moves under your finger */
-["send","down"].forEach(k=>$(k).addEventListener("mousedown",e=>e.preventDefault()));
+["send","down","fmt"].forEach(k=>$(k).addEventListener("mousedown",e=>e.preventDefault()));
 ["pointerdown","mousedown"].forEach(t=>$("pfmt").addEventListener(t,e=>{if(e.target.closest("button"))e.preventDefault()}));
 /* handle the tap ourselves so the phone never takes the highlight away */
 let tx=0,ty=0;$("pfmt").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
@@ -749,6 +752,12 @@ const touch=matchMedia("(pointer:coarse)").matches;
 const after=()=>touch?$("typebox").blur():$("typebox").focus();
 $("typebox").addEventListener("input",iType);$("typebox").addEventListener("blur",iStop);
 $("send").onclick=()=>{send();after()};$("typebox").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();after()}};
+/* ---- the phone's keyboard. iPhones slide it over the page without saying so, which hid the text box. ---- */
+const VV=window.visualViewport;
+function keys(){const st=document.documentElement.style,H=document.documentElement.clientHeight,on=touch&&!!VV&&VV.scale<1.05&&document.activeElement===$("typebox")&&H-VV.height>100,had=document.body.classList.contains("kb");
+ if(on){const up=roof();st.setProperty("--kt",Math.max(0,VV.pageTop)+up+"px");st.setProperty("--kh",VV.height-up+"px")}
+ document.body.classList.toggle("kb",on);if(had&&!on)scrollTo(0,0)}
+if(VV){VV.addEventListener("resize",keys);VV.addEventListener("scroll",keys);["focus","blur"].forEach(t=>$("typebox").addEventListener(t,()=>[60,300,600].forEach(ms=>setTimeout(keys,ms))))}
 /* ---- magnifier: remembered on each device ---- */
 const ZOOM=[.85,1,1.2,1.4,1.7,2];let zi=load("zoom",1);if(!(zi in ZOOM))zi=1;
 function zoom(n){zi=Math.max(0,Math.min(ZOOM.length-1,n));save("zoom",zi);const L=BOX.map(k=>$(k)),low=BOX.map(k=>pin[k]);$("split").style.setProperty("--z",ZOOM[zi]);$("zout").disabled=!zi;$("zin").disabled=zi===ZOOM.length-1;L.forEach((b,i)=>{if(low[i])b.scrollTop=1e9})}
