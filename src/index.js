@@ -277,7 +277,7 @@ export class Room extends DurableObject {
     // Away? Their message answers for them, but not over and over.
     if (who?.away && !this.sql.exec("SELECT 1 FROM ims WHERE frm = ? AND dst = ? AND auto = 1 AND text = ? AND ts > ?", to, me, who.away, now - 30 * MIN).toArray().length) this.imAdd(to, me, who.away, {}, 1, "");
     // The alert says who, never what.
-    this.alert(this.asleep(me).filter(p => this.mine(p) === to).map(p => key(p.name)), { title: "Alone Again IM", body: "New IM from " + a.name, tag: "im-" + me, im: me });
+    this.alert(this.asleep(me).filter(p => this.mine(p) === to).map(p => key(p.name)), { title: "Alone Again IM", body: "New IM from " + a.name, tag: "im-" + me, im: me, n: 1 });
   }
   imList(ws, a, after) {
     const me = this.mine(a), by = new Map(), id = Number.isSafeInteger(after) && after > 0 ? after : 0;
@@ -416,7 +416,7 @@ export class Room extends DurableObject {
       if (HISTORY_DAYS) e.id = this.sql.exec("INSERT INTO log (ts, msg) VALUES (?, ?) RETURNING id", now, JSON.stringify(e)).one().id;
       this.all(e);
       this.botHear(text, a.name);
-      this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name, body: text.length > 180 ? text.slice(0, 180) + "..." : text, tag: "msg-" + e.id });
+      this.alert(this.asleep(this.mine(a)).map(p => key(p.name)), { title: a.name, body: text.length > 180 ? text.slice(0, 180) + "..." : text, tag: "msg-" + e.id, n: 1 });
     } else if (m.t === "away") {
       a.away = clean(m.text, 200); ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
