@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { ROOMS, HISTORY_DAYS, HISTORY_MAX, RESERVED, MAX_PEOPLE, OFFLINE_DAYS } from "./config.js";
+import { ROOMS, HISTORY_DAYS, HISTORY_MAX, RESERVED, MAX_PEOPLE, OFFLINE_DAYS, RENAME_DAYS, DEVICE_NAMES } from "./config.js";
 import { BOTS, HELLO, HELP_FIRST } from "./bots.js";
 import { STILL, MOVING, picture } from "./icons.js";
 import { goodSub, makeKeys, send as sendPush } from "./push.js";
@@ -105,6 +105,10 @@ export class Room extends DurableObject {
     try { this.sql.exec("ALTER TABLE here ADD COLUMN since INTEGER NOT NULL DEFAULT 0"); } catch {}
     // room: are they in the chat room, or just signed on? Everybody signed on before this existed was in it.
     try { this.sql.exec("ALTER TABLE here ADD COLUMN room INTEGER NOT NULL DEFAULT 1"); } catch {}
+    // awayat: when they went away, so they can be shown what they missed.
+    try { this.sql.exec("ALTER TABLE here ADD COLUMN awayat INTEGER NOT NULL DEFAULT 0"); } catch {}
+    // renames: the last time a person (u:), a name (n:) or a device (d:) changed screen names.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS renames (who TEXT PRIMARY KEY, ts INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, k TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)");
     // io: does this device want to hear about friends signing on and off?
     try { this.sql.exec("ALTER TABLE subs ADD COLUMN io INTEGER NOT NULL DEFAULT 1"); } catch {}
@@ -214,7 +218,7 @@ export class Room extends DurableObject {
   row(k) { return this.sql.exec("SELECT * FROM here WHERE k = ?", k).toArray()[0]; }
   // Signed on, but the app is minimized or the line dropped.
   parked() { const on = new Set(this.people().map(w => key(this.at(w).name))); return this.sql.exec("SELECT * FROM here ORDER BY ts").toArray().filter(r => !on.has(r.k)); }
-  mark(a, live, ts = Date.now()) { this.sql.exec("INSERT OR REPLACE INTO here (k, name, icon, owner, away, live, ts, since, room) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", key(a.name), a.name, a.icon, a.owner || "", a.away || "", live, ts, a.on || this.row(key(a.name))?.since || Date.now(), inRoom(a) ? 1 : 0); }
+  mark(a, live, ts = Date.now()) { this.sql.exec("INSERT OR REPLACE INTO here (k, name, icon, owner, away, live, ts, since, room, awayat) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", key(a.name), a.name, a.icon, a.owner || "", a.away || "", live, ts, a.on || this.row(key(a.name))?.since || Date.now(), inRoom(a) ? 1 : 0, a.away ? a.awayAt || 0 : 0); }
   // Really gone: signed off, kicked out, or away too long.
   leave(ws) {
     const a = this.at(ws); if (!a.name || a.gone) return;
@@ -240,7 +244,7 @@ export class Room extends DurableObject {
   // ---- alerts ----
   alert(keys, data, io) {
     const v = this.ctx.storage.kv.get("vapid"), site = this.ctx.storage.kv.get("site"); if (!v) return;
-    for (const k of new Set(keys)) for (const s of this.sql.exec("SELECT * FROM subs WHERE k = ?", k).toArray().filter(s => !io || s.io))
+    for (const k of new Set(keys)) if (!this.row(k)?.away) for (const s of this.sql.exec("SELECT * FROM subs WHERE k = ?", k).toArray().filter(s => !io || s.io))
       this.ctx.waitUntil(sendPush(s, data, v, site).then(code => {
         if (code === 404 || code === 410) this.sql.exec("DELETE FROM subs WHERE endpoint = ?", s.endpoint);
         else if (code >= 300) console.log("alert refused", new URL(s.endpoint).host, code);
@@ -284,6 +288,24 @@ export class Room extends DurableObject {
     if (this.botsOn() && !(this.met[k] > now - 10 * MIN)) { this.met[k] = now; setTimeout(() => { if (this.people().some(w => key(this.at(w).name) === k && inRoom(this.at(w)))) this.botSay(BOTS[0], pick(HELLO[a.owner] || HELLO.any), a.name, 900); }, 1300); }
   }
   exit(ws, a) { if (!inRoom(a)) return; a.room = false; ws.serializeAttachment(a); this.mark(a, 1); this.all({ t: "exit", name: a.name }); }
+  // ---- while you were away: IMs to them, and what was said in the room if they were in it ----
+  missed(ws, a, at) {
+    const me = this.mine(a), by = new Map();
+    if (this.canIM(me)) for (const x of this.sql.exec("SELECT * FROM ims WHERE dst = ? AND ts >= ? AND auto = 0 ORDER BY id", me, at).toArray()) {
+      if (this.bot(x.frm) || this.blocked(me, x.frm)) continue;
+      const g = by.get(x.frm) || { peer: x.frm, n: 0, last: [], ...(f => ({ name: f?.name, icon: f?.icon }))(this.face(x.frm)) }; g.n++; g.last = [...g.last, { ts: x.ts, text: peek(x.text) }].slice(-3); by.set(x.frm, g);
+    }
+    const room = inRoom(a) ? this.sql.exec("SELECT msg FROM log WHERE ts >= ? ORDER BY id", at).toArray().map(r => JSON.parse(r.msg)).filter(e => e.pid !== me && !(e.pid && this.blocked(me, e.pid))) : [];
+    this.send(ws, { t: "missed", at, ims: [...by.values()].reverse(), n: room.length, room: room.slice(-40).map(e => ({ from: e.from, ts: e.ts, text: peek(e.text) })) });
+  }
+  // ---- one name change every 30 days ----
+  ourDev(sid) { return !!sid && this.sql.exec("SELECT 1 FROM devs WHERE sid = ? AND k LIKE '@%'", sid).toArray().length > 0; }
+  nameNext(a) {
+    if (a.owner) return 0;
+    const k = key(a.name), who = ["n:" + k, this.guest(k) ? "u:" + this.uid(k) : a.sid && !this.ourDev(a.sid) ? "d:" + a.sid : ""];
+    const t = Math.max(0, ...who.map(w => this.sql.exec("SELECT ts FROM renames WHERE who = ?", w).toArray()[0]?.ts || 0)) + RENAME_DAYS * DAY;
+    return t > Date.now() ? t : 0;
+  }
   // ---- bans ----
   banned(k, uid, sid, ip) {
     const now = Date.now();
@@ -507,8 +529,10 @@ export class Room extends DurableObject {
       this.botHear(text, a.name);
       this.alert(this.asleep(this.mine(a), true).map(p => key(p.name)), { title: a.name + " (Chat Room)", body: peek(text), tag: "msg-" + e.id, n: 1 });
     } else if (m.t === "away") {
-      a.away = awayText(m.text); ws.serializeAttachment(a); this.mark(a, 1);
+      const was = a.away && a.awayAt;
+      a.away = awayText(m.text); a.awayAt = a.away ? was || now : 0; ws.serializeAttachment(a); this.mark(a, 1);
       this.all({ t: "away", name: a.name, text: a.away });
+      if (was && !a.away) this.missed(ws, a, was);
     } else if (m.t === "prefs") {
       const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, Profile. Then you can make groups." });
       const p = prefs(m.p); this.sql.exec("INSERT OR REPLACE INTO prefs (me, body) VALUES (?, ?)", me, JSON.stringify(p));
@@ -532,6 +556,7 @@ export class Room extends DurableObject {
     } else if (m.t === "rename") {
       const name = clean(m.name, 24), k = key(name), old = key(a.name), from = a.name;
       if (name === from) return;
+      const next = this.nameNext(a); if (next) return this.send(ws, { t: "note", text: "You can only change your screen name once every " + RENAME_DAYS + " days. You can change it again on " + new Date(next).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" }) + "." });
       const why = this.badName(name, a.owner) || (k !== old && (this.row(k) || this.people().some(w => w !== ws && key(this.at(w).name) === k)) ? "Somebody is already using that name. Pick another one." : "") || (k !== old && this.guest(k) ? "That name is taken. Pick another one." : "") || (!a.owner && this.banned(k) ? "That name is banned. Pick another one." : "");
       if (why) return this.send(ws, { t: "note", text: why });
       a.name = name; ws.serializeAttachment(a);
@@ -549,8 +574,12 @@ export class Room extends DurableObject {
         if (!a.owner) { this.sql.exec("DELETE FROM ids WHERE p = ?", k); this.sql.exec("UPDATE ids SET p = ? WHERE p = ?", k, old); }
         if (this.awaysOf(from).length) this.sql.exec("UPDATE OR REPLACE aways SET k = ? WHERE k = ?", k, old);
       }
+      if (!a.owner) {
+        this.sql.exec("UPDATE OR REPLACE devs SET k = ? WHERE k = ?", k, old); this.sql.exec("DELETE FROM renames WHERE who = ?", "n:" + old);
+        for (const w of ["n:" + k, this.guest(k) ? "u:" + this.uid(k) : a.sid && !this.ourDev(a.sid) ? "d:" + a.sid : ""]) if (w) this.sql.exec("INSERT OR REPLACE INTO renames (who, ts) VALUES (?, ?)", w, now);
+      }
       this.mark(a, 1); this.saw(a);
-      this.send(ws, { t: "you", name });
+      this.send(ws, { t: "you", name, next: this.nameNext(a) });
       this.all({ t: "rename", from, was: a.owner ? undefined : old, buddy: this.buddy(a) });
     } else if (m.t === "icon") {
       if (this.goodIcon(m.icon)) this.setIcon(a.name, m.icon);
@@ -628,6 +657,12 @@ export class Room extends DurableObject {
     const ban = !owner && this.banned(k, this.uid(mine || k), sid, a.ip);
     if (ban) return this.drop(ws, ban.until ? "You're banned until " + new Date(ban.until).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" }) + "." : "You're banned.", 4001);
 
+    // Signing off and back on under a new name is a name change too. Names with their own password don't count.
+    if (!owner && !mine && sid && !this.ourDev(sid)) {
+      const used = this.sql.exec("SELECT k FROM devs WHERE sid = ? AND ts > ? AND k NOT IN (SELECT k FROM guests)", sid, now - RENAME_DAYS * DAY).toArray().map(x => x.k);
+      if (!used.includes(k) && used.length >= DEVICE_NAMES) return this.drop(ws, "This device has already used " + DEVICE_NAMES + " screen names in the last " + RENAME_DAYS + " days. Sign on with one of those.");
+    }
+
     // Same name already here? Let the same browser, the same owner, or a dead connection be replaced.
     // (No awaits from here down, so two people can't grab one name at once.)
     if (this.at(ws).name || ws.readyState !== 1) return;
@@ -647,10 +682,11 @@ export class Room extends DurableObject {
     st.kv.put("roomTs", now);
 
     a = { ip: a.ip, since: a.since, on: (back && old.since) || now, sid, name, owner, room: back ? inRoom(old) : !m.v, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : awayText(m.away) };
+    const wasAt = back && old.away ? old.awayat : 0; if (a.away) a.awayAt = wasAt || now;
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
-    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), fresh: !m.tok, back, room: a.room, name, away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), fresh: !m.tok, back, room: a.room, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     this.send(ws, { t: "list", buddies: this.list() });
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
@@ -664,6 +700,7 @@ export class Room extends DurableObject {
       this.comeGo(a, true);
       this.all({ t: "join", buddy: this.buddy(a) });
     }
+    if (wasAt && !a.away) this.missed(ws, a, wasAt);
     st.delete("bad:" + a.ip);
   }
 
@@ -682,7 +719,7 @@ export class Room extends DurableObject {
     this.sql.exec("DELETE FROM tokens WHERE ts < ?", now - TOKEN_DAYS * DAY);
     let left = 0;
     for (const [k, v] of await st.list({ prefix: "ba" })) { if ((v.until || v) < now) await st.delete(k); else left++; }
-    this.prune(now); this.sql.exec("DELETE FROM bans WHERE until > 0 AND until < ?", now); this.sql.exec("DELETE FROM devs WHERE ts < ?", now - OFFLINE_DAYS * DAY);
+    this.prune(now); this.sql.exec("DELETE FROM bans WHERE until > 0 AND until < ?", now); this.sql.exec("DELETE FROM renames WHERE ts < ?", now - RENAME_DAYS * DAY); this.sql.exec("DELETE FROM devs WHERE ts < ?", now - OFFLINE_DAYS * DAY);
     const kept = this.sql.exec("SELECT (SELECT COUNT(*) FROM log) + (SELECT COUNT(*) FROM ims) AS n").one().n;
     if (open || idle) await st.setAlarm(now + MIN); else if (left) await st.setAlarm(now + 15 * MIN); else if (kept) await st.setAlarm(now + 360 * MIN);
   }

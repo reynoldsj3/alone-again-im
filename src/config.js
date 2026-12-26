@@ -20,3 +20,5 @@ export const RESERVED = ["jim", "adam", "jimreynolds", "adamfarley", "admin", "w
 export const OFFLINE_DAYS = 30;
 
 export const MAX_PEOPLE = 40;
+// Screen names: one change every 30 days, and no more than 3 different unlocked names from one device in that time. Jim and Adam are exempt.
+export const RENAME_DAYS = 30, DEVICE_NAMES = 3;
