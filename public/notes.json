@@ -1,5 +1,13 @@
 [
 {
+"v": "65.8.1",
+"d": "December 26, 2026",
+"n": [
+"Italics with a highlight don't get cut off in profiles anymore",
+"Slanted names on the Buddy List get their last letter back"
+]
+},
+{
 "v": "65.8",
 "d": "December 26, 2026",
 "n": [
