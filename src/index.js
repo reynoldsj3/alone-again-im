@@ -63,12 +63,14 @@ function prefs(p) {
     const id = String(x?.id ?? "").replace(/[^a-z0-9]/g, "").slice(0, 12), n = clean(x?.n, 24); if (!id || !n || ids.has(id)) continue;
     ids.add(id); g.push({ id, n });
   }
-  for (const [k, v] of ent(p?.of)) if (ids.has(v)) of[k] = v;
+  for (const [k, v] of ent(p?.of)) if (ids.has(v) || v === "web" || v === "bot") of[k] = v;
   for (const [k, v] of ent(p?.shut)) if (Number.isSafeInteger(v) && v > 0) shut[k] = v;
   // The built-in sections (web = Online, bot = Imaginary Friends, off = Offline) can be renamed or put away too.
   const names = {}, hide = [];
   for (const k of ["web", "bot", "off"]) { const n = clean(p?.names?.[k], 24); if (n) names[k] = n; if (Array.isArray(p?.hide) && p.hide.includes(k)) hide.push(k); }
-  return { g, of, shut, names, hide };
+  // The order they want everything in: their own groups are "g:" and the id.
+  const ok = new Set(["web", "bot", "off", ...g.map(x => "g:" + x.id)]), order = [...new Set(Array.isArray(p?.order) ? p.order.slice(0, 40) : [])].filter(k => ok.has(k));
+  return { g, of, shut, names, hide, order };
 }
 const inRoom = a => a.room !== false && a.room !== 0;
 
