@@ -1,0 +1,516 @@
+[
+{
+"v": "65.6",
+"d": "December 26, 2026",
+"n": [
+"Display, Extras: choose what's in the tray (modem, speaker, clock), plus Let it snow",
+"A speaker in the tray turns alerts on or off",
+"Release Notes, all the way back to the beginning"
+]
+},
+{
+"v": "65.5",
+"d": "December 26, 2026",
+"n": [
+"Remove from Chat Room has no timer now. They tap Enter Chat Room to come back",
+"Phones and computers only offer saved passwords when you sign on"
+]
+},
+{
+"v": "65.4",
+"d": "December 26, 2026",
+"n": [
+"A welcome for people signing on for the first time",
+"Webmasters can quiet the bots in the chat room without sending them home",
+"Webmasters can remove somebody from just the chat room"
+]
+},
+{
+"v": "65.3",
+"d": "December 26, 2026",
+"n": [
+"Take somebody off your own Buddy List",
+"Find a Buddy: look people up by screen name",
+"The Alerts window explains what going away does"
+]
+},
+{
+"v": "65.2",
+"d": "December 26, 2026",
+"n": [
+"Put yourself, your friends and the bots in any group",
+"Move your sections up and down"
+]
+},
+{
+"v": "65.1",
+"d": "December 26, 2026",
+"n": [
+"Going away mutes your alerts and collects what you missed",
+"You open the chat room door yourself",
+"On phones, the people in the room show across the top",
+"Screen names can change once every 30 days",
+"Webmaster Tools and Block ask \"are you sure?\" first",
+"Edit Buddy List switch"
+]
+},
+{
+"v": "65",
+"d": "December 26, 2026",
+"n": [
+"The chat room has a door: enter and leave without signing off",
+"A list of who's in the room",
+"House rules when you walk in",
+"Webmasters can ban for 30 days or for life",
+"Rename or remove Online, Imaginary Friends and Offline"
+]
+},
+{
+"v": "64",
+"d": "December 24, 2026",
+"n": [
+"Light snow through January 2",
+"Away messages show plainly in Buddy Info"
+]
+},
+{
+"v": "63",
+"d": "December 24, 2026",
+"n": [
+"New bot: TheThirdGigabyte, with an old computer for an icon",
+"zzz by My AAIM on the PC side while you're away"
+]
+},
+{
+"v": "62",
+"d": "December 24, 2026",
+"n": [
+"Clearer wording for where links open"
+]
+},
+{
+"v": "61",
+"d": "December 24, 2026",
+"n": [
+"Choose where links open",
+"Alerts show a preview of the message",
+"Typing notices only in the chat room and IMs"
+]
+},
+{
+"v": "60",
+"d": "December 24, 2026",
+"n": [
+"Links open in the browser from the iPhone app"
+]
+},
+{
+"v": "59",
+"d": "December 24, 2026",
+"n": [
+"Links in away messages and profiles"
+]
+},
+{
+"v": "58",
+"d": "December 24, 2026",
+"n": [
+"Links in messages",
+"A font for each place: Buddy List, chat and IMs",
+"A Post-it for the Away button",
+"adamandjim.com at the bottom of Help"
+]
+},
+{
+"v": "57",
+"d": "December 24, 2026",
+"n": [
+"Buddy groups",
+"Icons, away notes and zzz on the Buddy List",
+"Pick your own fonts",
+"Close IMs from the All list"
+]
+},
+{
+"v": "56",
+"d": "December 23, 2026",
+"n": [
+"Nothing carries over when two people share a device",
+"A tidier Display menu"
+]
+},
+{
+"v": "55",
+"d": "December 23, 2026",
+"n": [
+"Away button next to the smileys"
+]
+},
+{
+"v": "54",
+"d": "December 23, 2026",
+"n": [
+"Away notes inside IMs",
+"IMs get their own text size",
+"A smaller Display menu"
+]
+},
+{
+"v": "53",
+"d": "December 23, 2026",
+"n": [
+"The text box stays above the keyboard on phones"
+]
+},
+{
+"v": "52",
+"d": "December 23, 2026",
+"n": [
+"Picture buttons for text color, highlight and smileys",
+"A message count on the app icon"
+]
+},
+{
+"v": "51",
+"d": "December 23, 2026",
+"n": [
+"IM the bots",
+"Block somebody",
+"Notices when friends sign on and off",
+"An arrow that jumps to the newest message"
+]
+},
+{
+"v": "50",
+"d": "December 23, 2026",
+"n": [
+"Private IMs, with a tab for each person",
+"Away messages answer for you",
+"Profile backgrounds"
+]
+},
+{
+"v": "49",
+"d": "December 23, 2026",
+"n": [
+"Lock your screen name with your own password",
+"A note from the Webmaster for new people"
+]
+},
+{
+"v": "48",
+"d": "December 23, 2026",
+"n": [
+"Online time without the seconds",
+"Idle friends show in gray italics"
+]
+},
+{
+"v": "47",
+"d": "December 23, 2026",
+"n": [
+"Buddy Info shows how long somebody has been online"
+]
+},
+{
+"v": "46",
+"d": "December 23, 2026",
+"n": [
+"A cleaner signal menu on the Mac side"
+]
+},
+{
+"v": "45",
+"d": "December 23, 2026",
+"n": [
+"A modem in the PC tray and a signal menu on the Mac side. The lights are real, the speed is a joke"
+]
+},
+{
+"v": "44",
+"d": "December 23, 2026",
+"n": [
+"Phones start on the Buddy List, with a count of what you missed",
+"Messages aren't lost when the connection drops"
+]
+},
+{
+"v": "43",
+"d": "December 23, 2026",
+"n": [
+"Save your own away messages"
+]
+},
+{
+"v": "42",
+"d": "December 23, 2026",
+"n": [
+"Bigger profiles",
+"The Buddy List gets its own text size",
+"Real door sounds"
+]
+},
+{
+"v": "41",
+"d": "December 23, 2026",
+"n": [
+"New colors for PC Dark",
+"Profiles go dark too"
+]
+},
+{
+"v": "40",
+"d": "December 23, 2026",
+"n": [
+"Text styles and colors work in all four looks"
+]
+},
+{
+"v": "39",
+"d": "December 23, 2026",
+"n": [
+"Sign Off moves under My AAIM",
+"Roll up the window on a phone"
+]
+},
+{
+"v": "38",
+"d": "December 23, 2026",
+"n": [
+"Four looks: PC or Mac, each in Classic or Dark"
+]
+},
+{
+"v": "37",
+"d": "December 23, 2026",
+"n": [
+"The old school Mac look: menu bar, dock and glossy buttons"
+]
+},
+{
+"v": "36",
+"d": "December 23, 2026",
+"n": [
+"Help opens and closes from the same button"
+]
+},
+{
+"v": "35",
+"d": "December 23, 2026",
+"n": [
+"The My AAIM menu",
+"Text size under Display"
+]
+},
+{
+"v": "34",
+"d": "December 23, 2026",
+"n": [
+"Drop down menus",
+"Buddies and Chat move to the bottom"
+]
+},
+{
+"v": "33",
+"d": "December 23, 2026",
+"n": [
+"Profile buttons in the order you use them"
+]
+},
+{
+"v": "32",
+"d": "December 23, 2026",
+"n": [
+"Easier colors in profiles"
+]
+},
+{
+"v": "31",
+"d": "December 22, 2026",
+"n": [
+"A bigger tagline on the sign on window",
+"The Get AAIM page for adamandjim.com"
+]
+},
+{
+"v": "30",
+"d": "December 22, 2026",
+"n": [
+"A cleaner sign on window",
+"The version number shows in Help"
+]
+},
+{
+"v": "29",
+"d": "December 22, 2026",
+"n": [
+"Buddy icons, including moving ones, and upload your own"
+]
+},
+{
+"v": "28",
+"d": "December 22, 2026",
+"n": [
+"You stay signed on when the app is closed",
+"Idle after 5 minutes"
+]
+},
+{
+"v": "27",
+"d": "December 22, 2026",
+"n": [
+"Change passwords inside the app",
+"See who is typing"
+]
+},
+{
+"v": "26",
+"d": "December 22, 2026",
+"n": [
+"Alerts while the app is minimized",
+"Stay signed on",
+"Change your screen name",
+"An app icon for your home screen"
+]
+},
+{
+"v": "25",
+"d": "December 22, 2026",
+"n": [
+"Magnifier buttons for text size",
+"Windows stay clear of rounded screen corners"
+]
+},
+{
+"v": "24",
+"d": "December 22, 2026",
+"n": [
+"The sign on window fills the screen on phones"
+]
+},
+{
+"v": "23",
+"d": "December 22, 2026",
+"n": [
+"Profiles, with styles and colors"
+]
+},
+{
+"v": "22",
+"d": "December 22, 2026",
+"n": [
+"A Help window"
+]
+},
+{
+"v": "21",
+"d": "December 22, 2026",
+"n": [
+"The Offline list",
+"Imaginary Friends get their own section"
+]
+},
+{
+"v": "20",
+"d": "December 22, 2026",
+"n": [
+"The bots move into the chat room"
+]
+},
+{
+"v": "19",
+"d": "December 22, 2026",
+"n": [
+"Dark View gets its name"
+]
+},
+{
+"v": "18",
+"d": "December 22, 2026",
+"n": [
+"\"You are alone... Again, baby.\""
+]
+},
+{
+"v": "17",
+"d": "December 22, 2026",
+"n": [
+"Messages are kept for a week"
+]
+},
+{
+"v": "15 and 16",
+"d": "December 22, 2026",
+"n": [
+"It goes live! Real people, real passwords, real messages"
+]
+},
+{
+"v": "14",
+"d": "December 22, 2026",
+"n": [
+"The chat room gets a new name each time, from The Basement to The Fritos Memorial"
+]
+},
+{
+"v": "12 and 13",
+"d": "December 22, 2026",
+"n": [
+"Small fixes, and the AAIM name on the sign on window"
+]
+},
+{
+"v": "11",
+"d": "December 22, 2026",
+"n": [
+"A new name: Alone Again IM",
+"When nobody else is around, it tells you you're alone. Again"
+]
+},
+{
+"v": "9 and 10",
+"d": "December 22, 2026",
+"n": [
+"The Sign On button becomes a mixtape, and the reels spin faster when you point at it"
+]
+},
+{
+"v": "8",
+"d": "December 22, 2026",
+"n": [
+"A mixtape tries out for the logo"
+]
+},
+{
+"v": "7",
+"d": "December 22, 2026",
+"n": [
+"Chip dances on the sign on window and the Sign On button"
+]
+},
+{
+"v": "3 to 6",
+"d": "December 22, 2026",
+"n": [
+"The blue and yellow colors",
+"A second, darker way to see the chat",
+"A clock at the bottom"
+]
+},
+{
+"v": "2",
+"d": "December 22, 2026",
+"n": [
+"Buddy List and chat share one window, with a bar you can drag",
+"It fits on a phone"
+]
+},
+{
+"v": "1",
+"d": "December 22, 2026",
+"n": [
+"The first one! A sign on window, a Buddy List, a chat room, away messages, smileys, and a Warn button that does nothing",
+"Only a demo: the buddies were pretend, and nothing went anywhere"
+]
+}
+]
