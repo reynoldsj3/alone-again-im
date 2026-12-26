@@ -347,7 +347,7 @@ export class Room extends DurableObject {
     this.sql.exec("INSERT INTO bans (id, uid, k, name, sid, ip, ipuntil, until, who, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", crypto.randomUUID(), this.uid(p), k, name, sid, ip, now + 7 * DAY, life ? 0 : now + 30 * DAY, a.name, now);
     this.sql.exec("DELETE FROM subs WHERE k = ?", k); this.sql.exec("DELETE FROM tokens WHERE k = ?", k);
     if (w) { this.leave(w); this.drop(w, life ? "You've been banned." : "You've been banned for 30 days.", 4001); } else if (row) this.gone(row, now);
-    this.send(ws, { t: "note", text: name + (life ? " is banned for life." : " is banned for 30 days.") + " You can undo it under My AAIM, Ban List." }); this.banTell();
+    this.send(ws, { t: "note", text: name + (life ? " is banned for life." : " is banned for 30 days.") + " You can undo it under My AAIM, Chat Room, Ban List." }); this.banTell();
   }
   bot(p) { return BOTS.find(b => botId(b) === p); }
   blocked(me, peer) { return this.sql.exec("SELECT 1 FROM blocks WHERE me = ? AND peer = ?", me, peer).toArray().length > 0; }
@@ -399,7 +399,7 @@ export class Room extends DurableObject {
     const me = this.mine(a), to = String(m.to ?? "").slice(0, 60), text = String(m.text ?? "").replace(/[^\P{C}\n]/gu, "").trim().slice(0, 1100);
     const cid = /^[\w-]{8,40}$/.test(m.cid) ? m.cid : "", no = why => this.send(ws, { t: "imno", to, why, cid: m.cid });
     if (!text) return;
-    if (!this.canIM(me)) return no("You need your own password before you can send IMs. Pick one under My AAIM, Profile.");
+    if (!this.canIM(me)) return no("You need your own password before you can send IMs. Pick one under My AAIM, My Account, Profile.");
     if (to === me) return no("That's you.");
     const who = this.face(to);
     if (!this.canIM(to)) return no(who ? who.name + " can't get IMs yet. They have to pick their own password first." : "That person isn't around anymore.");
@@ -574,7 +574,7 @@ export class Room extends DurableObject {
       this.all({ t: "away", name: a.name, text: a.away });
       if (was && !a.away) this.missed(ws, a, was);
     } else if (m.t === "prefs") {
-      const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, Profile. Then you can make groups." });
+      const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, My Account, Profile. Then you can make groups." });
       const p = prefs(m.p); this.sql.exec("INSERT OR REPLACE INTO prefs (me, body) VALUES (?, ?)", me, JSON.stringify(p));
       for (const w of this.people()) if (w !== ws && this.mine(this.at(w)) === me) this.send(w, { t: "prefs", p });
     } else if (m.t === "find") {
@@ -582,7 +582,7 @@ export class Room extends DurableObject {
     } else if (m.t === "block") {
       const me = this.mine(a), peer = String(m.to ?? "").slice(0, 60), who = this.face(peer);
       if (!m.on) this.sql.exec("DELETE FROM blocks WHERE me = ? AND peer = ?", me, peer);
-      else if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, Profile. Then you can block people." });
+      else if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, My Account, Profile. Then you can block people." });
       else if (who && peer !== me && !this.bot(peer) && this.sql.exec("SELECT COUNT(*) AS n FROM blocks WHERE me = ?", me).one().n < 200) this.sql.exec("INSERT OR REPLACE INTO blocks (me, peer, name) VALUES (?, ?, ?)", me, peer, who.name);
       this.blocks(ws, a);
     } else if (m.t === "awaysave" || m.t === "awaydel") {
