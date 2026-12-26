@@ -70,7 +70,9 @@ function prefs(p) {
   for (const k of ["web", "bot", "off"]) { const n = clean(p?.names?.[k], 24); if (n) names[k] = n; if (Array.isArray(p?.hide) && p.hide.includes(k)) hide.push(k); }
   // The order they want everything in: their own groups are "g:" and the id.
   const ok = new Set(["web", "bot", "off", ...g.map(x => "g:" + x.id)]), order = [...new Set(Array.isArray(p?.order) ? p.order.slice(0, 40) : [])].filter(k => ok.has(k));
-  return { g, of, shut, names, hide, order };
+  // People and bots they took off their list. Nobody else is told, and Find a Buddy puts them back.
+  const rm = [...new Set(Array.isArray(p?.rm) ? p.rm.slice(0, 300) : [])].filter(x => typeof x === "string" && x && x.length <= 60);
+  return { g, of, shut, names, hide, order, rm };
 }
 const inRoom = a => a.room !== false && a.room !== 0;
 
@@ -338,6 +340,7 @@ export class Room extends DurableObject {
     for (const r of this.sql.exec("SELECT me, body FROM prefs").toArray()) {
       const p = prefs(JSON.parse(r.body)); let hit = false;
       for (const o of [p.of, p.shut]) { if (k in o) { delete o[k]; hit = true; } if (old in o) { o[k] = o[old]; delete o[old]; hit = true; } }
+      if (p.rm.includes(old) || p.rm.includes(k)) { const had = p.rm.includes(old); p.rm = p.rm.filter(x => x !== old && x !== k); if (had) p.rm.push(k); hit = true; }
       if (hit) this.sql.exec("UPDATE prefs SET body = ? WHERE me = ?", JSON.stringify(p), r.me);
     }
   }
@@ -348,7 +351,14 @@ export class Room extends DurableObject {
   comeGo(a, on) {
     const from = this.mine(a), k = from + on, now = Date.now(); this.told = this.told || {};
     if (this.told[k] > now - 2 * MIN) return; this.told[k] = now;
-    this.alert(this.asleep(from).map(p => key(p.name)), { title: "Alone Again IM", body: a.name + (on ? " just signed on." : " just signed off."), tag: "io-" + from }, true);
+    this.alert(this.asleep(from).filter(p => !this.prefsOf(this.mine(p)).rm.includes(from)).map(p => key(p.name)), { title: "Alone Again IM", body: a.name + (on ? " just signed on." : " just signed off."), tag: "io-" + from }, true);
+  }
+  // Find a Buddy: by screen name only, at least 2 characters, 20 at most.
+  find(ws, q) {
+    const low = q.toLowerCase(), k = key(q), here = this.list().filter(b => b.on), names = new Set(here.map(b => key(b.name)));
+    const off = this.sql.exec("SELECT name, icon FROM seen ORDER BY ts DESC").toArray().filter(x => !names.has(key(x.name))).map(x => ({ name: x.name, icon: x.icon, src: "web", on: false, pid: this.pid(x.name) }));
+    const hit = b => b.name.toLowerCase().includes(low) || (k.length > 1 && key(b.name).includes(k));
+    this.send(ws, { t: "found", q, list: q.length < 2 ? [] : [...here, ...off].filter(hit).slice(0, 20).map(b => ({ name: b.name, icon: b.icon, src: b.src, on: b.on, away: b.away ? 1 : 0, pid: b.pid })) });
   }
   canIM(p) { return !!this.bot(p) || p === "@jim" || p === "@adam" || !!this.guest(p); }
   // The name and icon to show for one side: signed on first, then whoever was here last.
@@ -539,6 +549,8 @@ export class Room extends DurableObject {
       const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, Profile. Then you can make groups." });
       const p = prefs(m.p); this.sql.exec("INSERT OR REPLACE INTO prefs (me, body) VALUES (?, ?)", me, JSON.stringify(p));
       for (const w of this.people()) if (w !== ws && this.mine(this.at(w)) === me) this.send(w, { t: "prefs", p });
+    } else if (m.t === "find") {
+      this.find(ws, clean(m.q, 24));
     } else if (m.t === "block") {
       const me = this.mine(a), peer = String(m.to ?? "").slice(0, 60), who = this.face(peer);
       if (!m.on) this.sql.exec("DELETE FROM blocks WHERE me = ? AND peer = ?", me, peer);
