@@ -455,6 +455,7 @@ export class Room extends DurableObject {
     const g = this.guest(k);
     if (g && !await same(await this.scramble(String(m.now ?? "").slice(0, 200), g.salt), g.hash)) { await this.wrong(a.ip); return no("That's not your current password."); }
     if (next.length < 8 || next.length > 200) return no("Use at least 8 characters.");
+    if (this.sql.exec("SELECT 1 FROM invites WHERE h = ?", await this.inviteHash(next)).toArray().length) return no("That's the temporary one. Pick a new password only you know.");
     if (next !== next.trim()) return no("No spaces at the beginning or end.");
     if (await this.check("", next)) return no("That's the room password. Everybody has that one, so pick your own.");
     const salt = crypto.randomUUID(), h = await this.scramble(next, salt), mine = m.tok ? await hash(String(m.tok)) : "";
