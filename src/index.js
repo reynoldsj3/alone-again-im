@@ -562,11 +562,17 @@ export class Room extends DurableObject {
       return;
     }
     if (m.t === "typing") {
-      const now = Date.now(); if (m.on && now - (a.typed || 0) < 700) return;
-      a.typed = m.on ? now : 0; ws.serializeAttachment(a);
-      const to = m.to ? String(m.to) : "", s = JSON.stringify({ t: "typing", name: a.name, on: !!m.on, im: to ? this.mine(a) : undefined });
-      if (to && (!this.canIM(this.mine(a)) || !this.canIM(to) || this.blocked(to, this.mine(a)))) return;
-      for (const w of this.people()) if (w !== ws && (to ? this.mine(this.at(w)) === to : inRoom(a) && inRoom(this.at(w)))) try { w.send(s); } catch {}
+      // Each one belongs to one place: "#" is the chat room, anything else is that one IM. Starting somewhere new ends the old one.
+      const now = Date.now(), to = m.room ? "" : String(m.to ?? "").slice(0, 60), at = to || "#", me = this.mine(a), was = a.tin || "";
+      if (m.on && was === at && now - (a.typed || 0) < 700) return;
+      if (m.on || was === at) { a.typed = m.on ? now : 0; a.tin = m.on ? at : ""; ws.serializeAttachment(a); }
+      const tell = (p, on) => {
+        const im = p !== "#"; if (im && (!this.canIM(me) || !this.canIM(p) || this.blocked(p, me))) return;
+        const s = JSON.stringify({ t: "typing", name: a.name, on, im: im ? me : undefined });
+        for (const w of this.people()) if (w !== ws && (im ? this.mine(this.at(w)) === p : inRoom(a) && inRoom(this.at(w)))) try { w.send(s); } catch {}
+      };
+      if (m.on && was && was !== at) tell(was, false);
+      tell(at, !!m.on);
       return;
     }
 

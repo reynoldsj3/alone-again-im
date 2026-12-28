@@ -1,5 +1,13 @@
 [
 {
+"v": "65.8.5",
+"d": "December 28, 2026",
+"n": [
+"Typing in the chat room only shows in the chat room, and typing in an IM only shows in that IM",
+"The Invite a Friend message is all there the moment it opens"
+]
+},
+{
 "v": "65.8.4",
 "d": "December 27, 2026",
 "n": [
