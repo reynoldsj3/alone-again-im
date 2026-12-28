@@ -6,6 +6,7 @@ import { goodSub, makeKeys, send as sendPush } from "./push.js";
 
 const DAY = 86_400_000, MIN = 60_000, STALE = 80_000, MAX_BAD = 8;
 // Leaving the app is not signing off. "Stay signed on" people keep their seat for a week, anyone else for 10 minutes.
+const ASK_KEEP = DAY, ASK_AGAIN = 10 * MIN; // room invitations: how long one waits, and how soon the same person can be asked again
 const SEAT = 7 * DAY, SEAT_SHORT = 10 * MIN, QUIET = 5 * MIN, TOKEN_DAYS = 30;
 
 export default {
@@ -120,6 +121,8 @@ export class Room extends DurableObject {
     // awayat: when they went away, so they can be shown what they missed.
     try { this.sql.exec("ALTER TABLE here ADD COLUMN awayat INTEGER NOT NULL DEFAULT 0"); } catch {}
     // renames: the last time a person (u:), a name (n:) or a device (d:) changed screen names.
+    // "Come join the chat room." One row per pair, so nobody can pile them up. They wait a day. done: turned down.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS asks (frm TEXT NOT NULL, dst TEXT NOT NULL, ts INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (frm, dst))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS renames (who TEXT PRIMARY KEY, ts INTEGER NOT NULL)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, k TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL)");
     // io: does this device want to hear about friends signing on and off?
@@ -294,12 +297,42 @@ export class Room extends DurableObject {
   enter(ws, a, seen) {
     const now = Date.now(), was = inRoom(a);
     if (!was && this.people().filter(w => inRoom(this.at(w))).length >= MAX_PEOPLE) return this.send(ws, { t: "note", text: "The room is full. Try again in a bit." });
-    a.room = true; ws.serializeAttachment(a); this.mark(a, 1, now);
+    a.room = true; ws.serializeAttachment(a); this.mark(a, 1, now); this.sql.exec("DELETE FROM asks WHERE dst = ?", this.mine(a));
     this.send(ws, { t: "log", enter: true, log: HISTORY_DAYS ? this.history(now, seen) : [] });
     if (was) return; this.all({ t: "enter", name: a.name });
     // SmarterChip says hi, but not to the same person more than once every 10 minutes.
     const k = key(a.name); this.met = this.met || {};
     if (this.botsTalk() && !(this.met[k] > now - 10 * MIN)) { this.met[k] = now; setTimeout(() => { if (this.people().some(w => key(this.at(w).name) === k && inRoom(this.at(w)))) this.botSay(BOTS[0], pick(HELLO[a.owner] || HELLO.any), a.name, 900); }, 1300); }
+  }
+  // ---- inviting somebody who already has a screen name into the room ----
+  ask(ws, a, raw) {
+    const now = Date.now(), me = this.mine(a), name = clean(raw, 24), k = key(name), say = (why, ok) => this.send(ws, { t: "asked", ok: !!ok, why });
+    if (!name) return say("Type somebody's screen name first.");
+    if (!this.canIM(me)) return say("Pick your own password first, under My AAIM, My Account, Profile. Then you can invite people.");
+    if (!inRoom(a)) return say("Enter the chat room first, then invite them in.");
+    const bot = BOTS.find(b => key(b.name) === k); if (bot) return say(bot.name + " is a bot. The bots are always welcome in here.");
+    const on = [...this.people().map(w => this.at(w)), ...this.parked()], hit = on.find(x => key(x.name) === k);
+    let to = hit ? this.mine(hit) : this.pid(name);
+    if (!hit && to[0] !== "@" && (k === "jim" || k === "adam") && !this.guest(k)) to = "@" + k;
+    const b = on.find(x => this.mine(x) === to), who = this.face(to)?.name || (this.guest(to) ? name : "");
+    if (to === me) return say("That's you. You're already in here.");
+    if (!who || (!b && to[0] !== "@" && this.banned(to, this.uid(to)))) return say("We couldn't find anybody called " + name + ". Check the spelling, or look them up under My AAIM, Buddies, Find a Buddy.");
+    if (this.blocked(me, to)) return say("You blocked " + who + ". Unblock them first, under Info.");
+    if (this.blocked(to, me)) return say("That invitation couldn't be delivered.");
+    if (b && inRoom(b)) return say(who + " is already in the chat room.");
+    const had = this.sql.exec("SELECT ts FROM asks WHERE frm = ? AND dst = ?", me, to).toArray()[0];
+    if (had && now - had.ts < ASK_AGAIN) return say(who + " already has your invitation. Give them a few minutes.");
+    if (!b && !this.canIM(to)) return say(who + " is signed off, and they haven't picked their own password yet, so an invitation can't wait for them. Try again when they're on.");
+    if (this.sql.exec("SELECT COUNT(*) n FROM asks WHERE frm = ? AND ts > ?", me, now - ASK_AGAIN).one().n >= 10) return say("That's a lot of invitations. Give it a few minutes.");
+    this.sql.exec("INSERT OR REPLACE INTO asks (frm, dst, ts, done) VALUES (?, ?, ?, 0)", me, to, now);
+    const live = this.people().filter(w => this.mine(this.at(w)) === to); for (const w of live) this.asksFor(w, this.at(w));
+    this.alert(this.asleep(me).filter(p => this.mine(p) === to).map(p => key(p.name)), { title: "Alone Again IM", body: a.name + " invited you to join the chat room.", tag: "ask-" + me });
+    say(!b ? who + " is signed off. They'll see your invitation if they sign on in the next 24 hours." : b.away ? "Sent! " + who + " is away right now, so give them some time." : !live.length || b.hidden ? "Sent! " + who + " doesn't have AAIM open right now. They'll see it when they come back." : "Sent! " + who + " has your invitation.", true);
+  }
+  asksFor(ws, a) {
+    if (inRoom(a)) return; const me = this.mine(a);
+    const list = this.sql.exec("SELECT frm, ts FROM asks WHERE dst = ? AND done = 0 AND ts > ? ORDER BY ts", me, Date.now() - ASK_KEEP).toArray().filter(x => !this.blocked(me, x.frm)).map(x => ({ pid: x.frm, name: this.face(x.frm)?.name, ts: x.ts })).filter(x => x.name);
+    if (list.length) this.send(ws, { t: "ask", list });
   }
   exit(ws, a) { if (!inRoom(a)) return; a.room = false; ws.serializeAttachment(a); this.mark(a, 1); this.all({ t: "exit", name: a.name }); }
   // ---- taken out of the room: still signed on, IMs still work, and they can walk back in when they like ----
@@ -359,6 +392,7 @@ export class Room extends DurableObject {
     this.sql.exec("DELETE FROM bans WHERE k = ?", k);
     this.sql.exec("INSERT INTO bans (id, uid, k, name, sid, ip, ipuntil, until, who, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", crypto.randomUUID(), this.uid(p), k, name, sid, ip, now + 7 * DAY, life ? 0 : now + 30 * DAY, a.name, now);
     this.sql.exec("DELETE FROM invites WHERE k = ? OR (who = ? AND k = '')", k, k);
+    this.sql.exec("DELETE FROM asks WHERE frm = ?1 OR dst = ?1", p);
     this.sql.exec("DELETE FROM subs WHERE k = ?", k); this.sql.exec("DELETE FROM tokens WHERE k = ?", k);
     if (w) { this.leave(w); this.drop(w, life ? "You've been banned." : "You've been banned for 30 days.", 4001); } else if (row) this.gone(row, now);
     this.send(ws, { t: "note", text: name + (life ? " is banned for life." : " is banned for 30 days.") + " You can undo it under My AAIM, Chat Room, Ban List." }); this.banTell();
@@ -441,7 +475,7 @@ export class Room extends DurableObject {
   // A name that isn't locked anymore could be picked up by somebody else, so its private messages go too.
   imWipe(k, locking) {
     // Locking a name for the first time doesn't get anybody out of being blocked.
-    if (!locking) this.sql.exec("DELETE FROM ids WHERE p = ?", k);
+    if (!locking) { this.sql.exec("DELETE FROM ids WHERE p = ?", k); this.sql.exec("DELETE FROM asks WHERE frm = ?1 OR dst = ?1", k); }
     this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) this.sql.exec("DELETE FROM blocks WHERE peer = ?", k);
     this.sql.exec("DELETE FROM ims WHERE frm = ? OR dst = ?", k, k); this.sql.exec("DELETE FROM imread WHERE me = ? OR peer = ?", k, k);
     for (const w of this.people()) this.send(w, this.mine(this.at(w)) === k ? { t: "lock", on: false } : { t: "imgone", peer: k });
@@ -544,6 +578,8 @@ export class Room extends DurableObject {
     if (m.t === "im") return this.im(ws, a, m, now);
     if (m.t === "room") return m.on ? this.enter(ws, a, Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0) : this.exit(ws, a);
     if (m.t === "invite") return this.invite(ws, a);
+    if (m.t === "ask") return this.ask(ws, a, m.name);
+    if (m.t === "askno") return void this.sql.exec("UPDATE asks SET done = 1 WHERE dst = ?", this.mine(a));
     if (m.t === "invited") { const h = await this.inviteHash(String(m.pw ?? "").slice(0, 60)); if (h) this.sql.exec("UPDATE invites SET sent = 1 WHERE h = ? AND who = ?", h, this.mine(this.at(ws))); return; }
     if (m.t === "welcomed") return void this.sql.exec("UPDATE welcomes SET done = 1 WHERE k = ?", key(a.name));
     if (a.owner && m.t === "roomout") return this.roomOut(ws, String(m.name ?? ""));
@@ -625,7 +661,7 @@ export class Room extends DurableObject {
         this.sql.exec("DELETE FROM here WHERE k = ?", old); this.sql.exec("DELETE FROM seen WHERE k = ?", old);
         this.sql.exec("UPDATE subs SET k = ? WHERE k = ?", k, old); this.sql.exec("UPDATE tokens SET k = ? WHERE k = ?", k, old);
         if (this.profileOf(from).length || this.bgOf(from)) this.sql.exec("UPDATE OR REPLACE profiles SET k = ? WHERE k = ?", k, old);
-        if (!a.owner) { this.prefsMove(old, k); this.sql.exec("DELETE FROM blocks WHERE me = ?1 OR peer = ?1", k); this.sql.exec("UPDATE blocks SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE blocks SET peer = ? WHERE peer = ?", k, old); }
+        if (!a.owner) { this.sql.exec("DELETE FROM asks WHERE frm = ?1 OR dst = ?1", k); this.sql.exec("UPDATE asks SET frm = ? WHERE frm = ?", k, old); this.sql.exec("UPDATE asks SET dst = ? WHERE dst = ?", k, old); this.prefsMove(old, k); this.sql.exec("DELETE FROM blocks WHERE me = ?1 OR peer = ?1", k); this.sql.exec("UPDATE blocks SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE blocks SET peer = ? WHERE peer = ?", k, old); }
         if (!a.owner && this.guest(old)) {
           this.sql.exec("DELETE FROM ims WHERE frm = ?1 OR dst = ?1", k); this.sql.exec("DELETE FROM imread WHERE me = ?1 OR peer = ?1", k);
           this.sql.exec("UPDATE ims SET frm = ? WHERE frm = ?", k, old); this.sql.exec("UPDATE ims SET dst = ? WHERE dst = ?", k, old);
@@ -776,6 +812,7 @@ export class Room extends DurableObject {
       this.all({ t: "join", buddy: this.buddy(a) });
     }
     if (wasAt && !a.away) this.missed(ws, a, wasAt);
+    this.asksFor(ws, a);
     st.delete("bad:" + a.ip);
   }
 
@@ -794,7 +831,7 @@ export class Room extends DurableObject {
     this.sql.exec("DELETE FROM tokens WHERE ts < ?", now - TOKEN_DAYS * DAY);
     let left = 0;
     for (const [k, v] of await st.list({ prefix: "ba" })) { if ((v.until || v) < now) await st.delete(k); else left++; }
-    this.prune(now); this.sql.exec("DELETE FROM invites WHERE until < ?", now); this.sql.exec("DELETE FROM bans WHERE until > 0 AND until < ?", now); this.sql.exec("DELETE FROM renames WHERE ts < ?", now - RENAME_DAYS * DAY); this.sql.exec("DELETE FROM devs WHERE ts < ?", now - OFFLINE_DAYS * DAY);
+    this.prune(now); this.sql.exec("DELETE FROM asks WHERE ts < ?", now - ASK_KEEP); this.sql.exec("DELETE FROM invites WHERE until < ?", now); this.sql.exec("DELETE FROM bans WHERE until > 0 AND until < ?", now); this.sql.exec("DELETE FROM renames WHERE ts < ?", now - RENAME_DAYS * DAY); this.sql.exec("DELETE FROM devs WHERE ts < ?", now - OFFLINE_DAYS * DAY);
     const kept = this.sql.exec("SELECT (SELECT COUNT(*) FROM log) + (SELECT COUNT(*) FROM ims) AS n").one().n;
     if (open || idle) await st.setAlarm(now + MIN); else if (left) await st.setAlarm(now + 15 * MIN); else if (kept) await st.setAlarm(now + 360 * MIN);
   }
