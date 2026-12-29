@@ -82,6 +82,12 @@ input.in,select.in{padding:3px;width:100%}
 #ped:focus{outline:1px solid #0a2a9c}
 #rcap{display:flex;align-items:center;gap:4px}#room{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #split{--z:1}
+/* a chip who floats over everything and touches nothing. on phones he slides out from behind the top of the screen; on computers he pops up from behind the window. */
+#peep{position:fixed;left:50%;top:0;width:72px;margin-left:-36px;height:calc(env(safe-area-inset-top) + 60px);overflow:hidden;pointer-events:none;z-index:9500}#peep[hidden]{display:none}
+#peep i{position:absolute;left:4px;top:0;width:64px;height:57px;--a:-62px;--b:calc(env(safe-area-inset-top) - 12px);transform:translateY(var(--a));animation:peep 1.7s both}#peep svg{display:block;width:64px;height:57px}
+#peep.up{height:46px}#peep.up i{--a:48px;--b:2px}
+@keyframes peep{0%,100%{transform:translateY(var(--a))}18%{transform:translateY(calc(var(--b) + 3px)) rotate(0)}26%,38%{transform:translateY(var(--b)) rotate(0)}50%,60%{transform:translateY(var(--b)) rotate(-9deg)}70%,80%{transform:translateY(var(--b)) rotate(6deg)}}
+@keyframes peepstill{0%,100%{opacity:0;transform:translateY(var(--b))}20%,80%{opacity:1;transform:translateY(var(--b))}}@media(prefers-reduced-motion:reduce){#peep i{animation-name:peepstill}}
 #skytop{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#2d5fa6;pointer-events:none}
 #typing{height:1.35em;margin:-3px 0;font-size:calc(12px*var(--z,1));font-style:italic;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none}.disc #typing{color:var(--m2)}
 #pmsg{background:#fff;border:1px solid #c40000;color:#a00000;padding:5px}#pmsg.good{border-color:#0a7a1e;color:#0a5a16}
@@ -370,7 +376,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}input[type=search]::-
 /* roomier profiles */
 #iprof{min-height:min(230px,34vh);max-height:max(150px,calc(100vh - 330px))}#ped{height:max(150px,min(330px,calc(100vh - 380px)))}
 </style></head><body>
-<div id="desk"></div><div id="skytop" aria-hidden="true"></div>
+<div id="desk"></div><div id="skytop" aria-hidden="true"></div><div id="peep" aria-hidden="true" hidden><i></i></div>
 
 <form class="win" id="wsign" style="width:232px">
  <div class="bar"><span>Sign On</span></div>
@@ -483,7 +489,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}input[type=search]::-
 </section>
 <section class="win" id="wext" style="width:270px" hidden>
  <div class="bar"><span>Extras</span><button type="button" data-min aria-label="Close">x</button></div>
- <div class="body"><b>Show in the tray</b><label><input type="checkbox" id="xmodem"> <span id="xml">Modem</span></label><label><input type="checkbox" id="xspk"> Speaker</label><label><input type="checkbox" id="xclock"> Clock</label><div id="xsnow"><b>Just for fun</b><label><input type="checkbox" id="bsnow"> Let it snow</label></div></div>
+ <div class="body"><b>Show in the tray</b><label><input type="checkbox" id="xmodem"> <span id="xml">Modem</span></label><label><input type="checkbox" id="xspk"> Speaker</label><label><input type="checkbox" id="xclock"> Clock</label><b>Just for fun</b><div id="xsnow"><label><input type="checkbox" id="bsnow"> Let it snow</label></div><label><input type="checkbox" id="xpeep"> Peeking Chip</label></div>
 </section>
 <section class="win" id="wnotes" style="width:360px" hidden>
  <div class="bar"><span>Release Notes</span><button type="button" data-min aria-label="Close">x</button></div>
@@ -525,7 +531,7 @@ input[type=search]{-webkit-appearance:none;appearance:none}input[type=search]::-
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;if(t==="input"){/* boxes made on the fly are never a login, so password managers stay out */e.type="search";e.autocomplete="off";e.setAttribute("data-1p-ignore","");e.setAttribute("data-bwignore","");e.setAttribute("data-lpignore","true");e.setAttribute("data-form-type","other")}return e};
 const save=(k,v)=>{try{localStorage.setItem("ajim-"+k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{const v=localStorage.getItem("ajim-"+k);return v?JSON.parse(v):d}catch(e){return d}};
 /* shown on the sign on window and in Help. change it here only. */
-const VERSION="AAIM Beta 65.8.5";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
+const VERSION="AAIM Beta 65.8.6";document.querySelectorAll(".ver").forEach(e=>e.textContent=VERSION);
 /* ---- our own mascot: Chip, the last stale corn chip ---- */
 const CHIP='<svg viewBox="0 0 104 92" aria-hidden="true"><path d="M10 22C34 6 70 2 96 16c4 14-22 58-38 70-6 4-12 2-16-4C28 66 8 38 10 22Z" fill="#e88a1a" stroke="#5b1212" stroke-width="4"/><path d="M20 26c20-11 46-14 66-6" stroke="#ffd07a" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="41" cy="38" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="63" cy="36" r="8" fill="#fff" stroke="#5b1212" stroke-width="2.5"/><circle cx="43" cy="39" r="3.4"/><circle cx="65" cy="37" r="3.4"/><path d="M42 54c7 8 16 7 21-2" stroke="#5b1212" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M22 44C14 22 82 4 88 32" fill="none" stroke="#222" stroke-width="5"/><rect x="15" y="36" width="12" height="20" rx="5" fill="#222"/><rect x="80" y="27" width="12" height="20" rx="5" fill="#222"/></svg>';
 const reel=x=>'<g transform="translate('+x+' 71)"><circle r="12" fill="#fff" stroke="#00104f" stroke-width="2"/><g class="reel"><circle r="6.5" fill="#00104f"/><path d="M0-10V-5M8.7 5 4.3 2.5M-8.7 5-4.3 2.5" stroke="#00104f" stroke-width="3"/></g></g>';
@@ -750,7 +756,7 @@ function drawIM(all){$("wchat").classList.toggle("imlist",mode==="im"&&!imcur);m
  l.forEach(c=>{const n=unreadOf(c),m=c.msgs.at(-1),d=el("div","it"),t=el("div");d.tabIndex=0;d.setAttribute("role","button");t.append(el("b","",imname(c.peer)),el("span","pv",(m.me?"You: ":"")+plain(m.text)));d.append(mkicon(imface(c.peer),"",c.peer),t);if(n)d.append(el("span","un",n));const x=el("button","ix","x");x.type="button";x.title="Close (nothing is deleted)";x.setAttribute("aria-label","Close IM with "+imname(c.peer));x.onclick=e=>{e.stopPropagation();putAway(c)};x.onkeydown=e=>e.stopPropagation();d.append(x);d.onclick=()=>openIM(c.peer);d.onkeydown=e=>{if(e.key==="Enter")openIM(c.peer)};H.append(d)})}
 function onIM(e){
  if(e.t==="ims"){imReads=Object.assign(imReads,e.read);Object.entries(e.read).forEach(([p,id])=>{const c=convs.get(p);if(c&&id>c.read)c.read=id});let fresh=false;e.list.forEach(x=>{const c=conv(x.peer,x.name,x.icon);x.msgs.forEach(m=>{if(!c.msgs.some(y=>y.id===m.id)){if(x.peer===imcur)fresh=true}seenim=Math.max(seenim,m.id);if(!c.msgs.some(y=>y.id===m.id))c.msgs.push(m)});if(unreadOf(c)&&!tabs.includes(x.peer))tabs.push(x.peer)});
-  if(oldIM){e.list.forEach(x=>{if(!LOOKS[x.peer])LOOKS[x.peer]=Object.assign({},oldIM)});oldIM=null;keepLooks();wear()}if(mode==="im")drawIM(!imcur||fresh);awayCheck();refresh();if(toIM){const p=toIM;toIM="";openIM(p)}return}
+  if(oldIM){e.list.forEach(x=>{if(!LOOKS[x.peer])LOOKS[x.peer]=Object.assign({},oldIM)});oldIM=null;keepLooks();wear()}if(mode==="im")drawIM(!imcur||fresh);awayCheck();refresh();if(toIM){const p=toIM;toIM="";openIM(p)}if(peepLook){clearTimeout(peepIn);peepIn=setTimeout(()=>peepCheck(true),900)}return}
  if(e.t==="im"){if(blk.has(e.peer)&&!e.m.me)return;const c=conv(e.peer,e.name,e.icon);if(c.msgs.some(y=>y.id===e.m.id))return;seenim=Math.max(seenim,e.m.id);awayCheck();c.msgs.push(e.m);if(!e.m.me)c.typing=0;if(!tabs.includes(e.peer)){tabs.push(e.peer);saveTabs()}blink();
   if(mode==="im"&&imcur===e.peer){if(c.msgs.length===1)$("ilog").textContent=$("idlog").textContent="";imDraw(e.m);if(e.m.me)bottoms();tline()}drawIM(!imcur);
   if(!e.m.me){if(!e.m.auto)ping("recv");if(document.hidden&&!e.m.auto){unread++;tasks()}}refresh();return}
@@ -1153,7 +1159,7 @@ function setAways(l,why){const grew=l.length>aways.length,cut=l.length<aways.len
 awSet(AW[0]);awUI();$("atxt").oninput=()=>{$("amsg").textContent="";awChips();awUI()};
 $("apre").onchange=()=>{$("amsg").textContent="";awSet($("apre").value);awUI();if(!$("apre").value)$("atxt").focus()};
 [["asave","awaysave"],["adel","awaydel"]].forEach(([b,t])=>$(b).onclick=()=>{if(!net.aways(t,awGet()))$("amsg").textContent="Not saved. Still redialing..."});
-const awayOn=v=>{const f=$("faway");f.classList.toggle("on",v);f.title=v?"You're away. Tap to come back":"Set an away message";f.setAttribute("aria-label",f.title);f.setAttribute("aria-pressed",v);$("baway").classList.toggle("on",v);$("mvis").classList.toggle("on",v);$("awbar").hidden=!v};
+const awayOn=v=>{const f=$("faway");f.classList.toggle("on",v);f.title=v?"You're away. Tap to come back":"Set an away message";f.setAttribute("aria-label",f.title);f.setAttribute("aria-pressed",v);$("baway").classList.toggle("on",v);$("mvis").classList.toggle("on",v);$("awbar").hidden=!v;if(!v&&peepLater){peepLater=false;setTimeout(peep,700)}};
 /* the classic: come back, and see everything that came in while you were gone */
 let soft=false,missT;$("awback").onclick=()=>back();
 function missed(e){clearTimeout(missT);if($("wchat").hidden){if(online)missT=setTimeout(()=>missed(e),200);return}const quietly=soft,n=e.ims.reduce((a,x)=>a+x.n,0)+e.n;soft=false;if(!n){if(!quietly)tip("Welcome back. You didn't miss anything.");return}
@@ -1181,7 +1187,7 @@ document.addEventListener("pointerdown",e=>{if(!$("stip").hidden&&!e.target.clos
 let tray=load("tray",{});const TRAY={modem:"xmodem",spk:"xspk",clock:"xclock"};
 function trayUI(){let n=0;Object.keys(TRAY).forEach(k=>{const on=tray[k]!==false;$(k).hidden=!on;$(TRAY[k]).checked=on;n+=on});$("tray").classList.toggle("none",!n);$("xml").textContent=mac()?"Signal":"Modem"}
 Object.keys(TRAY).forEach(k=>$(TRAY[k]).onchange=e=>{tray[k]=e.target.checked;save("tray",tray);mtip(false);stip(false);trayUI()});
-$("bextra").onclick=()=>{trayUI();snowUI();show("wext")};
+$("bextra").onclick=()=>{trayUI();snowUI();$("xpeep").checked=peepOn;show("wext")};
 /* ---- invite a friend: nothing is sent from here. it opens your own text messages with the words filled in, and you pick who and press send ---- */
 let ivpw="",ivsent=false;const canText=/iPhone|iPad|iPod|Android|Macintosh/.test(navigator.userAgent);
 const ivText=()=>"Hey! I wanted to invite you to check out Alone Again IM!\n\nIt's a brand-new instant messenger inspired by the classic AOL Instant Messenger days. Think buddy lists, chat rooms, private messaging and a little nostalgia from the good old days!\n\nWe're currently inviting people to come check it out and be part of the community.\n\nGet started here:\n"+location.origin+"/get\n\nPick any screen name you want. Your password to get in is:\n"+(ivpw||"(one second...)")+"\n\nIt's just for you, and it's good for 7 days.\n\nHope to see you on AAIM!";
@@ -1192,6 +1198,16 @@ $("binv").onclick=()=>{if(!locked){$("adwho").textContent=me.name;show("wadmin")
 $("ivsms").onclick=()=>{const a=el("a");a.href="sms:?&body="+encodeURIComponent(ivText());ivUsed();ivUI("Pick your friend and press send. If your messages didn't open, use Copy Invitation.");document.body.append(a);a.click();a.remove()};
 $("ivcopy").onclick=async()=>{const t=$("ivt");let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){t.focus();t.select();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand("copy")}catch(y){}}if(ok)ivUsed();ivUI(ok?"Copied! Paste it into a text or an email to your friend.":"Couldn't copy it. Press and hold the invitation to copy it yourself.")};
 $("ivnew").onclick=ivAsk;
+/* ---- did you see that? he peeks when you sign on, and when you open the app to IMs that came in while you were gone. never while you're using it. ---- */
+let peepOn=load("peep",true),peepT=0,peepIn=0,peepLook=false,peepLater=false;$("peep").firstChild.innerHTML=CHIP;
+function peep(){clearTimeout(peepT);peepLater=false;if(!peepOn||document.hidden||!online||$("wchat").hidden||must)return;const p=$("peep"),w=$("wchat").getBoundingClientRect(),up=innerWidth>760&&w.top>=46;p.hidden=true;p.className=up?"up":"";p.style.top=up?Math.round(w.top)-46+"px":"";p.style.left=innerWidth>760?Math.round(w.left+w.width/2)+"px":"";void p.offsetWidth;p.hidden=false;peepT=setTimeout(()=>p.hidden=true,1750)}
+const peepMark=()=>{if(mypid&&seenim)save("peeped:"+mypid,Math.max(seenim,load("peeped:"+mypid,0)))};
+/* new since you last had the app in front of you. the IM you left open counts too, even though it's read the second you see it. */
+function peepWaiting(){const m=load("peeped:"+mypid,0);return [...convs.values()].some(c=>!blk.has(c.peer)&&c.msgs.some(x=>!x.me&&!x.auto&&x.id>m&&(x.id>c.read||c.peer===imcur)))}
+function peepCheck(last){if(!peepLook||!online||document.hidden)return;if($("wchat").hidden){peepT=setTimeout(()=>peepCheck(last),200);return}if(last)peepLook=false;if(!peepWaiting())return;peepLook=false;peepMark();if(me.away)peepLater=true;else peep()}
+function peepBack(){peepLook=true;clearTimeout(peepIn);peepIn=setTimeout(()=>peepCheck(false),1300)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(online&&!peepLook)peepMark();clearTimeout(peepIn);$("peep").hidden=true}else if(online)peepBack()});
+$("xpeep").onchange=()=>{peepOn=$("xpeep").checked;save("peep",peepOn);if(peepOn)peep();else{peepLater=false;$("peep").hidden=true}};
 /* ---- release notes: newest first. they live in notes.json, one entry for each build ---- */
 $("bnotes").onclick=async()=>{const L=$("nlist");show("wnotes");L.scrollTop=0;if(L.children.length>1)return;L.textContent="Loading...";try{const r=await fetch("/notes.json",{cache:"no-cache"});if(!r.ok)throw 0;const l=await r.json();L.textContent="";l.forEach((x,i)=>{const h=el("h4","","Beta "+x.v),u=el("ul");h.append(el("small","",x.d));x.n.forEach(t=>u.append(el("li",/has entered the room\.$/.test(t)?"ent":"",t)));L.append(h,u)});L.append(el("p","","That's where it all began. Thanks for reading all the way down!"));L.scrollTop=0}catch(x){L.textContent="Couldn't get the release notes. Check your connection and try again."}};
 /* ---- the modem ---- */
@@ -1227,9 +1243,9 @@ $("wsign").onsubmit=e=>{e.preventDefault();const n=$("sn").value.replace(/\s+/g,
 function start(n,cred){inroom=false;$("wchat").classList.add("noroom");me.name=n;me.away="";myNames.clear();myNames.add(n);save("name",n);save("icon",me.icon);$("serr").hidden=true;$("signform").hidden=true;$("signing").hidden=false;if(document.activeElement)document.activeElement.blur();
  const li=[...$("steps").children];li.forEach(x=>x.className="");li[0].className="go";const t0=Date.now();
  $("log").textContent="";$("dlog").textContent="";B={};solo=false;room="";day="";seen=0;news=0;online=true;
- net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after()},Math.max(0,1500-(Date.now()-t0)))}})}
+ net.open(cred,{step:i=>li[i].className="go",fail:w=>{online=false;net.close(true);fail(w)},done(){li[2].className="go";$("pw").value="";setTimeout(()=>{if(!online)return;enter();play("open");after();peepLook=false;clearTimeout(peepIn);peepIn=setTimeout(()=>{peepMark();if(!isNew)peep()},900)},Math.max(0,1500-(Date.now()-t0)))}})}
 /* nothing from one person's session is left for whoever signs on next */
-function signoff(){moveSave();mustPw(false);hide("wpass");ivpw="";ivsent=false;$("ivt").value="";isNew=false;clearTimeout(adt);$("rout").hidden=true;found=null;$("fq").value="";news=0;editing=false;$("edone").hidden=true;$("bedit").classList.remove("on");$("bedit").setAttribute("aria-checked",false);doors(false);bans=[];$("bbans").hidden=true;$("wban").hidden=true;["wask","wcall","wmiss","wtools","wfind","wwel","winv","wext","wnotes","stip","bbotr","smroom","awbar"].forEach(k=>$(k).hidden=true);["askm","calw","calm","wl","fl","frl","fmsg","plist","pstrip","misl","misw","nnote","rwho","banl"].forEach(k=>$(k).textContent="");["log","dlog","ilog","idlog","imhome","imtabs","imwho","iname","iaway","iprof","typing","bnote"].forEach(k=>$(k).textContent="");cur=undefined;imday="";aways=[];blk.clear();$("toasts").textContent="";convs.clear();imReads={};seenim=0;tabs=[];mypid="";Object.keys(drafts).forEach(k=>delete drafts[k]);Object.keys(LN).forEach(k=>delete LN[k]);awSet(AW[0]);$("typebox").value="";LOOKS={};oldIM=null;asks=[];target("chat","");mtip(false);$("wchat").classList.remove("shade");menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon","wadmin","wgrp","wfont"].forEach(i=>$(i).hidden=true);P={g:[],of:{},shut:{},names:{},hide:[],order:[],rm:[]};Object.keys(late).forEach(k=>delete late[k]);["gl","gw","gmsg"].forEach(i=>$(i).textContent="");$("gnew").value="";$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks();badgeNow()}
+function signoff(){moveSave();peepMark();peepLook=peepLater=false;clearTimeout(peepIn);clearTimeout(peepT);$("peep").hidden=true;mustPw(false);hide("wpass");ivpw="";ivsent=false;$("ivt").value="";isNew=false;clearTimeout(adt);$("rout").hidden=true;found=null;$("fq").value="";news=0;editing=false;$("edone").hidden=true;$("bedit").classList.remove("on");$("bedit").setAttribute("aria-checked",false);doors(false);bans=[];$("bbans").hidden=true;$("wban").hidden=true;["wask","wcall","wmiss","wtools","wfind","wwel","winv","wext","wnotes","stip","bbotr","smroom","awbar"].forEach(k=>$(k).hidden=true);["askm","calw","calm","wl","fl","frl","fmsg","plist","pstrip","misl","misw","nnote","rwho","banl"].forEach(k=>$(k).textContent="");["log","dlog","ilog","idlog","imhome","imtabs","imwho","iname","iaway","iprof","typing","bnote"].forEach(k=>$(k).textContent="");cur=undefined;imday="";aways=[];blk.clear();$("toasts").textContent="";convs.clear();imReads={};seenim=0;tabs=[];mypid="";Object.keys(drafts).forEach(k=>delete drafts[k]);Object.keys(LN).forEach(k=>delete LN[k]);awSet(AW[0]);$("typebox").value="";LOOKS={};oldIM=null;asks=[];target("chat","");mtip(false);$("wchat").classList.remove("shade");menu(null);dress(false,false);tick();net.close();online=false;owner=false;me.away="";awayOn(false);unread=0;["wchat","waway","winfo","whelp","wprof","walert","wpass","wicon","wadmin","wgrp","wfont"].forEach(i=>$(i).hidden=true);P={g:[],of:{},shut:{},names:{},hide:[],order:[],rm:[]};Object.keys(late).forEach(k=>delete late[k]);["gl","gw","gmsg"].forEach(i=>$(i).textContent="");$("gnew").value="";$("wsign").hidden=false;$("signing").hidden=true;$("signform").hidden=false;layout();front($("wsign"));tasks();badgeNow()}
 $("bout").onclick=()=>{play("close");signoff()};
 let rw=innerWidth;addEventListener("resize",()=>{if(innerWidth!==rw){const was=rw<=480;rw=innerWidth;layout();if(was!==phone()){$("pbud").style.width="";budpane(!phone())}}else document.querySelectorAll(".win:not([hidden])").forEach(fit)});
 fmtUI();layout();front($("wsign"));tasks();
@@ -1240,7 +1256,7 @@ function openChat(){toChat=false;if(mode!=="chat")target("chat");if(rolled())rol
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="chat"){if(online&&!$("wchat").hidden)openChat();else toChat=true}else if(e.data&&e.data.im){if(online&&!$("wchat").hidden&&convs)openIM(e.data.im);else toIM=e.data.im}});
 function enter(){since=Date.now();$("wsign").hidden=true;$("signing").hidden=true;$("signform").hidden=false;$("budt").textContent="Alone Again IM - "+me.name;icon($("myic"),me.icon);show("wchat");if(!readTo)readAll(); /* a brand new device doesn't start with a week of "new" */
  budpane(true);if(toChat)openChat();layout();const old=load("view","")==="discord";os=load("os",old?"mac":"pc");lights=load("tone",old?"dark":"light");view()}
-function resume(){const n=load("name",""),tok=load("tok","");if(!n||!tok)return;me.name=n;me.away="";myNames.add(n);online=true;enter();after();
+function resume(){const n=load("name",""),tok=load("tok","");if(!n||!tok)return;me.name=n;me.away="";myNames.add(n);online=true;peepLook=true;enter();after();
  (function go(){net.open({tok},{step(){},done(){},fail(w){if(/Couldn't connect/.test(w)&&load("tok","")){netline("No connection. Trying again...");setTimeout(()=>{if(online)go()},3000);return}online=false;net.close(true);$("wchat").hidden=true;$("wsign").hidden=false;fail(w);front($("wsign"))}})})()}
 resume();
 })();
