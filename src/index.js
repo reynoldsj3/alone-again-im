@@ -96,8 +96,10 @@ export class Room extends DurableObject {
     try { this.sql.exec("ALTER TABLE profiles ADD COLUMN bg TEXT NOT NULL DEFAULT ''"); } catch {}
     // blocks: me doesn't want to hear from peer. Only me is ever told.
     this.sql.exec("CREATE TABLE IF NOT EXISTS blocks (me TEXT NOT NULL, peer TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (me, peer))");
-    // prefs: a person's own buddy groups. Only ever sent to that person.
+    // prefs: a person's own buddy groups. Only ever sent to that person. rev goes up with every save; by is which save it was.
     this.sql.exec("CREATE TABLE IF NOT EXISTS prefs (me TEXT PRIMARY KEY, body TEXT NOT NULL)");
+    try { this.sql.exec("ALTER TABLE prefs ADD COLUMN rev INTEGER NOT NULL DEFAULT 0"); } catch {}
+    try { this.sql.exec("ALTER TABLE prefs ADD COLUMN by TEXT NOT NULL DEFAULT ''"); } catch {}
     // ids: a permanent id for everybody with their own password, however often they change their name. p is who they are now (see pid).
     this.sql.exec("CREATE TABLE IF NOT EXISTS ids (uid TEXT PRIMARY KEY, p TEXT NOT NULL UNIQUE)");
     // outs: taken out of the chat room while their app was closed (r:), so they can be told when they open it. Beta 65.4 kept a 10 minute limit here (p: and d:).
@@ -426,6 +428,16 @@ export class Room extends DurableObject {
   bot(p) { return BOTS.find(b => botId(b) === p); }
   blocked(me, peer) { return this.sql.exec("SELECT 1 FROM blocks WHERE me = ? AND peer = ?", me, peer).toArray().length > 0; }
   prefsOf(me) { const r = this.sql.exec("SELECT body FROM prefs WHERE me = ?", me).toArray()[0]; return prefs(r ? JSON.parse(r.body) : {}); }
+  prefsMsg(me) { const r = this.sql.exec("SELECT rev, by FROM prefs WHERE me = ?", me).toArray()[0]; return { t: "prefs", p: this.prefsOf(me), rev: r?.rev || 0, by: r?.by || "" }; }
+  // base: the save this change was made on top of. If somebody's other device has saved since, nothing is written and they get the newer one.
+  prefsSave(ws, a, m) {
+    const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, My Account, Profile. Then you can make groups." });
+    const r = this.sql.exec("SELECT rev, by FROM prefs WHERE me = ?", me).toArray()[0], now = r?.rev || 0, id = String(m.id ?? "").replace(/[^a-z0-9]/g, "").slice(0, 12);
+    if (id && m.base !== now && !(r?.by && Array.isArray(m.after) && m.after.includes(r.by))) return this.send(ws, this.prefsMsg(me));
+    this.sql.exec("INSERT OR REPLACE INTO prefs (me, body, rev, by) VALUES (?, ?, ?, ?)", me, JSON.stringify(prefs(m.p)), now + 1, id);
+    if (id) this.send(ws, { t: "prefsok", id, rev: now + 1 });
+    for (const w of this.people()) if (w !== ws && this.mine(this.at(w)) === me) this.send(w, this.prefsMsg(me));
+  }
   // A friend changed their screen name: keep them in the groups they were in.
   prefsMove(old, k) {
     this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("UPDATE prefs SET me = ? WHERE me = ?", k, old);
@@ -616,6 +628,13 @@ export class Room extends DurableObject {
       if (left >= 1) this.find(ws, a, m); return;
     }
 
+    // Buddy List saves have their own allowance too, so a few quick changes aren't thrown away. One that's skipped is sent again by the app.
+    if (m.t === "prefs" && m.id) {
+      const now = Date.now(), left = Math.min(10, (a.saves ?? 10) + (now - (a.savedAt || now)) / 400);
+      a.savedAt = now; a.saves = Math.max(0, left - 1); ws.serializeAttachment(a);
+      if (left >= 1) this.prefsSave(ws, a, m); return;
+    }
+
     // Everyone gets about 6 actions every 6 seconds.
     const now = Date.now(), left = Math.min(6, (a.left ?? 6) + (now - (a.last || now)) / 1000);
     if (left < 1) return this.send(ws, { t: "note", text: "Slow down, speed racer. That one didn't send.", cid: m.cid });
@@ -674,9 +693,7 @@ export class Room extends DurableObject {
       this.all({ t: "away", name: a.name, text: a.away });
       if (was && !a.away) this.missed(ws, a, was);
     } else if (m.t === "prefs") {
-      const me = this.mine(a); if (!this.canIM(me)) return this.send(ws, { t: "note", text: "Pick your own password first, under My AAIM, My Account, Profile. Then you can make groups." });
-      const p = prefs(m.p); this.sql.exec("INSERT OR REPLACE INTO prefs (me, body) VALUES (?, ?)", me, JSON.stringify(p));
-      for (const w of this.people()) if (w !== ws && this.mine(this.at(w)) === me) this.send(w, { t: "prefs", p });
+      this.prefsSave(ws, a, m);
     } else if (m.t === "block") {
       const me = this.mine(a), peer = String(m.to ?? "").slice(0, 60), who = this.face(peer);
       if (!m.on) this.sql.exec("DELETE FROM blocks WHERE me = ? AND peer = ?", me, peer);
@@ -844,11 +861,13 @@ export class Room extends DurableObject {
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
     this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    // Their own layout and blocks go first, so the list is drawn right the first time.
+    this.send(ws, this.prefsMsg(this.mine(a))); this.blocks(ws, a);
     this.send(ws, { t: "list", buddies: this.list() });
     if (inRoom(a)) this.tints(ws, a);
     // First sign on: everything kept. Redialing: only what they missed.
     const seen = Number.isSafeInteger(m.seen) && m.seen > 0 ? m.seen : 0;
-    this.send(ws, { t: "prefs", p: this.prefsOf(this.mine(a)) }); this.blocks(ws, a); this.imList(ws, a, m.im);
+    this.imList(ws, a, m.im);
     if (sid) this.sql.exec("INSERT OR REPLACE INTO devs (k, sid, ts) VALUES (?, ?, ?)", owner ? "@" + owner : k, sid, now);
     if (this.sql.exec("DELETE FROM outs WHERE who = ? RETURNING until", "r:" + k).toArray()[0]?.until > now && !a.room) this.send(ws, { t: "out" });
     if (owner) this.send(ws, { t: "bans", list: this.banList() });
