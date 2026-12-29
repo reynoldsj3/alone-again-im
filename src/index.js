@@ -106,6 +106,8 @@ export class Room extends DurableObject {
     // welcomes: names that signed on for the first time, and whether they've closed the welcome. Everybody already here has seen enough.
     this.sql.exec("CREATE TABLE IF NOT EXISTS welcomes (k TEXT PRIMARY KEY, done INTEGER NOT NULL)");
     this.sql.exec("INSERT OR IGNORE INTO welcomes (k, done) SELECT k, 1 FROM seen");
+    // inst: the "put AAIM on your device" window. 0 not seen yet, 1 seen, 2 installed. Everybody from before it existed counts as seen.
+    try { this.sql.exec("ALTER TABLE welcomes ADD COLUMN inst INTEGER NOT NULL DEFAULT 1"); } catch {}
     // invites: only the hash of each password is kept. k is the screen name it let in, once somebody has used it.
     this.sql.exec("CREATE TABLE IF NOT EXISTS invites (h TEXT PRIMARY KEY, who TEXT NOT NULL, name TEXT NOT NULL, ts INTEGER NOT NULL, until INTEGER NOT NULL, sent INTEGER NOT NULL DEFAULT 0, k TEXT NOT NULL DEFAULT '')");
     // devs: which devices a name has used lately, so a ban still covers somebody whose app is closed.
@@ -625,6 +627,7 @@ export class Room extends DurableObject {
     if (m.t === "ask") return this.ask(ws, a, m.name);
     if (m.t === "askno") return void this.sql.exec("UPDATE asks SET done = 1 WHERE dst = ?", this.mine(a));
     if (m.t === "invited") { const h = await this.inviteHash(String(m.pw ?? "").slice(0, 60)); if (h) this.sql.exec("UPDATE invites SET sent = 1 WHERE h = ? AND who = ?", h, this.mine(this.at(ws))); return; }
+    if (m.t === "inst") return void this.sql.exec("UPDATE welcomes SET inst = MAX(inst, ?) WHERE k = ?", m.v === 2 ? 2 : 1, key(a.name));
     if (m.t === "welcomed") return void this.sql.exec("UPDATE welcomes SET done = 1 WHERE k = ?", key(a.name));
     if (a.owner && m.t === "roomout") return this.roomOut(ws, String(m.name ?? ""));
     if (a.owner && m.t === "botroom") {
@@ -835,12 +838,12 @@ export class Room extends DurableObject {
     a = { ip: a.ip, since: a.since, on: (back && old.since) || now, sid, name, owner, room: back ? inRoom(old) : !m.v, icon: [m.icon, old?.icon, this.sql.exec("SELECT icon FROM seen WHERE k = ?", k).toArray()[0]?.icon].find(i => this.goodIcon(i)) || STILL[0], away: m.away === undefined ? old?.away || "" : awayText(m.away) };
     const wasAt = back && old.away ? old.awayat : 0; if (a.away) a.awayAt = wasAt || now;
     // Never seen this name before, and it isn't somebody with their own password: say welcome until they close it.
-    if (!owner && !mine && !this.sql.exec("SELECT 1 FROM seen WHERE k = ?", k).toArray().length) this.sql.exec("INSERT OR IGNORE INTO welcomes (k, done) VALUES (?, 0)", k);
-    const hi = !owner && this.sql.exec("SELECT done FROM welcomes WHERE k = ?", k).toArray()[0]?.done === 0;
+    if (!owner && !mine && !this.sql.exec("SELECT 1 FROM seen WHERE k = ?", k).toArray().length) this.sql.exec("INSERT OR IGNORE INTO welcomes (k, done, inst) VALUES (?, 0, 0)", k);
+    const wel = owner ? undefined : this.sql.exec("SELECT done, inst FROM welcomes WHERE k = ?", k).toArray()[0], hi = wel?.done === 0;
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
-    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), fresh: !m.tok, back, room: a.room, hi, botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     this.send(ws, { t: "list", buddies: this.list() });
     if (inRoom(a)) this.tints(ws, a);
     // First sign on: everything kept. Redialing: only what they missed.
