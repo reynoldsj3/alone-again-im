@@ -4,7 +4,7 @@ import { BOTS, HELLO, HELP_FIRST } from "./bots.js";
 import { STILL, MOVING, picture } from "./icons.js";
 import { goodSub, makeKeys, send as sendPush } from "./push.js";
 
-const DAY = 86_400_000, MIN = 60_000, STALE = 80_000, MAX_BAD = 8;
+const DAY = 86_400_000, MIN = 60_000, STALE = 80_000, MAX_BAD = 8, TEMP_DAYS = 3;
 // Leaving the app is not signing off. "Stay signed on" people keep their seat for a week, anyone else for 10 minutes.
 const ASK_KEEP = DAY, ASK_AGAIN = 10 * MIN; // room invitations: how long one waits, and how soon the same person can be asked again
 const SEAT = 7 * DAY, SEAT_SHORT = 10 * MIN, QUIET = 5 * MIN, TOKEN_DAYS = 30;
@@ -94,6 +94,12 @@ export class Room extends DurableObject {
     this.sql.exec("CREATE INDEX IF NOT EXISTS ims_frm ON ims (frm, dst)"); this.sql.exec("CREATE INDEX IF NOT EXISTS ims_dst ON ims (dst, frm)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS imread (me TEXT NOT NULL, peer TEXT NOT NULL, id INTEGER NOT NULL, PRIMARY KEY (me, peer))");
     try { this.sql.exec("ALTER TABLE profiles ADD COLUMN bg TEXT NOT NULL DEFAULT ''"); } catch {}
+    // temp: when a webmaster's temporary password runs out. 0 means it's one they picked themselves.
+    try { this.sql.exec("ALTER TABLE guests ADD COLUMN temp INTEGER NOT NULL DEFAULT 0"); } catch {}
+    // fails: which connections just typed a wrong password for a name, so a webmaster can lift the 10-minute lockout. Gone within the hour.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS fails (k TEXT NOT NULL, ip TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (k, ip))");
+    // acts: which webmaster helped which account, and when. Never the password.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS acts (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, who TEXT NOT NULL, act TEXT NOT NULL, name TEXT NOT NULL)");
     // blocks: me doesn't want to hear from peer. Only me is ever told.
     this.sql.exec("CREATE TABLE IF NOT EXISTS blocks (me TEXT NOT NULL, peer TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (me, peer))");
     // prefs: a person's own buddy groups. Only ever sent to that person. rev goes up with every save; by is which save it was.
@@ -315,7 +321,48 @@ export class Room extends DurableObject {
   async check(role, pw) { const c = await this.changed(role); return c ? same(await this.scramble(pw, c.salt), c.hash) : same(pw, this.envPw(role)); }
   // Ties a "stay signed on" pass to the password it was made with.
   async stamp(role) { const c = await this.changed(role); return hash("fp:" + (c ? c.hash : this.envPw(role))); }
-  async wrong(ip) {
+  // Remember who was being signed on as. A few names per connection is plenty.
+  tried(ip, name) {
+    const k = key(name), now = Date.now(); if (!k) return;
+    this.sql.exec("DELETE FROM fails WHERE ts < ?", now - 60 * MIN);
+    this.sql.exec("INSERT OR REPLACE INTO fails (k, ip, ts) VALUES (?, ?, ?)", k, ip, now);
+    this.sql.exec("DELETE FROM fails WHERE ip = ? AND k NOT IN (SELECT k FROM fails WHERE ip = ? ORDER BY ts DESC LIMIT 6)", ip, ip);
+  }
+  // The connections locked out right now after trying this name.
+  async lockouts(k) {
+    const out = []; for (const f of this.sql.exec("SELECT ip FROM fails WHERE k = ?", k).toArray()) if (await this.locked(f.ip)) out.push({ ip: f.ip, until: (await this.ctx.storage.get("bad:" + f.ip))?.until || 0 });
+    return out;
+  }
+  // ---- helping somebody who can't sign on. Jim and Adam only: the caller checks, and so does this. ----
+  async helpOut(ws, a, m) {
+    if (!a.owner || !this.at(ws).owner) return;
+    const typed = clean(m.name, 24), k = key(typed); if (!k) return this.send(ws, { t: "acct", why: "Type their whole screen name." });
+    const log = act => { this.sql.exec("INSERT INTO acts (ts, who, act, name) VALUES (?, ?, ?, ?)", Date.now(), a.owner === "jim" ? "Jim" : "Adam", act, name); this.sql.exec("DELETE FROM acts WHERE ts < ?", Date.now() - 365 * DAY); };
+    const name = this.row(k)?.name || this.sql.exec("SELECT name FROM seen WHERE k = ?", k).toArray()[0]?.name || typed;
+    const g = this.guest(k), boss = this.pid(name)[0] === "@"; let pw, did;
+    if (m.do === "temp") {
+      if (boss) return this.send(ws, { t: "acct", why: "Jim and Adam's passwords can't be reset from here." });
+      if (!g) return this.send(ws, { t: "acct", why: name + " doesn't have their own password." });
+      const [x, y, z] = crypto.getRandomValues(new Uint32Array(3)), W = INVITE_WORDS; pw = W[x % W.length] + "-" + W[y % W.length] + "-" + String(z % 10000).padStart(4, "0");
+      const salt = crypto.randomUUID(), h = await this.scramble(pw, salt);
+      // No awaits from here down. Only the password changes: same account, same everything else.
+      if (this.at(ws).gone || this.guest(k)?.hash !== g.hash) return this.send(ws, { t: "acct", why: "That didn't go through. Try again." });
+      this.sql.exec("UPDATE guests SET salt = ?, hash = ?, temp = ? WHERE k = ?", salt, h, Date.now() + TEMP_DAYS * DAY, k);
+      this.sql.exec("DELETE FROM tokens WHERE k = ? AND owner = ''", k);
+      for (const w of this.people()) { const b = this.at(w); if (b.owner || key(b.name) !== k) continue; this.park(w); this.drop(w, "Your password was reset. Sign on with the temporary one a webmaster gave you."); }
+      log("gave a temporary password to"); did = "temp";
+    } else if (m.do === "lift") {
+      const L = await this.lockouts(k); if (!L.length) return this.send(ws, { t: "acct", why: name + " isn't locked out right now." });
+      for (const x of L) await this.ctx.storage.delete("bad:" + x.ip);
+      this.sql.exec("DELETE FROM fails WHERE k = ?", k); log("lifted the lockout for"); did = "lift";
+    }
+    const L = await this.lockouts(k), g2 = this.guest(k), known = !!g2 || boss || !!this.row(k) || this.sql.exec("SELECT 1 FROM seen WHERE k = ?", k).toArray().length > 0;
+    if (!known && !L.length && !did) return this.send(ws, { t: "acct", why: "Nobody by that name. Check the spelling: it has to be the whole screen name." });
+    this.send(ws, { t: "acct", name, known, boss, has: !!g2, temp: g2?.temp || 0, until: Math.max(0, ...L.map(x => x.until)), did, pw, days: TEMP_DAYS });
+  }
+  actsMsg() { return { t: "acts", list: this.sql.exec("SELECT ts, who, act, name FROM acts ORDER BY id DESC LIMIT 30").toArray() }; }
+  async wrong(ip, name) {
+    if (name) this.tried(ip, name);
     const st = this.ctx.storage, now = Date.now(), b = await st.get("bad:" + ip), n = (b && b.until > now ? b.n : 0) + 1;
     await st.put("bad:" + ip, { n, until: now + 10 * MIN });
   }
@@ -565,9 +612,10 @@ export class Room extends DurableObject {
     if (m.which === "room") return no("Only Jim and Adam can do that.");
     if (await this.locked(a.ip)) return no("Too many wrong passwords. Try again in 10 minutes.");
     const g = this.guest(k);
-    if (g && !await same(await this.scramble(String(m.now ?? "").slice(0, 200), g.salt), g.hash)) { await this.wrong(a.ip); return no("That's not your current password."); }
+    // On a temporary password they just typed it to get in, so don't ask for it again.
+    if (g && !g.temp && !await same(await this.scramble(String(m.now ?? "").slice(0, 200), g.salt), g.hash)) { await this.wrong(a.ip, a.name); return no("That's not your current password."); }
     if (next.length < 8 || next.length > 200) return no("Use at least 8 characters.");
-    if (this.sql.exec("SELECT 1 FROM invites WHERE h = ?", await this.inviteHash(next)).toArray().length) return no("That's the temporary one. Pick a new password only you know.");
+    if (g?.temp && await same(await this.scramble(next, g.salt), g.hash) || this.sql.exec("SELECT 1 FROM invites WHERE h = ?", await this.inviteHash(next)).toArray().length) return no("That's the temporary one. Pick a new password only you know.");
     if (next !== next.trim()) return no("No spaces at the beginning or end.");
     if (await this.check("", next)) return no("That's the room password. Everybody has that one, so pick your own.");
     const salt = crypto.randomUUID(), h = await this.scramble(next, salt), mine = m.tok ? await hash(String(m.tok)) : "";
@@ -583,7 +631,7 @@ export class Room extends DurableObject {
     const no = why => this.send(ws, { t: "passwd", ok: false, why }), role = m.which === "room" ? "" : a.owner, next = String(m.next ?? "");
     if (!a.owner) return this.guestPw(ws, a, m);
     if (await this.locked(a.ip)) return no("Too many wrong passwords. Try again in 10 minutes.");
-    if (!await this.check(a.owner, String(m.now ?? "").slice(0, 200))) { await this.wrong(a.ip); return no("That's not your current password."); }
+    if (!await this.check(a.owner, String(m.now ?? "").slice(0, 200))) { await this.wrong(a.ip, a.name); return no("That's not your current password."); }
     if (next.length < 8 || next.length > 200) return no("Use at least 8 characters.");
     if (next !== next.trim()) return no("No spaces at the beginning or end.");
     for (const r of ["", "jim", "adam"]) if (await this.check(r, next)) return no("Pick a different password. That one can't be used.");
@@ -683,6 +731,7 @@ export class Room extends DurableObject {
     if (m.t === "inst") return void this.sql.exec("UPDATE welcomes SET inst = MAX(inst, ?) WHERE k = ?", m.v === 2 ? 2 : 1, key(a.name));
     if (m.t === "welcomed") return void this.sql.exec("UPDATE welcomes SET done = 1 WHERE k = ?", key(a.name));
     if (a.owner && m.t === "roomout") return this.roomOut(ws, String(m.name ?? ""));
+    if (m.t === "acct") return a.owner ? m.do === "log" ? this.send(ws, this.actsMsg()) : this.helpOut(ws, a, m) : undefined;
     if (a.owner && m.t === "botroom") {
       const on = !!m.on; this.ctx.storage.kv.put("botchat", on); this.all({ t: "botroom", on });
       return this.send(ws, { t: "note", text: (on ? "The bots can talk in the chat room again." : "The bots are quiet in the chat room now. They're still online, and they still answer IMs.") + (this.botsOn() ? "" : " They're all sent home right now, though. Type /bots on in the chat room to bring them back.") });
@@ -824,7 +873,7 @@ export class Room extends DurableObject {
     if (!env.ROOM_PASSWORD || !env.JIM_PASSWORD || !env.ADAM_PASSWORD) return this.drop(ws, "Almost there! The passwords haven't been set up in Cloudflare yet.");
     let name = clean(m.name, 24); const pw = String(m.pw ?? "").slice(0, 200), sid = clean(m.sid, 64);
     if ((await st.get("ban:" + a.ip) || 0) > now) return this.drop(ws, "You were kicked out. Try again later.", 4001);
-    if (await this.locked(a.ip)) return this.drop(ws, "Too many wrong passwords. Try again in 10 minutes.");
+    if (await this.locked(a.ip)) { if (!m.tok) this.tried(a.ip, name); return this.drop(ws, "Too many wrong passwords. Try again in 10 minutes, or ask Jim or Adam."); }
 
     let owner = "", tok = "", h = "", mine = "", inv = "";
     if (m.tok) {
@@ -840,13 +889,14 @@ export class Room extends DurableObject {
       const g = this.guest(key(name));
       if (g) {
         // A locked name: only its own password works, even for Jim and Adam.
-        if (!await same(await this.scramble(pw, g.salt), g.hash)) { await this.wrong(a.ip); return this.drop(ws, "That name has its own password. If it's yours, type the one you picked, not the one you were given. If not, pick another name."); }
+        if (!await same(await this.scramble(pw, g.salt), g.hash)) { await this.wrong(a.ip, name); return this.drop(ws, g.temp ? "That's not the temporary password. Type it just how it was given to you." : "That name has its own password. If it's yours, type the one you picked, not the one you were given. If not, pick another name."); }
+        if (g.temp && g.temp < now) return this.drop(ws, "That temporary password ran out. Ask Jim or Adam for a new one.");
         mine = key(name);
       } else owner = jim ? "jim" : adam ? "adam" : "";
       // An invite works for one new screen name, until they pick their own password.
       if (!g && !room && !owner) { const x = await this.inviteHash(pw); if (this.inviteFor(x, key(name))) inv = x; }
       if (!g && !room && !owner && !inv) {
-        await this.wrong(a.ip);
+        await this.wrong(a.ip, name);
         return this.drop(ws, "Wrong password. Check it and try again.");
       }
       if (m.keep) { tok = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, "0")).join(""); h = await hash(tok); }
@@ -896,7 +946,7 @@ export class Room extends DurableObject {
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
-    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), temp: (!owner && this.guest(k)?.temp > 0) || undefined, fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     // Their own layout and blocks go first, so the list is drawn right the first time.
     this.send(ws, this.prefsMsg(this.mine(a))); this.blocks(ws, a);
     this.send(ws, { t: "list", buddies: this.list() });
