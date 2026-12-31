@@ -1,5 +1,14 @@
 [
 {
+"v": "65.9.1",
+"d": "December 30, 2026",
+"n": [
+"Meet Host, the chat room's new automatic moderator. Swearing, slurs, threats and spam get stopped before anybody sees them",
+"First time is a warning. Second time is 10 minutes out of the chat room",
+"Host only watches the chat room, never your IMs"
+]
+},
+{
 "v": "65.9",
 "d": "December 30, 2026",
 "n": [
