@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { HOST, verdict } from "./host.js";
+import { weather, zipSpot } from "./weather.js";
 import { ROOMS, HISTORY_DAYS, HISTORY_MAX, RESERVED, MAX_PEOPLE, OFFLINE_DAYS, RENAME_DAYS, DEVICE_NAMES, INVITE_DAYS, INVITES_A_WEEK, INVITE_WORDS } from "./config.js";
 import { BOTS, HELLO, HELP_FIRST } from "./bots.js";
 import { STILL, MOVING, picture } from "./icons.js";
@@ -104,6 +105,10 @@ export class Room extends DurableObject {
     // strikes: Host's warnings in the chat room, by account. n: strikes so far. until: when they can come back in. scid: messages already dealt with, so a resend never counts twice.
     this.sql.exec("CREATE TABLE IF NOT EXISTS strikes (k TEXT PRIMARY KEY, n INTEGER NOT NULL, ts INTEGER NOT NULL, until INTEGER NOT NULL DEFAULT 0, sid TEXT NOT NULL DEFAULT '')");
     this.sql.exec("CREATE TABLE IF NOT EXISTS scid (cid TEXT NOT NULL, k TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (cid, k))");
+    // tours: how far everybody got in the tour, by account. st: part, skip or done. at: the step they're on. done: parts they finished.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS tours (me TEXT PRIMARY KEY, st TEXT NOT NULL, at TEXT NOT NULL, done TEXT NOT NULL)");
+    // skies: a zip code for the weather and a month and day for the horoscope, if they gave them. Only ever sent back to that account. wxc: weather readings, by zip code, nobody's name.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS skies (me TEXT PRIMARY KEY, zip TEXT NOT NULL, bd TEXT NOT NULL)"); this.sql.exec("CREATE TABLE IF NOT EXISTS wxc (k TEXT PRIMARY KEY, ts INTEGER NOT NULL, v TEXT NOT NULL)");
     // blocks: me doesn't want to hear from peer. Only me is ever told.
     this.sql.exec("CREATE TABLE IF NOT EXISTS blocks (me TEXT NOT NULL, peer TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (me, peer))");
     // prefs: a person's own buddy groups. Only ever sent to that person. rev goes up with every save; by is which save it was.
@@ -542,6 +547,8 @@ export class Room extends DurableObject {
   bot(p) { return BOTS.find(b => botId(b) === p); }
   blocked(me, peer) { return this.sql.exec("SELECT 1 FROM blocks WHERE me = ? AND peer = ?", me, peer).toArray().length > 0; }
   prefsOf(me) { const r = this.sql.exec("SELECT body FROM prefs WHERE me = ?", me).toArray()[0]; return prefs(r ? JSON.parse(r.body) : {}); }
+  skyOf(me) { return this.sql.exec("SELECT zip, bd FROM skies WHERE me = ?", me).toArray()[0] || null; }
+  tourOf(me) { const r = this.sql.exec("SELECT st, at, done FROM tours WHERE me = ?", me).toArray()[0]; return r ? { st: r.st, at: r.at, done: JSON.parse(r.done) } : null; }
   prefsMsg(me) { const r = this.sql.exec("SELECT rev, by FROM prefs WHERE me = ?", me).toArray()[0]; return { t: "prefs", p: this.prefsOf(me), rev: r?.rev || 0, by: r?.by || "" }; }
   // base: the save this change was made on top of. If somebody's other device has saved since, nothing is written and they get the newer one.
   prefsSave(ws, a, m) {
@@ -554,7 +561,7 @@ export class Room extends DurableObject {
   }
   // A friend changed their screen name: keep them in the groups they were in.
   prefsMove(old, k) {
-    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("UPDATE prefs SET me = ? WHERE me = ?", k, old);
+    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("UPDATE prefs SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE OR REPLACE tours SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE OR REPLACE skies SET me = ? WHERE me = ?", k, old);
     for (const r of this.sql.exec("SELECT me, body FROM prefs").toArray()) {
       const p = prefs(JSON.parse(r.body)); let hit = false;
       for (const o of [p.of, p.shut]) { if (k in o) { delete o[k]; hit = true; } if (old in o) { o[k] = o[old]; delete o[old]; hit = true; } }
@@ -635,7 +642,7 @@ export class Room extends DurableObject {
   imWipe(k, locking) {
     // Locking a name for the first time doesn't get anybody out of being blocked.
     if (!locking) { this.sql.exec("DELETE FROM ids WHERE p = ?", k); this.sql.exec("DELETE FROM asks WHERE frm = ?1 OR dst = ?1", k); }
-    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) this.sql.exec("DELETE FROM blocks WHERE peer = ?", k);
+    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) { this.sql.exec("DELETE FROM blocks WHERE peer = ?", k); this.sql.exec("DELETE FROM tours WHERE me = ?", k); this.sql.exec("DELETE FROM skies WHERE me = ?", k); }
     this.sql.exec("DELETE FROM ims WHERE frm = ? OR dst = ?", k, k); this.sql.exec("DELETE FROM imread WHERE me = ? OR peer = ?", k, k);
     for (const w of this.people()) this.send(w, this.mine(this.at(w)) === k ? { t: "lock", on: false } : { t: "imgone", peer: k });
   }
@@ -770,6 +777,21 @@ export class Room extends DurableObject {
     if (m.t === "askno") return void this.sql.exec("UPDATE asks SET done = 1 WHERE dst = ?", this.mine(a));
     if (m.t === "invited") { const h = await this.inviteHash(String(m.pw ?? "").slice(0, 60)); if (h) this.sql.exec("UPDATE invites SET sent = 1 WHERE h = ? AND who = ?", h, this.mine(this.at(ws))); return; }
     if (m.t === "inst") return void this.sql.exec("UPDATE welcomes SET inst = MAX(inst, ?) WHERE k = ?", m.v === 2 ? 2 : 1, key(a.name));
+    if (m.t === "sky") {
+      const zip = String(m.zip ?? "").trim(), bd = String(m.bd ?? ""), d = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(bd), me = this.mine(a), no = why => this.send(ws, { t: "sky", why });
+      if (zip && !zipSpot(zip)) return no("I can't find that zip code. U.S. zip codes only for now."); if (bd && (!d || +d[2] > [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][d[1] - 1])) return no("That's not a day on the calendar.");
+      if (!zip && !bd) this.sql.exec("DELETE FROM skies WHERE me = ?", me); else this.sql.exec("INSERT OR REPLACE INTO skies (me, zip, bd) VALUES (?, ?, ?)", me, zip, bd);
+      return this.send(ws, { t: "sky", zip, bd, saved: true });
+    }
+    if (m.t === "wx") {
+      const zip = this.skyOf(this.mine(a))?.zip; if (!zip) return; this.wxBusy ||= new Map();
+      let p = this.wxBusy.get(zip); if (!p) { p = weather(this.sql, this.env, zip).catch(() => null).finally(() => this.wxBusy.delete(zip)); this.wxBusy.set(zip, p); }
+      const w = await p; if (this.skyOf(this.mine(this.at(ws)))?.zip === zip) this.send(ws, { t: "wx", w }); return;
+    }
+    if (m.t === "tour") {
+      const word = x => typeof x === "string" && /^[a-z]{1,12}$/.test(x); if (!["part", "skip", "done"].includes(m.st)) return;
+      return void this.sql.exec("INSERT OR REPLACE INTO tours (me, st, at, done) VALUES (?, ?, ?, ?)", this.mine(a), m.st, word(m.at) ? m.at : "", JSON.stringify([...new Set((Array.isArray(m.done) ? m.done.slice(0, 20) : []).filter(word))]));
+    }
     if (m.t === "welcomed") return void this.sql.exec("UPDATE welcomes SET done = 1 WHERE k = ?", key(a.name));
     if (a.owner && m.t === "roomout") return this.roomOut(ws, String(m.name ?? ""));
     if (m.t === "acct") return a.owner ? m.do === "log" ? this.send(ws, this.actsMsg()) : this.helpOut(ws, a, m) : undefined;
@@ -989,7 +1011,7 @@ export class Room extends DurableObject {
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
-    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), temp: (!owner && this.guest(k)?.temp > 0) || undefined, fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), temp: (!owner && this.guest(k)?.temp > 0) || undefined, fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, tour: this.tourOf(this.mine(a)), sky: this.skyOf(this.mine(a)), botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     // Their own layout and blocks go first, so the list is drawn right the first time.
     this.send(ws, this.prefsMsg(this.mine(a))); this.blocks(ws, a);
     this.send(ws, { t: "list", buddies: this.list() });
