@@ -60,6 +60,16 @@ function profile(p) {
 }
 
 // Somebody's own Buddy List groups, who is in them, and which old IMs they've put away. Rebuilt piece by piece, never trusted.
+// How somebody left their app: only numbers and yes or no get through, nothing else is kept.
+const asObj = o => o && typeof o === "object" && !Array.isArray(o) ? o : {};
+function view(k, v) {
+  if (k === "fold") return Object.fromEntries(Object.entries(asObj(v)).filter(([x, on]) => on === true && /^(web|bot|off|g:[a-z0-9]{1,12})$/.test(x)).slice(0, 20));
+  const num = (from, to, l) => { for (const [x, lo, hi] of l) if (typeof from[x] === "number" && Number.isFinite(from[x])) to[x] = Math.max(lo, Math.min(hi, Math.round(from[x]))); return to; };
+  const S = [["w", 100, 12000], ["h", 80, 12000], ["x", -12000, 12000], ["y", -12000, 12000], ["vw", 200, 16000], ["vh", 200, 16000]], o = { w: {} }; v = asObj(v);
+  for (const [id, q] of Object.entries(asObj(v.w)).slice(0, 40)) if (/^w[a-z]{2,10}$/.test(id)) { const a = num(asObj(q), {}, S); if (q?.s) a.s = num(asObj(q.s), {}, S); o.w[id] = a; }
+  num(v, o, [["bud", 100, 12000], ["room", 130, 12000], ["z", 0, 5], ["zb", 0, 5], ["zr", 0, 5], ["zm", 0, 5]]); for (const x of ["side", "nobud", "big"]) if (typeof v[x] === "boolean") o[x] = v[x];
+  return o;
+}
 function prefs(p) {
   const g = [], of = {}, shut = {}, ids = new Set(), ent = o => Object.entries(o && typeof o === "object" && !Array.isArray(o) ? o : {}).slice(0, 300).filter(([k]) => k.length <= 60 && k !== "__proto__");
   for (const x of Array.isArray(p?.g) ? p.g.slice(0, 12) : []) {
@@ -110,6 +120,8 @@ export class Room extends DurableObject {
     // skies: a zip code for the weather and a month and day for the horoscope, if they gave them. Only ever sent back to that account. wxc: weather readings, by zip code, nobody's name.
     this.sql.exec("CREATE TABLE IF NOT EXISTS skies (me TEXT PRIMARY KEY, zip TEXT NOT NULL, bd TEXT NOT NULL)"); this.sql.exec("CREATE TABLE IF NOT EXISTS wxc (k TEXT PRIMARY KEY, ts INTEGER NOT NULL, v TEXT NOT NULL)");
     // blocks: me doesn't want to hear from peer. Only me is ever told.
+    // views: how somebody left things. fold: the Buddy List groups they closed up. desk: where their windows and dividers are on a computer. Only ever sent back to that account.
+    this.sql.exec("CREATE TABLE IF NOT EXISTS views (me TEXT NOT NULL, k TEXT NOT NULL, v TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (me, k))");
     this.sql.exec("CREATE TABLE IF NOT EXISTS blocks (me TEXT NOT NULL, peer TEXT NOT NULL, name TEXT NOT NULL, PRIMARY KEY (me, peer))");
     // prefs: a person's own buddy groups. Only ever sent to that person. rev goes up with every save; by is which save it was.
     this.sql.exec("CREATE TABLE IF NOT EXISTS prefs (me TEXT PRIMARY KEY, body TEXT NOT NULL)");
@@ -547,6 +559,14 @@ export class Room extends DurableObject {
   bot(p) { return BOTS.find(b => botId(b) === p); }
   blocked(me, peer) { return this.sql.exec("SELECT 1 FROM blocks WHERE me = ? AND peer = ?", me, peer).toArray().length > 0; }
   prefsOf(me) { const r = this.sql.exec("SELECT body FROM prefs WHERE me = ?", me).toArray()[0]; return prefs(r ? JSON.parse(r.body) : {}); }
+  viewsOf(me) { const o = { now: Date.now() }; for (const r of this.sql.exec("SELECT k, v, ts FROM views WHERE me = ?", me)) o[r.k] = { v: JSON.parse(r.v), ts: r.ts }; return o; }
+  // Their other devices hear about it too, so the next thing they change there is added to this instead of undoing it.
+  viewSave(ws, a, m) {
+    if (m.k !== "fold" && m.k !== "desk") return; const me = this.mine(a), v = view(m.k, m.v), ts = Date.now();
+    this.sql.exec("INSERT OR REPLACE INTO views (me, k, v, ts) VALUES (?, ?, ?, ?)", me, m.k, JSON.stringify(v), ts);
+    for (const w of this.people()) if (w !== ws && this.mine(this.at(w)) === me) this.send(w, { t: "view", k: m.k, v, ts });
+    this.send(ws, { t: "view", k: m.k, at: Number(m.at) || 0, ts });
+  }
   skyOf(me) { return this.sql.exec("SELECT zip, bd FROM skies WHERE me = ?", me).toArray()[0] || null; }
   tourOf(me) { const r = this.sql.exec("SELECT st, at, done FROM tours WHERE me = ?", me).toArray()[0]; return r ? { st: r.st, at: r.at, done: JSON.parse(r.done) } : null; }
   prefsMsg(me) { const r = this.sql.exec("SELECT rev, by FROM prefs WHERE me = ?", me).toArray()[0]; return { t: "prefs", p: this.prefsOf(me), rev: r?.rev || 0, by: r?.by || "" }; }
@@ -561,7 +581,7 @@ export class Room extends DurableObject {
   }
   // A friend changed their screen name: keep them in the groups they were in.
   prefsMove(old, k) {
-    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("UPDATE prefs SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE OR REPLACE tours SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE OR REPLACE skies SET me = ? WHERE me = ?", k, old);
+    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("UPDATE prefs SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE OR REPLACE tours SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE OR REPLACE skies SET me = ? WHERE me = ?", k, old); this.sql.exec("UPDATE OR REPLACE views SET me = ? WHERE me = ?", k, old);
     for (const r of this.sql.exec("SELECT me, body FROM prefs").toArray()) {
       const p = prefs(JSON.parse(r.body)); let hit = false;
       for (const o of [p.of, p.shut]) { if (k in o) { delete o[k]; hit = true; } if (old in o) { o[k] = o[old]; delete o[old]; hit = true; } }
@@ -642,7 +662,7 @@ export class Room extends DurableObject {
   imWipe(k, locking) {
     // Locking a name for the first time doesn't get anybody out of being blocked.
     if (!locking) { this.sql.exec("DELETE FROM ids WHERE p = ?", k); this.sql.exec("DELETE FROM asks WHERE frm = ?1 OR dst = ?1", k); }
-    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) { this.sql.exec("DELETE FROM blocks WHERE peer = ?", k); this.sql.exec("DELETE FROM tours WHERE me = ?", k); this.sql.exec("DELETE FROM skies WHERE me = ?", k); }
+    this.sql.exec("DELETE FROM prefs WHERE me = ?", k); this.sql.exec("DELETE FROM blocks WHERE me = ?", k); if (!locking) { this.sql.exec("DELETE FROM blocks WHERE peer = ?", k); this.sql.exec("DELETE FROM tours WHERE me = ?", k); this.sql.exec("DELETE FROM skies WHERE me = ?", k); this.sql.exec("DELETE FROM views WHERE me = ?", k); }
     this.sql.exec("DELETE FROM ims WHERE frm = ? OR dst = ?", k, k); this.sql.exec("DELETE FROM imread WHERE me = ? OR peer = ?", k, k);
     for (const w of this.people()) this.send(w, this.mine(this.at(w)) === k ? { t: "lock", on: false } : { t: "imgone", peer: k });
   }
@@ -756,6 +776,13 @@ export class Room extends DurableObject {
       const now = Date.now(), left = Math.min(10, (a.saves ?? 10) + (now - (a.savedAt || now)) / 400);
       a.savedAt = now; a.saves = Math.max(0, left - 1); ws.serializeAttachment(a);
       if (left >= 1) this.prefsSave(ws, a, m); return;
+    }
+
+    // So does remembering how they left things: dragging windows around never uses up their messages.
+    if (m.t === "view") {
+      const now = Date.now(), left = Math.min(8, (a.views ?? 8) + (now - (a.viewAt || now)) / 500);
+      a.viewAt = now; a.views = Math.max(0, left - 1); ws.serializeAttachment(a);
+      if (left >= 1) this.viewSave(ws, a, m); return;
     }
 
     // Everyone gets about 6 actions every 6 seconds.
@@ -1011,7 +1038,7 @@ export class Room extends DurableObject {
     ws.serializeAttachment(a); this.saw(a); this.mark(a, 1);
     if (h) this.sql.exec("INSERT OR REPLACE INTO tokens (h, k, owner, fp, ts) VALUES (?, ?, ?, ?, ?)", h, k, owner, fp, now);
     this.sql.exec("UPDATE guests SET ts = ? WHERE k = ?", now, k); for (const g of this.sql.exec("DELETE FROM guests WHERE ts < ? RETURNING k", now - 365 * DAY).toArray()) this.imWipe(g.k);
-    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), temp: (!owner && this.guest(k)?.temp > 0) || undefined, fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, tour: this.tourOf(this.mine(a)), sky: this.skyOf(this.mine(a)), botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
+    this.send(ws, { t: "ok", owner: !!owner, pid: this.mine(a), locked: !!owner || !!this.guest(k), temp: (!owner && this.guest(k)?.temp > 0) || undefined, fresh: !m.tok, back, room: a.room, hi, inst: wel?.inst, tour: this.tourOf(this.mine(a)), sky: this.skyOf(this.mine(a)), views: this.viewsOf(this.mine(a)), botroom: this.ctx.storage.kv.get("botchat") !== false, name, next: this.nameNext(a), away: a.away, aways: this.awaysOf(name), icon: a.icon, tok, vapid: st.kv.get("vapid")?.pub });
     // Their own layout and blocks go first, so the list is drawn right the first time.
     this.send(ws, this.prefsMsg(this.mine(a))); this.blocks(ws, a);
     this.send(ws, { t: "list", buddies: this.list() });
